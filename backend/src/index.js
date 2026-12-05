@@ -1,0 +1,55 @@
+require("dotenv").config();
+const express = require("express");
+const cors = require("cors");
+const { initSchema } = require("./db");
+const authRoutes = require("./routes/auth");
+const garesRoutes = require("./routes/gares");
+const zonesRoutes = require("./routes/zones");
+const tarifsRoutes = require("./routes/tarifs");
+const passagersRoutes = require("./routes/passagers");
+const clientsRoutes = require("./routes/clients");
+const statsRoutes = require("./routes/stats");
+const usersRoutes = require("./routes/users");
+const marchandisesRoutes = require("./routes/marchandises");
+const referentiels = require("./routes/referentiels");
+const facturesRoutes = require("./routes/factures");
+const parametreMarchandise = require("./routes/parametreMarchandise");
+const { errorHandler } = require("./utils/http");
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+app.use("/api/auth", authRoutes);
+app.use("/api/gares", garesRoutes);
+app.use("/api/zones", zonesRoutes);
+app.use("/api/tarifs", tarifsRoutes);
+app.use("/api/passagers", passagersRoutes);
+app.use("/api/clients", clientsRoutes);
+app.use("/api/stats", statsRoutes);
+app.use("/api/users", usersRoutes);
+app.use("/api/marchandises", marchandisesRoutes);
+app.use("/api/types-marchandise", referentiels);
+app.use("/api/factures", facturesRoutes);
+app.use("/api/parametre-marchandise", parametreMarchandise);
+
+app.get("/api/health", (req, res) => res.json({ ok: true }));
+
+const path = require("path");
+const fs = require("fs");
+const distPath = path.join(__dirname, "..", "..", "frontend", "dist");
+if (fs.existsSync(distPath)) {
+  app.use(express.static(distPath));
+  app.get("*", (req, res) => {
+    if (req.path.startsWith("/api")) return res.status(404).json({ error: "Not found" });
+    res.sendFile(path.join(distPath, "index.html"));
+  });
+}
+
+// Toutes les erreurs des routes arrivent ici et repartent en JSON avec un message lisible.
+app.use(errorHandler);
+
+const PORT = process.env.PORT || 4000;
+initSchema().then(() => {
+  app.listen(PORT, () => console.log("Backend listening on " + PORT));
+}).catch(e => { console.error(e); process.exit(1); });
