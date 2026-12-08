@@ -355,6 +355,14 @@ export function ChevronRightIcon(props) {
   );
 }
 
+export function ChevronDownIcon(props) {
+  return (
+    <Icon {...props}>
+      <polyline points="6 9 12 15 18 9" />
+    </Icon>
+  );
+}
+
 export function EyeIcon(props) {
   return (
     <Icon {...props}>

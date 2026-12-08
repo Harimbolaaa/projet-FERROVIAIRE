@@ -31,7 +31,7 @@ router.put("/tarifs", authMiddleware, ADMIN, wrap(async (req, res) => {
 // Clé 'piqure_montant', distincte de l'ancien 'piqure_taux' pour qu'un ancien pourcentage ne soit pas lu comme un montant.
 router.get("/piqure", authMiddleware, ADMIN, wrap(async (req, res) => {
   const r = await pool.query("SELECT valeur FROM parametres_marchandise WHERE cle='piqure_montant'");
-  res.json({ montant: Number(r.rows[0]?.valeur) || 0 });
+  res.json({ montant: Number(r.rows[0]?.valeur ?? 1000) || 0 });
 }));
 
 router.put("/piqure", authMiddleware, ADMIN, wrap(async (req, res) => {

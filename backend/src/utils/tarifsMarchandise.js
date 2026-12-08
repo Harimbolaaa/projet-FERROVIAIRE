@@ -6,13 +6,23 @@ const GRILLE = {
   3: { Divers: 350, PPN: 160, Encombrant: 400, Carburant: 500, "Éponge": 150 },
 };
 
-// Types de marchandise de départ (aucune TVA dans le module marchandises).
+// Types de marchandise de départ avec leur taux de TVA (Carburant = 0%, PPN/Encombrant/Éponge = 20%).
 const TYPES = [
-  { nom: "PPN" },
-  { nom: "Carburant" },
-  { nom: "Encombrant" },
-  { nom: "Éponge" },
-  { nom: "Divers" },
+  { nom: "PPN", tva_taux: 20 },
+  { nom: "Carburant", tva_taux: 0 },
+  { nom: "Encombrant", tva_taux: 20 },
+  { nom: "Éponge", tva_taux: 20 },
+  { nom: "Divers", tva_taux: 20 },
 ];
 
-module.exports = { GRILLE, TYPES };
+const PIQURE_DEFAUT = 1000;
+
+// Désignations par défaut pour chaque type de marchandise (modèle initial).
+const DESIGNATIONS_DEFAUT = {
+  PPN: ["Vary", "Farine", "Savony", "katsaka", "Menaka"],
+  Carburant: ["Gasoil", "Pétrol", "Essence"],
+  Encombrant: ["Koveta", "Latabatra", "Garaba"],
+  "Éponge": ["Kidoro", "Baoritra", "Hazo"],
+};
+
+module.exports = { GRILLE, TYPES, PIQURE_DEFAUT, DESIGNATIONS_DEFAUT };

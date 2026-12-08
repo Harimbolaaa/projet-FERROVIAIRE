@@ -21,10 +21,8 @@ export function decouper(lignes) {
   return pages.length ? pages : [[]];
 }
 
-function Page({ f, lignes, index, total, debut }) {
+function Page({ f, lignes, index, total, debut, sigle }) {
   const derniere = index === total - 1;
-  const vides = Array.from({ length: LIGNES_PAR_PAGE - lignes.length });
-  const numero = String(f.id ?? "").padStart(6, "0");
   return (
     <section className="fac-page">
       <header className="fac-entete">
@@ -35,7 +33,7 @@ function Page({ f, lignes, index, total, debut }) {
         </div>
         <div className="fac-titre">
           <strong>FACTURE{total > 1 ? ` ${index + 1}` : ""}</strong>
-          <div>N° {numero}</div>
+          <div>{sigle || "-"}</div>
           {total > 1 && <div>Page {index + 1} / {total}</div>}
         </div>
       </header>
@@ -49,16 +47,16 @@ function Page({ f, lignes, index, total, debut }) {
 
       <table className="fac-table">
         <thead>
-          <tr><th>N°</th><th>Désignation</th><th>Type</th><th>Sigle</th><th>Nombre de colis</th><th>Poids (kg)</th><th>Tarif/kg</th><th>Montant HT</th></tr>
+          <tr><th>N°</th><th>Désignation</th><th>Type</th><th>Colis</th><th>Poids (kg)</th><th>Tarif/kg</th><th>Montant HT</th><th>TVA</th></tr>
         </thead>
         <tbody>
           {lignes.map((l, i) => (
             <tr key={l.id ?? i}>
-              <td>{debut + i + 1}</td><td className="g">{l.designation}</td><td>{l.type}</td><td>{l.sigle}</td>
+              <td>{debut + i + 1}</td><td className="g">{l.designation}</td><td>{l.type}</td>
               <td className="d">{formatNombre(l.nombre_colis ?? 1)}</td><td className="d">{formatNombre(l.poids_kg)}</td><td className="d">{formatNombre(l.tarif_kg)}</td><td className="d">{formatNombre(l.montant_ht)}</td>
+              <td className="d">{formatNombre(l.tva_taux ?? 0)}%</td>
             </tr>
           ))}
-          {vides.map((_, i) => <tr key={"v" + i}><td>&nbsp;</td><td /><td /><td /><td /><td /><td /><td /></tr>)}
         </tbody>
       </table>
 
@@ -66,6 +64,7 @@ function Page({ f, lignes, index, total, debut }) {
         <table className="fac-totaux">
           <tbody>
             <tr><td>TOTAL HT</td><td>{formatNombre(f.total_ht)} Ar</td></tr>
+            <tr><td>TVA</td><td>{formatNombre(f.total_tva ?? 0)} Ar</td></tr>
             <tr><td>Piqûre</td><td>{formatNombre(f.piqure)} Ar</td></tr>
             <tr className="net"><td>NET À PAYER</td><td>{formatNombre(f.net)} Ar</td></tr>
           </tbody>
@@ -95,6 +94,9 @@ export default function Facture({ facture, onClose }) {
   }, []);
 
   const pages = decouper(facture.lignes || []);
+  const sigle =
+    facture.sigles ||
+    [...new Set((facture.lignes || []).map((l) => String(l.sigle || "").trim()).filter(Boolean))].join(", ");
 
   const telechargerPdf = async () => {
     setPdfEnCours(true);
@@ -125,7 +127,7 @@ export default function Facture({ facture, onClose }) {
           <button type="button" className="btn secondary" onClick={onClose}><XIcon size={15} /> Fermer</button>
         </div>
         <div ref={zoneRef}>
-          {pages.map((l, i) => <Page key={i} f={facture} lignes={l} index={i} total={pages.length} debut={i * LIGNES_PAR_PAGE} />)}
+          {pages.map((l, i) => <Page key={i} f={facture} lignes={l} index={i} total={pages.length} debut={i * LIGNES_PAR_PAGE} sigle={sigle} />)}
         </div>
       </div>
     </div>,

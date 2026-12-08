@@ -1,5 +1,5 @@
 const { PRIX_DEFAUT } = require("./utils/prixDefaut");
-const { GRILLE, TYPES } = require("./utils/tarifsMarchandise");
+const { GRILLE, TYPES, DESIGNATIONS_DEFAUT } = require("./utils/tarifsMarchandise");
 const { createMockDb } = require("./mockDb");
 const { Pool, types } = require("pg");
 require("dotenv").config();
@@ -181,7 +181,7 @@ async function initSchema() {
       );
       CREATE TABLE IF NOT EXISTS parametres_marchandise (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL);
       INSERT INTO parametres_marchandise (cle, valeur) VALUES ('piqure_taux', '0') ON CONFLICT (cle) DO NOTHING;
-      INSERT INTO parametres_marchandise (cle, valeur) VALUES ('piqure_montant', '0') ON CONFLICT (cle) DO NOTHING;
+      INSERT INTO parametres_marchandise (cle, valeur) VALUES ('piqure_montant', '1000') ON CONFLICT (cle) DO NOTHING;
     `);
     // Les zones se gèrent dans « Paramètres Marchandises » : la zone n'est plus limitée à 1-3.
     await client.query(`
@@ -192,7 +192,34 @@ async function initSchema() {
     // Types de départ ; les anciens types (1ère / 2ème classe, déjà saisis) sont conservés mais désactivés,
     // une seule fois, à l'arrivée des nouveaux types.
     for (const t of TYPES) {
-      await client.query("INSERT INTO types_marchandise (nom) VALUES ($1) ON CONFLICT (nom) DO NOTHING", [t.nom]);
+      await client.query(
+        "INSERT INTO types_marchandise (nom, tva_taux) VALUES ($1,$2) ON CONFLICT (nom) DO NOTHING",
+        [t.nom, t.tva_taux ?? 20]
+      );
+    }
+    const tvaInit = await client.query("SELECT valeur FROM parametres_marchandise WHERE cle='tva_rules_v1'");
+    if (!tvaInit.rows.length) {
+      await client.query("UPDATE types_marchandise SET tva_taux = 0 WHERE LOWER(nom) = 'carburant'");
+      await client.query("UPDATE types_marchandise SET tva_taux = 20 WHERE LOWER(nom) IN ('ppn','encombrant','éponge','eponge')");
+      await client.query("UPDATE parametres_marchandise SET valeur = '1000' WHERE cle = 'piqure_montant' AND (valeur = '0' OR valeur = '')");
+      await client.query("INSERT INTO parametres_marchandise (cle, valeur) VALUES ('tva_rules_v1', '1') ON CONFLICT (cle) DO NOTHING");
+    }
+    const garesZonesInit = await client.query("SELECT valeur FROM parametres_marchandise WHERE cle='gares_zones_v1'");
+    if (!garesZonesInit.rows.length) {
+      await client.query("UPDATE gares SET nom = 'Amboanjobe' WHERE UPPER(code) = 'ABJ' AND LOWER(nom) = 'amboanjombe'");
+      await client.query("UPDATE gares SET code = 'MHB' WHERE LOWER(nom) = 'mahabako' AND UPPER(code) = 'MBK' AND NOT EXISTS (SELECT 1 FROM gares x WHERE UPPER(x.code) = 'MHB')");
+      const zonesGares = [
+        { code: "FIA", zone: 1 }, { code: "VHM", zone: 1 }, { code: "SBV", zone: 1 }, { code: "APT", zone: 1 }, { code: "RNM", zone: 1 }, { code: "ADV", zone: 1 },
+        { code: "MDR", zone: 2 }, { code: "TLG", zone: 2 }, { code: "ABJ", zone: 2 }, { code: "MPT", zone: 2 }, { code: "ION", zone: 2 },
+        { code: "MHB", zone: 3 }, { code: "FNB", zone: 3 },
+      ];
+      for (const g of zonesGares) {
+        await client.query(
+          "UPDATE gares SET zone_id = (SELECT id FROM zones WHERE numero=$2 ORDER BY id LIMIT 1) WHERE UPPER(code)=$1 AND EXISTS (SELECT 1 FROM zones WHERE numero=$2)",
+          [g.code, g.zone]
+        );
+      }
+      await client.query("INSERT INTO parametres_marchandise (cle, valeur) VALUES ('gares_zones_v1', '1') ON CONFLICT (cle) DO NOTHING");
     }
     await client.query(`
       UPDATE types_marchandise SET actif = FALSE
@@ -336,7 +363,27 @@ async function initSchema() {
       );
       CREATE INDEX IF NOT EXISTS messages_conv_idx ON messages (conversation_id, created_at ASC);
       CREATE INDEX IF NOT EXISTS messages_unread_caissier_idx ON messages (lu_par_caissier) WHERE sender_type = 'client';
+
+      CREATE TABLE IF NOT EXISTS designations_marchandise (
+        id SERIAL PRIMARY KEY,
+        type TEXT NOT NULL,
+        nom TEXT NOT NULL,
+        actif BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        UNIQUE (type, nom)
+      );
+      CREATE INDEX IF NOT EXISTS designations_marchandise_type_idx ON designations_marchandise (type);
+      CREATE UNIQUE INDEX IF NOT EXISTS designations_marchandise_type_nom_lower_idx ON designations_marchandise (type, LOWER(nom));
     `);
+
+    for (const [type, noms] of Object.entries(DESIGNATIONS_DEFAUT)) {
+      for (const nom of noms) {
+        await client.query(
+          "INSERT INTO designations_marchandise (type, nom, actif) VALUES ($1,$2,TRUE) ON CONFLICT DO NOTHING",
+          [type, nom]
+        );
+      }
+    }
 
     // Grille tarifaire : un prix par catégorie et par zone (zones 1 à 3).
     await appliquerGrilleTarifs(client);

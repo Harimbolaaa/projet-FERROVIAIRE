@@ -29,10 +29,10 @@ async function seed() {
     { nom: "Andrambovato", code: "ADV", zone: 1 },
     { nom: "Madiorano", code: "MDR", zone: 2 },
     { nom: "Tolongoina", code: "TLG", zone: 2 },
-    { nom: "Amboanjombe", code: "ABJ", zone: 2 },
+    { nom: "Amboanjobe", code: "ABJ", zone: 2 },
     { nom: "Manampatrana", code: "MPT", zone: 2 },
     { nom: "Ionilahy", code: "ION", zone: 2 },
-    { nom: "Mahabako", code: "MBK", zone: 3 },
+    { nom: "Mahabako", code: "MHB", zone: 3 },
     { nom: "Fenomby", code: "FNB", zone: 3 },
   ];
   for (const g of garesData) {

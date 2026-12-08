@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 const { PRIX_DEFAUT } = require("./utils/prixDefaut");
-const { GRILLE, TYPES } = require("./utils/tarifsMarchandise");
+const { GRILLE, TYPES, DESIGNATIONS_DEFAUT } = require("./utils/tarifsMarchandise");
 
 function createMockDb() {
   let seq = {
@@ -12,6 +12,7 @@ function createMockDb() {
     passagers: 1,
     marchandises: 1,
     types_marchandise: 1,
+    designations_marchandise: 1,
     tarifs_marchandise: 1,
     factures: 1,
     departs: 1,
@@ -29,10 +30,11 @@ function createMockDb() {
     passagers: [],
     marchandises: [],
     types_marchandise: [],
+    designations_marchandise: [],
     tarifs_marchandise: [],
     parametres_marchandise: [
       { cle: "piqure_taux", valeur: "0" },
-      { cle: "piqure_montant", valeur: "0" },
+      { cle: "piqure_montant", valeur: "1000" },
     ],
     parametres_voyageurs: [
       { cle: "capacite_1ere_defaut", valeur: "32" },
@@ -65,10 +67,10 @@ function createMockDb() {
     { nom: "Andrambovato", code: "ADV", zone: 1 },
     { nom: "Madiorano", code: "MDR", zone: 2 },
     { nom: "Tolongoina", code: "TLG", zone: 2 },
-    { nom: "Amboanjombe", code: "ABJ", zone: 2 },
+    { nom: "Amboanjobe", code: "ABJ", zone: 2 },
     { nom: "Manampatrana", code: "MPT", zone: 2 },
     { nom: "Ionilahy", code: "ION", zone: 2 },
-    { nom: "Mahabako", code: "MBK", zone: 3 },
+    { nom: "Mahabako", code: "MHB", zone: 3 },
     { nom: "Fenomby", code: "FNB", zone: 3 },
   ];
   for (const g of garesSeed) {
@@ -125,7 +127,7 @@ function createMockDb() {
       id: seq.types_marchandise++,
       nom: t.nom,
       actif: true,
-      tva_taux: 20,
+      tva_taux: t.tva_taux ?? 20,
     });
   }
   for (const [zone, parType] of Object.entries(GRILLE)) {
@@ -135,6 +137,17 @@ function createMockDb() {
         type,
         zone: Number(zone),
         tarif_kg,
+      });
+    }
+  }
+  for (const [type, noms] of Object.entries(DESIGNATIONS_DEFAUT)) {
+    for (const nom of noms) {
+      state.designations_marchandise.push({
+        id: seq.designations_marchandise++,
+        type,
+        nom,
+        actif: true,
+        created_at: new Date().toISOString(),
       });
     }
   }
@@ -242,7 +255,11 @@ function createMockDb() {
     const gd = byId(state.gares, f.gare_depart_id);
     const ga = byId(state.gares, f.gare_arrivee_id);
     const u = byId(state.users, f.agent_id);
-    const lignes = state.marchandises.filter((m) => m.facture_id === f.id);
+    const lignes = state.marchandises.filter((m) => m.facture_id === f.id).sort((a, b) => a.id - b.id);
+    const sigles = [...new Set(lignes.map((l) => String(l.sigle || "").trim()).filter(Boolean))].join(", ") || null;
+    const designations = lignes.map((l) => String(l.nature || "").trim()).filter(Boolean).join(", ") || null;
+    const types = [...new Set(lignes.map((l) => String(l.type_marchandise || "").trim()).filter(Boolean))].join(", ") || null;
+    const totalPoids = Math.round(lignes.reduce((s, l) => s + (Number(l.poids_kg) || 0), 0) * 100) / 100;
     return {
       id: f.id,
       date: f.date,
@@ -255,12 +272,17 @@ function createMockDb() {
       gare_depart_nom: gd?.nom || null,
       gare_arrivee_nom: ga?.nom || null,
       total_ht: Number(f.total_ht) || 0,
+      total_tva: Number(f.total_tva) || 0,
       piqure: Number(f.piqure) || 0,
       net: Number(f.net) || 0,
       agent_id: f.agent_id,
       agent_nom: u ? (u.nom || u.username) : null,
       nb_lignes: lignes.length,
       total_colis: lignes.reduce((s, l) => s + (Number(l.nombre_colis) || 0), 0),
+      sigles,
+      designations,
+      types,
+      total_poids: totalPoids,
     };
   }
 
@@ -857,20 +879,23 @@ function createMockDb() {
     }
 
     // --- TYPES MARCHANDISE & PARAMETRES MARCHANDISE ---
-    if (/^SELECT id, nom, actif FROM types_marchandise( WHERE actif)? ORDER BY id$/i.test(sql)) {
+    if (/^SELECT id, nom, actif(?:, COALESCE\(tva_taux,\s*20\)::float8 AS tva_taux)? FROM types_marchandise( WHERE actif)? ORDER BY id$/i.test(sql)) {
       const actifOnly = /WHERE actif/i.test(sql);
       const rows = state.types_marchandise
         .filter((t) => !actifOnly || t.actif)
         .sort((a, b) => a.id - b.id)
-        .map(({ id, nom, actif }) => ({ id, nom, actif }));
+        .map(({ id, nom, actif, tva_taux }) => ({ id, nom, actif, tva_taux: Number(tva_taux ?? 20) }));
       return { rows, rowCount: rows.length };
     }
-    if (/^SELECT nom FROM types_marchandise WHERE actif ORDER BY id$/i.test(sql)) {
-      const rows = state.types_marchandise.filter((t) => t.actif).sort((a, b) => a.id - b.id).map((t) => ({ nom: t.nom }));
+    if (/^SELECT nom(?:, COALESCE\(tva_taux,\s*20\)::float8 AS tva_taux)? FROM types_marchandise WHERE actif ORDER BY id$/i.test(sql)) {
+      const rows = state.types_marchandise
+        .filter((t) => t.actif)
+        .sort((a, b) => a.id - b.id)
+        .map((t) => ({ nom: t.nom, tva_taux: Number(t.tva_taux ?? 20) }));
       return { rows, rowCount: rows.length };
     }
-    if (/^SELECT nom, actif FROM types_marchandise$/i.test(sql)) {
-      const rows = state.types_marchandise.map((t) => ({ nom: t.nom, actif: t.actif }));
+    if (/^SELECT nom, actif(?:, COALESCE\(tva_taux,\s*20\)::float8 AS tva_taux)? FROM types_marchandise$/i.test(sql)) {
+      const rows = state.types_marchandise.map((t) => ({ nom: t.nom, actif: t.actif, tva_taux: Number(t.tva_taux ?? 20) }));
       return { rows, rowCount: rows.length };
     }
     if (/^SELECT 1 FROM types_marchandise WHERE LOWER\(nom\)=LOWER\(\$1\) AND id <> \$2$/i.test(sql)) {
@@ -891,17 +916,26 @@ function createMockDb() {
       const t = byId(state.types_marchandise, params[0]);
       return { rows: t ? [{ nom: t.nom }] : [], rowCount: t ? 1 : 0 };
     }
-    if (/^INSERT INTO types_marchandise \(nom, actif\)/i.test(sql)) {
-      const row = { id: seq.types_marchandise++, nom: params[0], actif: Boolean(params[1]), tva_taux: 20 };
+    if (/^INSERT INTO types_marchandise \(nom, actif(?:, tva_taux)?\)/i.test(sql)) {
+      const tva = params[2] !== undefined ? Number(params[2]) : (String(params[0] || "").trim().toLowerCase() === "carburant" ? 0 : 20);
+      const row = { id: seq.types_marchandise++, nom: params[0], actif: Boolean(params[1]), tva_taux: tva };
       state.types_marchandise.push(row);
-      return { rows: [{ id: row.id, nom: row.nom, actif: row.actif }], rowCount: 1 };
+      return { rows: [{ id: row.id, nom: row.nom, actif: row.actif, tva_taux: row.tva_taux }], rowCount: 1 };
+    }
+    if (/^UPDATE types_marchandise SET nom=\$1, actif=\$2, tva_taux=\$3 WHERE id=\$4/i.test(sql)) {
+      const t = byId(state.types_marchandise, params[3]);
+      if (!t) return { rows: [], rowCount: 0 };
+      t.nom = params[0];
+      t.actif = Boolean(params[1]);
+      t.tva_taux = Number(params[2] ?? t.tva_taux ?? 20);
+      return { rows: [{ id: t.id, nom: t.nom, actif: t.actif, tva_taux: t.tva_taux }], rowCount: 1 };
     }
     if (/^UPDATE types_marchandise SET nom=\$1, actif=\$2 WHERE id=\$3/i.test(sql)) {
       const t = byId(state.types_marchandise, params[2]);
       if (!t) return { rows: [], rowCount: 0 };
       t.nom = params[0];
       t.actif = Boolean(params[1]);
-      return { rows: [{ id: t.id, nom: t.nom, actif: t.actif }], rowCount: 1 };
+      return { rows: [{ id: t.id, nom: t.nom, actif: t.actif, tva_taux: Number(t.tva_taux ?? 20) }], rowCount: 1 };
     }
     if (/^DELETE FROM types_marchandise WHERE id=\$1$/i.test(sql)) {
       const before = state.types_marchandise.length;
@@ -980,6 +1014,8 @@ function createMockDb() {
           nombre_colis: m.nombre_colis,
           poids_kg: Number(m.poids_kg) || 0,
           tarif_kg: Number(m.tarif_kg) || 0,
+          tva_taux: Number(m.tva_taux) || 0,
+          tva: Number(m.tva) || 0,
           montant_ht: Number(m.montant) || 0,
         }));
       return { rows, rowCount: rows.length };
@@ -1123,11 +1159,11 @@ function createMockDb() {
         poids_kg: Number(params[11]) || 0,
         zone: params[12],
         tarif_kg: Number(params[13]) || 0,
-        tva_taux: 0,
-        tva: 0,
-        montant: Number(params[14]) || 0,
+        tva_taux: Number(params[14]) || 0,
+        tva: Number(params[15]) || 0,
+        montant: Number(params[16]) || 0,
         statut: "enregistre",
-        agent_id: params[15],
+        agent_id: params[17],
         expediteur_nom: null,
         expediteur_tel: null,
         destinataire_nom: null,
@@ -1172,18 +1208,18 @@ function createMockDb() {
         gare_arrivee_id: params[5],
         zone: params[6],
         total_ht: Number(params[7]) || 0,
-        total_tva: 0,
+        total_tva: Number(params[8]) || 0,
         piqure_taux: 0,
-        piqure: Number(params[8]) || 0,
-        net: Number(params[9]) || 0,
-        agent_id: params[10],
+        piqure: Number(params[9]) || 0,
+        net: Number(params[10]) || 0,
+        agent_id: params[11],
         created_at: new Date().toISOString(),
       };
       state.factures.push(row);
       return { rows: [{ id: row.id }], rowCount: 1 };
     }
     if (/^UPDATE factures SET date=\$1/i.test(sql)) {
-      const f = byId(state.factures, params[10]);
+      const f = byId(state.factures, params[11]);
       if (!f) return { rows: [], rowCount: 0 };
       Object.assign(f, {
         date: params[0],
@@ -1194,10 +1230,10 @@ function createMockDb() {
         gare_arrivee_id: params[5],
         zone: params[6],
         total_ht: Number(params[7]) || 0,
-        total_tva: 0,
+        total_tva: Number(params[8]) || 0,
         piqure_taux: 0,
-        piqure: Number(params[8]) || 0,
-        net: Number(params[9]) || 0,
+        piqure: Number(params[9]) || 0,
+        net: Number(params[10]) || 0,
       });
       return { rows: [{ ...f }], rowCount: 1 };
     }
@@ -1629,6 +1665,51 @@ function createMockDb() {
       const before = state.messages.length;
       state.messages = state.messages.filter((m) => m.id !== Number(params[0]));
       return { rows: [], rowCount: before - state.messages.length };
+    }
+
+    // --- DESIGNATIONS MARCHANDISE ---
+    if (/^SELECT id, type, nom, actif FROM designations_marchandise( WHERE actif)? ORDER BY id$/i.test(sql)) {
+      const actifOnly = /WHERE actif/i.test(sql);
+      const rows = state.designations_marchandise
+        .filter((d) => !actifOnly || d.actif)
+        .sort((a, b) => a.id - b.id)
+        .map(({ id, type, nom, actif }) => ({ id, type, nom, actif }));
+      return { rows, rowCount: rows.length };
+    }
+    if (/^SELECT id, type, nom, actif FROM designations_marchandise WHERE type=\$1 AND LOWER\(nom\)=LOWER\(\$2\)$/i.test(sql)) {
+      const t = String(params[0] || "");
+      const n = String(params[1] || "").toLowerCase();
+      const d = state.designations_marchandise.find((x) => x.type === t && String(x.nom).toLowerCase() === n);
+      return { rows: d ? [{ id: d.id, type: d.type, nom: d.nom, actif: d.actif }] : [], rowCount: d ? 1 : 0 };
+    }
+    if (/^INSERT INTO designations_marchandise \(type, nom, actif\)/i.test(sql)) {
+      const row = {
+        id: seq.designations_marchandise++,
+        type: params[0],
+        nom: params[1],
+        actif: Boolean(params[2]),
+        created_at: new Date().toISOString(),
+      };
+      state.designations_marchandise.push(row);
+      return { rows: [{ id: row.id, type: row.type, nom: row.nom, actif: row.actif }], rowCount: 1 };
+    }
+    if (/^UPDATE designations_marchandise SET nom=\$1, actif=TRUE WHERE id=\$2/i.test(sql)) {
+      const d = byId(state.designations_marchandise, params[1]);
+      if (!d) return { rows: [], rowCount: 0 };
+      d.nom = params[0];
+      d.actif = true;
+      return { rows: [{ id: d.id, type: d.type, nom: d.nom, actif: d.actif }], rowCount: 1 };
+    }
+    if (/^UPDATE designations_marchandise SET type=\$2 WHERE type=\$1$/i.test(sql)) {
+      state.designations_marchandise.forEach((d) => {
+        if (d.type === params[0]) d.type = params[1];
+      });
+      return { rows: [], rowCount: 0 };
+    }
+    if (/^DELETE FROM designations_marchandise WHERE id=\$1$/i.test(sql)) {
+      const before = state.designations_marchandise.length;
+      state.designations_marchandise = state.designations_marchandise.filter((d) => d.id !== Number(params[0]));
+      return { rows: [], rowCount: before - state.designations_marchandise.length };
     }
 
     console.warn("[mockDb] Unhandled query:", sql);

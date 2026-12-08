@@ -23,10 +23,9 @@ const GARE_VIDE = { nom: "", code: "", zone_id: "" };
 const ZONE_VIDE = { numero: "", nom: "" };
 const inactif = { opacity: 0.55 };
 const TOUT = {};
-const PRODUIT_DEFAUT = { nom: "", actif: true };
+const PRODUIT_DEFAUT = { nom: "", actif: true, tva_taux: "20" };
 
-// Référentiel simple (types de marchandise) : formulaire d'ajout / modification avec statut
-// Actif / Inactif, et actions Modifier, Désactiver (Réactiver), Supprimer. Aucune TVA.
+// Référentiel (types de marchandise) : formulaire d'ajout / modification avec taux TVA (%) et statut Actif / Inactif.
 function Referentiel({ titre, chemin, ajout, libelle, placeholder, aide, action, confirmer, enregistre }) {
   const liste = useApi(chemin, TOUT);
   const lignes = liste.data || [];
@@ -75,8 +74,9 @@ function Referentiel({ titre, chemin, ajout, libelle, placeholder, aide, action,
       {aide && <p className="hint" style={{ marginTop: 0 }}>{aide}</p>}
       {liste.error && <div className="hint warning">{liste.error}</div>}
       <form onSubmit={submit} style={{ marginBottom: 12 }}>
-        <div className="grid grid-2">
+        <div className="grid grid-3">
           <div className="form-row"><label>Nom</label><input value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} placeholder={placeholder} required /></div>
+          <div className="form-row"><label>TVA (%)</label><input type="number" min="0" max="100" step="any" value={form.tva_taux} onChange={(e) => setForm({ ...form, tva_taux: e.target.value })} required /></div>
           <div className="form-row">
             <label>Statut</label>
             <select value={form.actif ? "1" : "0"} onChange={(e) => setForm({ ...form, actif: e.target.value === "1" })}>
@@ -91,15 +91,16 @@ function Referentiel({ titre, chemin, ajout, libelle, placeholder, aide, action,
         </div>
       </form>
       <table className="table">
-        <thead><tr><th>Nom</th><th>Statut</th><th></th></tr></thead>
+        <thead><tr><th>Nom</th><th>TVA</th><th>Statut</th><th></th></tr></thead>
         <tbody>
-          {lignes.length === 0 && <tr><td colSpan={3} style={{ color: "var(--muted)" }}>{liste.loading ? "Chargement..." : "Aucune valeur."}</td></tr>}
+          {lignes.length === 0 && <tr><td colSpan={4} style={{ color: "var(--muted)" }}>{liste.loading ? "Chargement..." : "Aucune valeur."}</td></tr>}
           {pageLignes.map((l) => (
             <tr key={l.id} style={edit === l.id ? { background: "var(--primary-soft)" } : undefined}>
               <td style={l.actif ? undefined : inactif}>{l.nom}</td>
+              <td>{Number(l.tva_taux ?? 20)}%</td>
               <td>{l.actif ? "Actif" : <span className="tag">Inactif</span>}</td>
               <td className="actions">
-                <button className="btn sm" onClick={() => { setEdit(l.id); setForm({ nom: l.nom, actif: l.actif }); }}><EditIcon size={13} /> Modifier</button>
+                <button className="btn sm" onClick={() => { setEdit(l.id); setForm({ nom: l.nom, actif: l.actif, tva_taux: String(l.tva_taux ?? 20) }); }}><EditIcon size={13} /> Modifier</button>
                 <button className="btn sm secondary" onClick={() => basculer(l)}><PowerIcon size={13} /> {l.actif ? "Désactiver" : "Réactiver"}</button>
                 <button className="btn sm danger" onClick={() => supprimer(l)}><TrashIcon size={13} /> Suppr</button>
               </td>
@@ -130,11 +131,16 @@ export default function ParametreMarchandise() {
   const tarifs = useApi("/parametre-marchandise/tarifs", TOUT);
   const typesApi = useApi("/types-marchandise", TOUT);
   const typesList = typesApi.data || [];
+  const designationsApi = useApi("/types-marchandise/designations", TOUT);
+  const designationsList = designationsApi.data || [];
+  const [desType, setDesType] = useState("PPN");
+  const [desNom, setDesNom] = useState("");
   const piqureApi = useApi("/parametre-marchandise/piqure", TOUT);
   const { status, succes, erreur, confirmer, fermer } = useStatus();
   const [saisies, setSaisies] = useState({});
   const [piqure, setPiqure] = useState("");
   useEffect(() => { if (piqureApi.data) setPiqure(String(piqureApi.data.montant)); }, [piqureApi.data]);
+  const selectedDesType = typesList.some((t) => t.nom === desType) ? desType : typesList[0]?.nom || "";
 
   const safeZPage = Math.min(zPage, Math.max(1, Math.ceil(zones.length / LIMIT)));
   const safeGPage = Math.min(gPage, Math.max(1, Math.ceil(gares.length / LIMIT)));
@@ -299,9 +305,78 @@ export default function ParametreMarchandise() {
       <div className="grid grid-2">
         <Referentiel
           titre="Type de marchandise" chemin="/types-marchandise" ajout="Ajouter Type de marchandise"
-          libelle="Type" placeholder="Ex. PPN" action={action} confirmer={confirmer} enregistre={tarifs.reload}
+          libelle="Type" placeholder="Ex. PPN" action={action} confirmer={confirmer}
+          enregistre={() => { tarifs.reload(); typesApi.reload(); designationsApi.reload(); }}
           aide="Proposés dans le formulaire d'ajout. Un type utilisé dans des expéditions se désactive au lieu de se supprimer."
         />
+
+        <div className="card">
+          <h3><TagIcon size={17} /> Désignations par type ({designationsList.length})</h3>
+          <p className="hint" style={{ marginTop: 0 }}>
+            Modèles proposés au survol de chaque type lors de la saisie des factures.
+          </p>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!selectedDesType || !desNom.trim()) return;
+              const ok = await action(
+                () => api.post("/types-marchandise/designations", { type: selectedDesType, nom: desNom.trim() }),
+                "Désignation ajoutée"
+              );
+              if (ok) {
+                setDesNom("");
+                designationsApi.reload();
+              }
+            }}
+            style={{ marginBottom: 12 }}
+          >
+            <div className="grid grid-2">
+              <div className="form-row">
+                <label>Type</label>
+                <select value={selectedDesType} onChange={(e) => setDesType(e.target.value)}>
+                  {typesList.map((t) => <option key={t.id} value={t.nom}>{t.nom}</option>)}
+                </select>
+              </div>
+              <div className="form-row">
+                <label>Désignation</label>
+                <input value={desNom} onChange={(e) => setDesNom(e.target.value)} placeholder="Ex. Vary, Gasoil..." required />
+              </div>
+            </div>
+            <button className="btn sm" type="submit"><PlusIcon size={14} /> Ajouter désignation</button>
+          </form>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {designationsList.filter((d) => d.type === selectedDesType).length === 0 && (
+              <span className="hint" style={{ margin: 0 }}>Aucune désignation enregistrée pour {selectedDesType}.</span>
+            )}
+            {designationsList
+              .filter((d) => d.type === selectedDesType)
+              .map((d) => (
+                <span key={d.id} className="tdp-admin-chip">
+                  <span>{d.nom}</span>
+                  <button
+                    type="button"
+                    className="tdp-admin-chip-del"
+                    title={`Supprimer « ${d.nom} »`}
+                    onClick={async () => {
+                      const ok = await confirmer({
+                        titre: "Supprimer la désignation",
+                        message: `Supprimer « ${d.nom} » de ${d.type} ?`,
+                        ouiLabel: "Oui, supprimer",
+                        nonLabel: "Non",
+                        type: "danger",
+                      });
+                      if (!ok) return;
+                      if (await action(() => api.delete(`/types-marchandise/designations/${d.id}`), "Désignation supprimée")) {
+                        designationsApi.reload();
+                      }
+                    }}
+                  >
+                    <XIcon size={12} />
+                  </button>
+                </span>
+              ))}
+          </div>
+        </div>
       </div>
 
       <div className="card">
@@ -341,7 +416,7 @@ export default function ParametreMarchandise() {
 
       <div className="card">
         <h3><WalletIcon size={17} /> Piqûre</h3>
-        <p className="hint" style={{ marginTop: 0 }}>Valeur fixe (en Ar) ajoutée à chaque facture : NET À PAYER = TOTAL HT + piqûre. 0 = aucune piqûre.</p>
+        <p className="hint" style={{ marginTop: 0 }}>Valeur fixe (en Ar, 1 000 Ar par défaut) ajoutée à chaque facture : NET À PAYER = TOTAL HT + TVA + piqûre.</p>
         <form onSubmit={async (e) => { e.preventDefault(); if (await action(() => api.put("/parametre-marchandise/piqure", { montant: piqure }), "Piqûre enregistrée")) piqureApi.reload(); }}>
           <div className="form-row" style={{ maxWidth: 200 }}><label>Piqûre (Ar)</label><input type="number" min="0" step="any" value={piqure} onChange={(e) => setPiqure(e.target.value)} required /></div>
           <button className="btn sm" type="submit"><SaveIcon size={14} /> Enregistrer</button>
