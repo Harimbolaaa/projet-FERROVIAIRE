@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { formatDateFR, formatNombre } from "../utils/dates";
+import { PrintIcon, DownloadIcon, XIcon } from "./Icons";
 
 export const LIGNES_PAR_PAGE = 11;
 const LOGO = "/logo-fce.png";
@@ -117,9 +118,11 @@ export default function Facture({ facture, onClose }) {
     <div className="fac-overlay" onClick={onClose}>
       <div className="fac-dialog" role="dialog" aria-modal="true" aria-label="Facture" onClick={(e) => e.stopPropagation()}>
         <div className="fac-actions no-print">
-          <button type="button" className="btn" onClick={() => window.print()}>Imprimer</button>
-          <button type="button" className="btn secondary" onClick={telechargerPdf} disabled={pdfEnCours}>{pdfEnCours ? "PDF..." : "Télécharger PDF"}</button>
-          <button type="button" className="btn secondary" onClick={onClose}>Fermer</button>
+          <button type="button" className="btn" onClick={() => window.print()}><PrintIcon size={15} /> Imprimer</button>
+          <button type="button" className="btn secondary" onClick={telechargerPdf} disabled={pdfEnCours}>
+            <DownloadIcon size={15} /> {pdfEnCours ? "PDF..." : "Télécharger PDF"}
+          </button>
+          <button type="button" className="btn secondary" onClick={onClose}><XIcon size={15} /> Fermer</button>
         </div>
         <div ref={zoneRef}>
           {pages.map((l, i) => <Page key={i} f={facture} lignes={l} index={i} total={pages.length} debut={i * LIGNES_PAR_PAGE} />)}

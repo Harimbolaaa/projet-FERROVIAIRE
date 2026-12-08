@@ -1,45 +1,93 @@
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import { useToast } from "../ToastContext";
+import { useStaffRealtime } from "../utils/useStaffRealtime";
 import ThemeSwitch from "../components/ThemeSwitch";
-
-function LogoutIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-      <polyline points="16 17 21 12 16 7" />
-      <line x1="21" y1="12" x2="9" y2="12" />
-    </svg>
-  );
-}
+import {
+  TrainIcon,
+  BarChartIcon,
+  FileTextIcon,
+  CalendarIcon,
+  ClockIcon,
+  UsersIcon,
+  PackageIcon,
+  SettingsIcon,
+  MessageCircleIcon,
+  ShieldIcon,
+  LogoutIcon,
+} from "../components/Icons";
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
-  const doLogout = () => { logout(); navigate("/"); };
+  const realtime = useStaffRealtime();
+  const { badges } = realtime;
+  const doLogout = async () => {
+    const ok = toast
+      ? await toast.confirmer({
+          titre: "Déconnexion",
+          message: "Voulez-vous fermer votre session administrateur ?",
+          ouiLabel: "Oui, déconnecter",
+          nonLabel: "Non",
+          type: "warning",
+        })
+      : true;
+    if (!ok) return;
+    logout();
+    toast?.info("Session fermée avec succès.", { titre: "Déconnexion" });
+    navigate("/");
+  };
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
-          <h2 style={{ margin: 0 }}>Gare FCE</h2>
+        <div className="sidebar-header">
+          <div className="sidebar-brand">
+            <div className="sidebar-brand-badge"><TrainIcon size={18} /></div>
+            <h2>Gare FCE</h2>
+          </div>
           <ThemeSwitch />
         </div>
-        <span style={{ fontSize: 12, color: "var(--muted)", marginLeft: 8 }}>{user?.nom} (Admin)</span>
-        <NavLink to="/admin/bilan">Bilan voyageurs</NavLink>
-        <NavLink to="/admin" end>Statistiques Voyageurs</NavLink>
-        <NavLink to="/admin/statistiques-marchandises">Statistiques Marchandises</NavLink>
-        <NavLink to="/admin/marchandises">Bilan Marchandises</NavLink>
-        <NavLink to="/admin/parametres">Paramètres Voyageurs</NavLink>
-        <NavLink to="/admin/parametre-marchandise">Paramètres Marchandises</NavLink>
-        <NavLink to="/admin/utilisateurs">Utilisateurs</NavLink>
+        <div className="sidebar-user">
+          <ShieldIcon size={14} />
+          <span>{user?.nom} (Admin)</span>
+        </div>
+        <NavLink to="/admin/bilan"><BarChartIcon size={16} /> Bilan voyageurs</NavLink>
+        <NavLink to="/admin" end><FileTextIcon size={16} /> Statistiques Voyageurs</NavLink>
+        <NavLink to="/admin/reservations">
+          <CalendarIcon size={16} />
+          <span>Réservations</span>
+          {badges.nouvelles_reservations > 0 && (
+            <span className="nav-badge" title={`${badges.nouvelles_reservations} réservation(s) en attente à traiter`}>
+              {badges.nouvelles_reservations > 99 ? "99+" : badges.nouvelles_reservations}
+            </span>
+          )}
+        </NavLink>
+        <NavLink to="/admin/messages">
+          <MessageCircleIcon size={16} />
+          <span>Messages</span>
+          {badges.messages_non_lus > 0 && (
+            <span className="nav-badge" title={`${badges.messages_non_lus} message(s) non lu(s)`}>
+              {badges.messages_non_lus > 99 ? "99+" : badges.messages_non_lus}
+            </span>
+          )}
+        </NavLink>
+        <NavLink to="/admin/departs"><ClockIcon size={16} /> Départs & Capacité</NavLink>
+        <NavLink to="/admin/clients"><UsersIcon size={16} /> Clients</NavLink>
+        <NavLink to="/admin/statistiques-marchandises"><PackageIcon size={16} /> Statistiques Marchandises</NavLink>
+        <NavLink to="/admin/marchandises"><BarChartIcon size={16} /> Bilan Marchandises</NavLink>
+        <NavLink to="/admin/parametres"><SettingsIcon size={16} /> Paramètres Voyageurs</NavLink>
+        <NavLink to="/admin/parametre-marchandise"><SettingsIcon size={16} /> Paramètres Marchandises</NavLink>
+        <NavLink to="/admin/utilisateurs"><UsersIcon size={16} /> Utilisateurs</NavLink>
         <div style={{ marginTop: "auto" }}>
-          <button className="btn danger" onClick={doLogout} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <LogoutIcon /> Déconnexion
+          <button className="btn danger" onClick={doLogout} style={{ width: "100%" }}>
+            <LogoutIcon size={16} /> Déconnexion
           </button>
         </div>
       </aside>
       <main className="main">
-        <Outlet />
+        <Outlet context={realtime} />
       </main>
     </div>
   );

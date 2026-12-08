@@ -3,10 +3,23 @@ import api from "../../api";
 import { useApi } from "../../hooks";
 import { calculerPeriode, paramsPeriode, formatDateFR } from "../../utils/dates";
 import PeriodPicker from "../../components/PeriodPicker";
+import Pagination from "../../components/Pagination";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import {
+  FileTextIcon,
+  PrintIcon,
+  DownloadIcon,
+  FileSpreadsheetIcon,
+  CalendarIcon,
+  UsersIcon,
+  WalletIcon,
+  ClipboardListIcon,
+  MapPinIcon,
+} from "../../components/Icons";
 
+const LIMIT = 15;
 const fmt = (n) => Number(n || 0).toLocaleString("fr-FR");
 const EMPTY_GROUP = () => ({ nombre: 0, montant: 0 });
 // Toutes les périodes sauf "Toutes les dates" : le rapport porte toujours sur une période précise.
@@ -18,6 +31,8 @@ export default function AdminDashboard() {
   const [caissiers, setCaissiers] = useState([]);
   const [busy, setBusy] = useState("");
   const [exportError, setExportError] = useState("");
+  const [page, setPage] = useState(1);
+  const [exportMode, setExportMode] = useState(false);
   const reportRef = useRef(null);
 
   useEffect(() => {
@@ -78,6 +93,9 @@ export default function AdminDashboard() {
     return t;
   }, [tableRows, categories]);
 
+  const safePage = Math.min(page, Math.max(1, Math.ceil(tableRows.length / LIMIT)));
+  const visibleRows = exportMode ? tableRows : tableRows.slice((safePage - 1) * LIMIT, safePage * LIMIT);
+
   const nomCaissier = caissiers.find((c) => String(c.id) === String(caissier))?.nom;
   const periodLabel = periode.label + (nomCaissier ? ` — Caissier : ${nomCaissier}` : "");
   const fileBase = `Statistiques_${periode.label.replace(/[^0-9A-Za-zÀ-ÿ]+/g, "_")}`;
@@ -117,9 +135,10 @@ export default function AdminDashboard() {
     if (!reportRef.current) return;
     setBusy("pdf");
     setExportError("");
+    setExportMode(true);
     try {
       reportRef.current.classList.add("pdf-export");
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => setTimeout(resolve, 80));
       const canvas = await html2canvas(reportRef.current, {
         scale: 1.6,
         backgroundColor: "#ffffff",
@@ -157,6 +176,7 @@ export default function AdminDashboard() {
       console.error(e);
       setExportError("Erreur lors de la génération du PDF : " + (e?.message || e));
     } finally {
+      setExportMode(false);
       setBusy("");
     }
   };
@@ -164,12 +184,14 @@ export default function AdminDashboard() {
   const printReport = () => {
     const previousTitle = document.title;
     document.title = "";
+    setExportMode(true);
     const restoreTitle = () => {
       document.title = previousTitle;
+      setExportMode(false);
       window.removeEventListener("afterprint", restoreTitle);
     };
     window.addEventListener("afterprint", restoreTitle);
-    window.print();
+    window.setTimeout(() => window.print(), 80);
     window.setTimeout(restoreTitle, 3000);
   };
 
@@ -182,23 +204,23 @@ export default function AdminDashboard() {
   return (
     <div>
       <div className="topbar no-print">
-        <h1>Statistiques Voyageurs — Administration</h1>
+        <h1><FileTextIcon size={22} /> Statistiques Voyageurs — Administration</h1>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn secondary" onClick={printReport} disabled={exportImpossible}>Imprimer</button>
+          <button className="btn secondary" onClick={printReport} disabled={exportImpossible}><PrintIcon size={15} /> Imprimer</button>
           <button className="btn" onClick={exportPdf} disabled={busy === "pdf" || exportImpossible}>
-            {busy === "pdf" ? "PDF..." : "Télécharger en PDF"}
+            <DownloadIcon size={15} /> {busy === "pdf" ? "PDF..." : "Télécharger en PDF"}
           </button>
-          <button className="btn success" onClick={exportExcel} disabled={exportImpossible}>Exporter en Excel</button>
+          <button className="btn success" onClick={exportExcel} disabled={exportImpossible}><FileSpreadsheetIcon size={15} /> Exporter en Excel</button>
         </div>
       </div>
 
       <div className="card no-print">
-        <h3>Période (obligatoire)</h3>
+        <h3><CalendarIcon size={17} /> Période (obligatoire)</h3>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-          <PeriodPicker value={periode} onChange={setPeriode} modes={MODES} />
+          <PeriodPicker value={periode} onChange={(p) => { setPeriode(p); setPage(1); }} modes={MODES} />
           <div className="form-row" style={{ marginBottom: 0, minWidth: 150 }}>
             <label>Caissier</label>
-            <select value={caissier} onChange={(e) => setCaissier(e.target.value)}>
+            <select value={caissier} onChange={(e) => { setCaissier(e.target.value); setPage(1); }}>
               <option value="">Tous</option>
               {caissiers.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
             </select>
@@ -209,10 +231,30 @@ export default function AdminDashboard() {
         </div>
         {error && <div style={{ marginTop: 10, color: "var(--danger)", fontSize: 13 }}>{error}</div>}
         <div className="grid grid-4" style={{ marginTop: 16 }}>
-          <div className="card"><div className="stat">{totals.nombre.toLocaleString("fr-FR")}</div><div className="stat-label">Voyageurs</div></div>
-          <div className="card"><div className="stat">{fmt(totals.montant)}</div><div className="stat-label">Montant total (Ar)</div></div>
-          <div className="card"><div className="stat">{data?.enregistrements ?? 0}</div><div className="stat-label">Enregistrements</div></div>
-          <div className="card"><div className="stat">{data?.gares ?? 0}</div><div className="stat-label">Gares de départ</div></div>
+          <div className="card">
+            <div className="stat-head">
+              <div><div className="stat">{totals.nombre.toLocaleString("fr-FR")}</div><div className="stat-label">Voyageurs</div></div>
+              <div className="stat-badge"><UsersIcon size={18} /></div>
+            </div>
+          </div>
+          <div className="card">
+            <div className="stat-head">
+              <div><div className="stat">{fmt(totals.montant)}</div><div className="stat-label">Montant total (Ar)</div></div>
+              <div className="stat-badge orange"><WalletIcon size={18} /></div>
+            </div>
+          </div>
+          <div className="card">
+            <div className="stat-head">
+              <div><div className="stat">{data?.enregistrements ?? 0}</div><div className="stat-label">Enregistrements</div></div>
+              <div className="stat-badge success"><ClipboardListIcon size={18} /></div>
+            </div>
+          </div>
+          <div className="card">
+            <div className="stat-head">
+              <div><div className="stat">{data?.gares ?? 0}</div><div className="stat-label">Gares de départ</div></div>
+              <div className="stat-badge purple"><MapPinIcon size={18} /></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -252,7 +294,7 @@ export default function AdminDashboard() {
                     <td colSpan={6 + categories.length * 2}>{loading ? "Chargement..." : "Aucune donnée pour cette période."}</td>
                   </tr>
                 )}
-                {tableRows.map((line, i) => (
+                {visibleRows.map((line, i) => (
                   <tr key={i}>
                     <td>{formatDateFR(line.date)}</td>
                     <td>{line.depart}</td>
@@ -279,6 +321,7 @@ export default function AdminDashboard() {
               </tfoot>
             </table>
           </div>
+          {!exportMode && <Pagination className="no-print" page={safePage} limit={LIMIT} total={tableRows.length} onChange={setPage} />}
         </div>
       </div>
     </div>

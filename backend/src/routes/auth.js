@@ -2,7 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { pool } = require("../db");
-const { authMiddleware } = require("../middleware/auth");
+const { authMiddleware, getJwtSecret } = require("../middleware/auth");
 const { HttpError, wrap, texte } = require("../utils/http");
 const router = express.Router();
 
@@ -21,7 +21,8 @@ router.post("/login", wrap(async (req, res) => {
   }
   if (!user.actif) throw new HttpError(401, "Ce compte est désactivé. Contactez l'administrateur.");
 
-  const token = jwt.sign({ id: user.id, username: user.username, role: user.role, nom: user.nom }, process.env.JWT_SECRET, { expiresIn: "7d" });
+  const secret = getJwtSecret();
+  const token = jwt.sign({ id: user.id, username: user.username, role: user.role, nom: user.nom }, secret, { expiresIn: "7d" });
   res.json({ token, user: { id: user.id, username: user.username, role: user.role, nom: user.nom } });
 }));
 

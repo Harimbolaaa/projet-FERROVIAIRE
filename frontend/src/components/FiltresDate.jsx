@@ -1,4 +1,5 @@
 import { MOIS } from "../utils/dates";
+import { FilterIcon, XIcon } from "./Icons";
 
 const ANNEE_COURANTE = new Date().getFullYear();
 const ANNEES = [];
@@ -10,7 +11,7 @@ export default function FiltresDate({ filters, onChange }) {
   const actifs = filters.date || filters.mois || filters.annee;
   return (
     <div className="card">
-      <h3>Filtres</h3>
+      <h3><FilterIcon size={17} /> Filtres</h3>
       <div className="grid grid-3">
         <div className="form-row"><label>Date</label><input type="date" value={filters.date} onChange={(e) => onChange({ date: e.target.value })} /></div>
         <div className="form-row">
@@ -28,7 +29,7 @@ export default function FiltresDate({ filters, onChange }) {
           </select>
         </div>
       </div>
-      {actifs && <button className="btn sm secondary" type="button" onClick={() => onChange({ date: "", mois: "", annee: "" })}>Effacer les filtres</button>}
+      {actifs && <button className="btn sm secondary" type="button" onClick={() => onChange({ date: "", mois: "", annee: "" })}><XIcon size={14} /> Effacer les filtres</button>}
     </div>
   );
 }

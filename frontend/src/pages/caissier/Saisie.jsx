@@ -7,9 +7,21 @@ import { useAuth } from "../../AuthContext";
 import Recu from "../../components/Recu";
 import Pagination from "../../components/Pagination";
 import StatusMessage from "../../components/StatusMessage";
+import {
+  TicketIcon,
+  PlusIcon,
+  SaveIcon,
+  XIcon,
+  FilterIcon,
+  SearchIcon,
+  ReceiptIcon,
+  EditIcon,
+  TrashIcon,
+  ClipboardListIcon,
+} from "../../components/Icons";
 
 const BILLETS = ["FIXE", "PPS"];
-const LIMIT = 50;
+const LIMIT = 15;
 // Date et heure locales du moment (l'ancienne date par défaut était en UTC).
 const nouveau = () => ({ date: aujourdhui(), heure: heureActuelle(), nom_passager: "", telephone: "", gare_depart_id: "", gare_arrivee_id: "", tarif_id: "", billet: "FIXE", nombre: 1 });
 const memeId = (a, b) => String(a) === String(b);
@@ -24,11 +36,12 @@ export default function Saisie() {
   const [form, setForm] = useState(nouveau);
   const [editing, setEditing] = useState(null);
   const [envoi, setEnvoi] = useState(false);
+  const [dispo, setDispo] = useState(null);
   // Reçu du dernier billet enregistré : affiché automatiquement, fermé par le caissier.
   const [recu, setRecu] = useState(null);
   const [filters, setFilters] = useState({ date: "", nom: "", zone: "" });
   const [page, setPage] = useState(1);
-  const { status, succes, erreur, fermer } = useStatus();
+  const { status, succes, erreur, confirmer, fermer } = useStatus();
   const formRef = useRef(null);
   const nomRef = useRef(null);
 
@@ -67,6 +80,15 @@ export default function Saisie() {
 
   // Gares proposées : les gares actives, plus celles déjà présentes dans la vente en cours de modification.
   const garesDispo = gares.filter((g) => g.actif !== false || memeId(g.id, form.gare_depart_id) || memeId(g.id, form.gare_arrivee_id));
+
+  useEffect(() => {
+    if (!form.date) { setDispo(null); return; }
+    const q = { date: form.date };
+    if (tarif?.id) q.tarif_id = tarif.id;
+    api.get("/departs/disponibilite", { params: q })
+      .then((r) => setDispo(r.data))
+      .catch(() => setDispo(null));
+  }, [form.date, tarif?.id, liste.data]);
 
   const reset = () => { setForm(nouveau()); setEditing(null); };
 
@@ -132,12 +154,19 @@ export default function Saisie() {
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
 
-  const deleteRow = async (id) => {
-    if (!confirm("Supprimer cet enregistrement ?")) return;
+  const deleteRow = async (row) => {
+    const ok = await confirmer({
+      titre: "Supprimer l'enregistrement",
+      message: `Supprimer définitivement le billet de « ${row.nom_passager || "Passager"} » (${formatNombre(row.montant)} Ar) ?`,
+      ouiLabel: "Oui, supprimer",
+      nonLabel: "Non",
+      type: "danger",
+    });
+    if (!ok) return;
     try {
-      const r = await api.delete("/passagers/" + id);
+      const r = await api.delete("/passagers/" + row.id);
       succes(r.data.message || "Suppression réussie");
-      if (editing === id) reset();
+      if (editing === row.id) reset();
       // Dernière ligne de la page supprimée : on revient à la page précédente.
       if (rows.length === 1 && page > 1) setPage(page - 1);
       else liste.reload();
@@ -188,9 +217,9 @@ export default function Saisie() {
 
   return (
     <div>
-      <div className="topbar"><h1>Ajout d'un enregistrement</h1></div>
+      <div className="topbar"><h1><TicketIcon size={22} /> Ajout d'un enregistrement</h1></div>
       <div className="card" ref={formRef} style={editing ? { border: "2px solid var(--primary)" } : undefined}>
-        <h3>{editing ? "Modifier l'enregistrement" : "Nouvel enregistrement"}</h3>
+        <h3>{editing ? <><EditIcon size={17} /> Modifier l'enregistrement</> : <><PlusIcon size={17} /> Nouvel enregistrement</>}</h3>
         <form onSubmit={submit}>
           <div style={{ overflowX: "auto" }}>
             <table className="table">
@@ -206,6 +235,7 @@ export default function Saisie() {
                   <th>Catégorie</th>
                   <th>Billet</th>
                   <th>Nombre du passager</th>
+                  <th>Places restantes</th>
                   <th>Montant</th>
                 </tr>
               </thead>
@@ -240,6 +270,29 @@ export default function Saisie() {
                     </select>
                   </td>
                   <td><input style={{ ...inputStyle, minWidth: 60 }} type="number" min="1" step="1" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} required /></td>
+                  <td>
+                    <input
+                      style={{
+                        ...inputStyle,
+                        minWidth: 95,
+                        fontWeight: 700,
+                        color: dispo && (["annule", "complet", "parti"].includes(dispo.statut_depart) || dispo.restantes_classe < (Number(form.nombre) || 1))
+                          ? "var(--danger)"
+                          : "var(--success)",
+                      }}
+                      readOnly
+                      aria-label="Places disponibles restantes"
+                      value={
+                        !form.date
+                          ? "-"
+                          : dispo
+                            ? ["annule", "complet", "parti"].includes(dispo.statut_depart)
+                              ? `Indisponible (${dispo.statut_depart})`
+                              : `${dispo.restantes_classe} / ${dispo.capacite_classe}`
+                            : "..."
+                      }
+                    />
+                  </td>
                   <td><input style={inputStyle} value={montant === null ? "" : formatNombre(montant)} readOnly placeholder="Automatique" title="Calculé selon la zone et la catégorie" /></td>
                 </tr>
               </tbody>
@@ -262,25 +315,40 @@ export default function Saisie() {
                   {zone ? `Zone ${zone.numero} · ` : ""}{tarif.categorie} : {formatNombre(prixUnit)} Ar × {Number(form.nombre) || 0} = <strong>{formatNombre(montant)} Ar</strong>
                 </div>
               )}
+              {dispo && (
+                <div className={dispo.restantes_classe < (Number(form.nombre) || 1) || ["annule", "complet", "parti"].includes(dispo.statut_depart) ? "hint warning" : "hint"}>
+                  {["annule", "complet", "parti"].includes(dispo.statut_depart)
+                    ? `Départ indisponible (statut : ${dispo.statut_depart}).`
+                    : `Places restantes pour cette classe : ${dispo.restantes_classe} / ${dispo.capacite_classe} (${dispo.reservees_1ere + dispo.reservees_2eme} réservée(s) + ${dispo.vendues_1ere + dispo.vendues_2eme} billet(s) vendu(s) au total).`}
+                </div>
+              )}
               {tarif && montant === null && (
                 <div className="hint warning">
                   Aucun prix défini pour « {tarif.categorie} »{zone ? ` en zone ${zone.numero}` : ""} : contactez l'administrateur.
                 </div>
               )}
             </div>
-            <div style={{ whiteSpace: "nowrap" }}>
-              {editing && <button className="btn secondary" type="button" onClick={reset} style={{ marginRight: 6 }}>Annuler</button>}
-              <button className="btn" type="submit" disabled={envoi || montant === null}>{editing ? "Enregistrer" : "Ajouter"}</button>
+            <div style={{ whiteSpace: "nowrap", display: "flex", gap: 6 }}>
+              {editing && <button className="btn secondary" type="button" onClick={reset}><XIcon size={15} /> Annuler</button>}
+              <button className="btn" type="submit" disabled={envoi || montant === null}>
+                {editing ? <><SaveIcon size={15} /> Enregistrer</> : <><PlusIcon size={15} /> Ajouter</>}
+              </button>
             </div>
           </div>
         </form>
       </div>
 
       <div className="card">
-        <h3>Filtres</h3>
+        <h3><FilterIcon size={17} /> Filtres</h3>
         <div className="grid grid-3">
           <div className="form-row"><label>Date</label><input type="date" value={filters.date} onChange={(e) => changerFiltre({ date: e.target.value })} /></div>
-          <div className="form-row"><label>Nom du passager ou téléphone</label><input value={filters.nom} onChange={(e) => changerFiltre({ nom: e.target.value })} placeholder="Rechercher..." /></div>
+          <div className="form-row">
+            <label>Nom du passager ou téléphone</label>
+            <div className="input-icon-wrap">
+              <SearchIcon size={15} />
+              <input value={filters.nom} onChange={(e) => changerFiltre({ nom: e.target.value })} placeholder="Rechercher..." />
+            </div>
+          </div>
           <div className="form-row">
             <label>Zone</label>
             <select value={filters.zone} onChange={(e) => changerFiltre({ zone: e.target.value })}>
@@ -292,7 +360,7 @@ export default function Saisie() {
       </div>
 
       <div className="card">
-        <h3>Enregistrements ({total.toLocaleString("fr-FR")})</h3>
+        <h3><ClipboardListIcon size={17} /> Enregistrements ({total.toLocaleString("fr-FR")})</h3>
         {liste.error && <div className="hint warning">{liste.error}</div>}
         <div style={{ overflowX: "auto" }}>
           <table className="table">
@@ -320,9 +388,9 @@ export default function Saisie() {
                   <td>{formatNombre(r.montant)}</td>
                   <td>{r.caissier_nom || "-"}</td>
                   <td style={{ whiteSpace: "nowrap" }}>
-                    <button className="btn sm secondary" onClick={() => voirTicket(r)}>Ticket</button>{" "}
-                    <button className="btn sm" onClick={() => editRow(r)}>Modifier</button>{" "}
-                    <button className="btn sm danger" onClick={() => deleteRow(r.id)}>Suppr</button>
+                    <button className="btn sm secondary" onClick={() => voirTicket(r)}><ReceiptIcon size={13} /> Ticket</button>{" "}
+                    <button className="btn sm" onClick={() => editRow(r)}><EditIcon size={13} /> Modifier</button>{" "}
+                    <button className="btn sm danger" onClick={() => deleteRow(r)}><TrashIcon size={13} /> Suppr</button>
                   </td>
                 </tr>
               ))}

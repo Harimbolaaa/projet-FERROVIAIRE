@@ -1,36 +1,56 @@
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import { useToast } from "../ToastContext";
 import ThemeSwitch from "../components/ThemeSwitch";
-
-function LogoutIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-      <polyline points="16 17 21 12 16 7" />
-      <line x1="21" y1="12" x2="9" y2="12" />
-    </svg>
-  );
-}
+import {
+  TrainIcon,
+  PackageIcon,
+  HistoryIcon,
+  BarChartIcon,
+  LogoutIcon,
+  UserIcon,
+} from "../components/Icons";
 
 export default function MarchandiseLayout() {
   const { user, logout } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
-  const doLogout = () => { logout(); navigate("/"); };
+  const doLogout = async () => {
+    const ok = toast
+      ? await toast.confirmer({
+          titre: "Déconnexion",
+          message: "Voulez-vous fermer votre session marchandises ?",
+          ouiLabel: "Oui, déconnecter",
+          nonLabel: "Non",
+          type: "warning",
+        })
+      : true;
+    if (!ok) return;
+    logout();
+    toast?.info("Session fermée avec succès.", { titre: "Déconnexion" });
+    navigate("/");
+  };
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
-          <h2 style={{ margin: 0 }}>Gare FCE</h2>
+        <div className="sidebar-header">
+          <div className="sidebar-brand">
+            <div className="sidebar-brand-badge"><TrainIcon size={18} /></div>
+            <h2>Gare FCE</h2>
+          </div>
           <ThemeSwitch />
         </div>
-        <span style={{ fontSize: 12, color: "var(--muted)", marginLeft: 8 }}>{user?.nom} (Marchandises)</span>
-        <NavLink to="/marchandise" end>Ajout</NavLink>
-        <NavLink to="/marchandise/historique">Historique</NavLink>
-        <NavLink to="/marchandise/bilan">Bilan</NavLink>
+        <div className="sidebar-user">
+          <UserIcon size={14} />
+          <span>{user?.nom} (Marchandises)</span>
+        </div>
+        <NavLink to="/marchandise" end><PackageIcon size={16} /> Ajout</NavLink>
+        <NavLink to="/marchandise/historique"><HistoryIcon size={16} /> Historique</NavLink>
+        <NavLink to="/marchandise/bilan"><BarChartIcon size={16} /> Bilan</NavLink>
         <div style={{ marginTop: "auto" }}>
-          <button className="btn danger" onClick={doLogout} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <LogoutIcon /> Déconnexion
+          <button className="btn danger" onClick={doLogout} style={{ width: "100%" }}>
+            <LogoutIcon size={16} /> Déconnexion
           </button>
         </div>
       </aside>

@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.DEV ? "http://localhost:4000/api" : "/api",
+  baseURL: "/api",
 });
 
 api.interceptors.request.use((config) => {
@@ -20,7 +20,7 @@ api.interceptors.response.use(
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       sessionStorage.setItem("loginMessage", err.response.data?.error || "Session expirée, reconnectez-vous.");
-      window.location.assign("/");
+      window.location.assign("/login");
     }
     return Promise.reject(err);
   }

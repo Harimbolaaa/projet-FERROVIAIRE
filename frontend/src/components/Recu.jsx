@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatDateFR, formatNombre } from "../utils/dates";
+import { PrintIcon, XIcon } from "./Icons";
 
 // Logo de la gare : déposer le fichier dans frontend/public/logo-fce.png.
 // Tant qu'il est absent, un cartouche "FCE" en noir et blanc le remplace (il s'imprime correctement).
@@ -98,8 +99,8 @@ export default function Recu({ recu, onClose }) {
         </div>
 
         <div className="recu-actions no-print">
-          <button type="button" className="btn secondary" onClick={onClose}>Fermer</button>
-          <button type="button" className="btn" ref={boutonRef} onClick={() => window.print()}>Imprimer le reçu</button>
+          <button type="button" className="btn secondary" onClick={onClose}><XIcon size={15} /> Fermer</button>
+          <button type="button" className="btn" ref={boutonRef} onClick={() => window.print()}><PrintIcon size={15} /> Imprimer le reçu</button>
         </div>
       </div>
     </div>,

@@ -3,10 +3,22 @@ import api from "../../api";
 import { useApi } from "../../hooks";
 import { calculerPeriode, paramsPeriode, formatDateFR } from "../../utils/dates";
 import PeriodPicker from "../../components/PeriodPicker";
+import Pagination from "../../components/Pagination";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import {
+  PackageIcon,
+  PrintIcon,
+  DownloadIcon,
+  FileSpreadsheetIcon,
+  CalendarIcon,
+  ScaleIcon,
+  WalletIcon,
+  ClipboardListIcon,
+} from "../../components/Icons";
 
+const LIMIT = 15;
 const fmt = (n) => Number(n || 0).toLocaleString("fr-FR");
 const VIDE = () => ({ colis: 0, town: 0, poids: 0, montant: 0 });
 // Toutes les périodes sauf "Toutes les dates" : le rapport porte toujours sur une période précise.
@@ -20,6 +32,8 @@ export default function StatistiquesMarchandises() {
   const [agents, setAgents] = useState([]);
   const [busy, setBusy] = useState("");
   const [exportError, setExportError] = useState("");
+  const [page, setPage] = useState(1);
+  const [exportMode, setExportMode] = useState(false);
   const reportRef = useRef(null);
 
   useEffect(() => {
@@ -71,6 +85,9 @@ export default function StatistiquesMarchandises() {
     return t;
   }, [tableRows, types]);
 
+  const safePage = Math.min(page, Math.max(1, Math.ceil(tableRows.length / LIMIT)));
+  const visibleRows = exportMode ? tableRows : tableRows.slice((safePage - 1) * LIMIT, safePage * LIMIT);
+
   const nomAgent = agents.find((a) => String(a.id) === String(agent))?.nom;
   const periodLabel = periode.label + (nomAgent ? ` — Caissier : ${nomAgent}` : "");
   const fileBase = `Statistiques_marchandises_${periode.label.replace(/[^0-9A-Za-zÀ-ÿ]+/g, "_")}`;
@@ -108,9 +125,10 @@ export default function StatistiquesMarchandises() {
     if (!reportRef.current) return;
     setBusy("pdf");
     setExportError("");
+    setExportMode(true);
     try {
       reportRef.current.classList.add("pdf-export");
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise((resolve) => setTimeout(resolve, 80));
       const canvas = await html2canvas(reportRef.current, { scale: 1.6, backgroundColor: "#ffffff", logging: false });
       reportRef.current.classList.remove("pdf-export");
       const imgData = canvas.toDataURL("image/png");
@@ -143,6 +161,7 @@ export default function StatistiquesMarchandises() {
       console.error(e);
       setExportError("Erreur lors de la génération du PDF : " + (e?.message || e));
     } finally {
+      setExportMode(false);
       setBusy("");
     }
   };
@@ -150,12 +169,14 @@ export default function StatistiquesMarchandises() {
   const printReport = () => {
     const previousTitle = document.title;
     document.title = "";
+    setExportMode(true);
     const restoreTitle = () => {
       document.title = previousTitle;
+      setExportMode(false);
       window.removeEventListener("afterprint", restoreTitle);
     };
     window.addEventListener("afterprint", restoreTitle);
-    window.print();
+    window.setTimeout(() => window.print(), 80);
     window.setTimeout(restoreTitle, 3000);
   };
 
@@ -164,23 +185,23 @@ export default function StatistiquesMarchandises() {
   return (
     <div>
       <div className="topbar no-print">
-        <h1>Statistiques Marchandises — Administration</h1>
+        <h1><PackageIcon size={22} /> Statistiques Marchandises — Administration</h1>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn secondary" onClick={printReport} disabled={exportImpossible}>Imprimer</button>
+          <button className="btn secondary" onClick={printReport} disabled={exportImpossible}><PrintIcon size={15} /> Imprimer</button>
           <button className="btn" onClick={exportPdf} disabled={busy === "pdf" || exportImpossible}>
-            {busy === "pdf" ? "PDF..." : "Télécharger en PDF"}
+            <DownloadIcon size={15} /> {busy === "pdf" ? "PDF..." : "Télécharger en PDF"}
           </button>
-          <button className="btn success" onClick={exportExcel} disabled={exportImpossible}>Exporter en Excel</button>
+          <button className="btn success" onClick={exportExcel} disabled={exportImpossible}><FileSpreadsheetIcon size={15} /> Exporter en Excel</button>
         </div>
       </div>
 
       <div className="card no-print">
-        <h3>Période (obligatoire)</h3>
+        <h3><CalendarIcon size={17} /> Période (obligatoire)</h3>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-          <PeriodPicker value={periode} onChange={setPeriode} modes={MODES} />
+          <PeriodPicker value={periode} onChange={(p) => { setPeriode(p); setPage(1); }} modes={MODES} />
           <div className="form-row" style={{ marginBottom: 0, minWidth: 150 }}>
             <label>Caissier</label>
-            <select value={agent} onChange={(e) => setAgent(e.target.value)}>
+            <select value={agent} onChange={(e) => { setAgent(e.target.value); setPage(1); }}>
               <option value="">Tous</option>
               {agents.map((a) => <option key={a.id} value={a.id}>{a.nom}</option>)}
             </select>
@@ -191,10 +212,30 @@ export default function StatistiquesMarchandises() {
         </div>
         {error && <div style={{ marginTop: 10, color: "var(--danger)", fontSize: 13 }}>{error}</div>}
         <div className="grid grid-4" style={{ marginTop: 16 }}>
-          <div className="card"><div className="stat">{fmt(totals.total.colis)}</div><div className="stat-label">Colis</div></div>
-          <div className="card"><div className="stat">{fmt(totals.total.poids)}</div><div className="stat-label">Poids total (kg)</div></div>
-          <div className="card"><div className="stat">{fmt(totals.total.montant)}</div><div className="stat-label">Montant total (Ar)</div></div>
-          <div className="card"><div className="stat">{data?.enregistrements ?? 0}</div><div className="stat-label">Enregistrements</div></div>
+          <div className="card">
+            <div className="stat-head">
+              <div><div className="stat">{fmt(totals.total.colis)}</div><div className="stat-label">Colis</div></div>
+              <div className="stat-badge"><PackageIcon size={18} /></div>
+            </div>
+          </div>
+          <div className="card">
+            <div className="stat-head">
+              <div><div className="stat">{fmt(totals.total.poids)}</div><div className="stat-label">Poids total (kg)</div></div>
+              <div className="stat-badge success"><ScaleIcon size={18} /></div>
+            </div>
+          </div>
+          <div className="card">
+            <div className="stat-head">
+              <div><div className="stat">{fmt(totals.total.montant)}</div><div className="stat-label">Montant total (Ar)</div></div>
+              <div className="stat-badge orange"><WalletIcon size={18} /></div>
+            </div>
+          </div>
+          <div className="card">
+            <div className="stat-head">
+              <div><div className="stat">{data?.enregistrements ?? 0}</div><div className="stat-label">Enregistrements</div></div>
+              <div className="stat-badge purple"><ClipboardListIcon size={18} /></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -232,7 +273,7 @@ export default function StatistiquesMarchandises() {
                 {tableRows.length === 0 && (
                   <tr><td colSpan={8 + types.length * 3}>{loading ? "Chargement..." : "Aucune donnée pour cette période."}</td></tr>
                 )}
-                {tableRows.map((line, i) => (
+                {visibleRows.map((line, i) => (
                   <tr key={i}>
                     <td>{formatDateFR(line.date)}</td>
                     <td>{line.depart}</td>
@@ -265,6 +306,7 @@ export default function StatistiquesMarchandises() {
               </tfoot>
             </table>
           </div>
+          {!exportMode && <Pagination className="no-print" page={safePage} limit={LIMIT} total={tableRows.length} onChange={setPage} />}
         </div>
       </div>
     </div>

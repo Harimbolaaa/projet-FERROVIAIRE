@@ -3,9 +3,23 @@ import api, { messageErreur } from "../../api";
 import { useApi, useStatus } from "../../hooks";
 import { useAuth } from "../../AuthContext";
 import StatusMessage from "../../components/StatusMessage";
+import Pagination from "../../components/Pagination";
+import {
+  UsersIcon,
+  UserPlusIcon,
+  EditIcon,
+  SaveIcon,
+  XIcon,
+  PowerIcon,
+  TrashIcon,
+  ShieldIcon,
+  EyeIcon,
+  EyeOffIcon,
+} from "../../components/Icons";
 
 const VIDE = { username: "", nom: "", role: "caissier", password: "" };
 const TOUT = {};
+const LIMIT = 15;
 const ROLES = [
   { key: "caissier", label: "Caissier" },
   { key: "marchandise", label: "Administrateur des marchandises" },
@@ -22,9 +36,18 @@ export default function Utilisateurs() {
   const users = liste.data || [];
   const [form, setForm] = useState(VIDE);
   const [editing, setEditing] = useState(null);
-  const { status, succes, erreur, fermer } = useStatus();
+  const [showPassword, setShowPassword] = useState(false);
+  const [page, setPage] = useState(1);
+  const { status, succes, erreur, confirmer, fermer } = useStatus();
 
-  const vider = () => { setForm(VIDE); setEditing(null); };
+  const safePage = Math.min(page, Math.max(1, Math.ceil(users.length / LIMIT)));
+  const pageUsers = users.slice((safePage - 1) * LIMIT, safePage * LIMIT);
+
+  const vider = () => {
+    setForm(VIDE);
+    setEditing(null);
+    setShowPassword(false);
+  };
 
   const action = async (fn, message) => {
     try {
@@ -42,23 +65,42 @@ export default function Utilisateurs() {
     e.preventDefault();
     const ok = await action(
       () => (editing ? api.put("/users/" + editing, form) : api.post("/users", form)),
-      editing ? "Compte modifié" : "Compte créé"
+      editing ? "Compte modifié avec succès" : "Compte créé avec succès"
     );
     if (ok) vider();
   };
 
-  const supprimer = (u) => {
-    if (!confirm(`Supprimer le compte « ${u.username} » ?`)) return;
+  const basculer = async (u) => {
+    const ok = await confirmer({
+      titre: u.actif ? "Désactiver le compte" : "Réactiver le compte",
+      message: `${u.actif ? "Désactiver" : "Réactiver"} le compte « ${u.username} » ?`,
+      ouiLabel: u.actif ? "Oui, désactiver" : "Oui, réactiver",
+      nonLabel: "Non",
+      type: u.actif ? "warning" : "success",
+    });
+    if (!ok) return;
+    action(() => api.put("/users/" + u.id, { actif: !u.actif }), u.actif ? "Compte désactivé" : "Compte réactivé");
+  };
+
+  const supprimer = async (u) => {
+    const ok = await confirmer({
+      titre: "Supprimer le compte",
+      message: `Supprimer définitivement le compte « ${u.username} » ?`,
+      ouiLabel: "Oui, supprimer",
+      nonLabel: "Non",
+      type: "danger",
+    });
+    if (!ok) return;
     action(() => api.delete("/users/" + u.id), "Compte supprimé");
   };
 
   return (
     <div>
-      <div className="topbar"><h1>Utilisateurs</h1></div>
+      <div className="topbar"><h1><UsersIcon size={22} /> Utilisateurs</h1></div>
       {liste.error && <div className="card hint warning">{liste.error}</div>}
 
       <div className="card" style={editing ? { border: "2px solid var(--primary)" } : undefined}>
-        <h3>{editing ? "Modifier le compte" : "Nouveau compte"}</h3>
+        <h3>{editing ? <><EditIcon size={17} /> Modifier le compte</> : <><UserPlusIcon size={17} /> Nouveau compte</>}</h3>
         <form onSubmit={submit}>
           <div className="grid grid-4">
             <div className="form-row"><label>Identifiant</label><input value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} autoComplete="off" required /></div>
@@ -71,21 +113,41 @@ export default function Utilisateurs() {
             </div>
             <div className="form-row">
               <label>{editing ? "Nouveau mot de passe (vide = inchangé)" : "Mot de passe"}</label>
-              <input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} minLength={4} autoComplete="new-password" required={!editing} />
+              <div className="password-input-wrap">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  minLength={4}
+                  autoComplete="new-password"
+                  required={!editing}
+                />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  title={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                >
+                  {showPassword ? <EyeOffIcon size={15} /> : <EyeIcon size={15} />}
+                </button>
+              </div>
             </div>
           </div>
-          <button className="btn sm" type="submit">{editing ? "Enregistrer" : "Créer le compte"}</button>
-          {editing && <button className="btn sm secondary" type="button" onClick={vider} style={{ marginLeft: 6 }}>Annuler</button>}
+          <div style={{ display: "flex", gap: 6 }}>
+            <button className="btn sm" type="submit">{editing ? <><SaveIcon size={14} /> Enregistrer</> : <><UserPlusIcon size={14} /> Créer le compte</>}</button>
+            {editing && <button className="btn sm secondary" type="button" onClick={vider}><XIcon size={14} /> Annuler</button>}
+          </div>
         </form>
       </div>
 
       <div className="card">
-        <h3>Comptes ({users.length})</h3>
+        <h3><ShieldIcon size={17} /> Comptes ({users.length})</h3>
         <div style={{ overflowX: "auto" }}>
           <table className="table">
             <thead><tr><th>Identifiant</th><th>Nom affiché</th><th>Rôle</th><th>Ventes / expéditions</th><th>État</th><th></th></tr></thead>
             <tbody>
-              {users.map((u) => (
+              {pageUsers.map((u) => (
                 <tr key={u.id} style={editing === u.id ? { background: "var(--primary-soft)" } : undefined}>
                   <td>{u.username}{u.id === moi?.id && <span className="tag">Vous</span>}</td>
                   <td>{u.nom || "-"}</td>
@@ -93,21 +155,23 @@ export default function Utilisateurs() {
                   <td>{u.nb_ventes}</td>
                   <td>{u.actif ? "Actif" : <span className="tag danger">Désactivé</span>}</td>
                   <td className="actions">
-                    <button className="btn sm" onClick={() => { setEditing(u.id); setForm({ username: u.username, nom: u.nom || "", role: u.role, password: "" }); }}>Modifier</button>
+                    <button className="btn sm" onClick={() => { setEditing(u.id); setForm({ username: u.username, nom: u.nom || "", role: u.role, password: "" }); setShowPassword(false); }}><EditIcon size={13} /> Modifier</button>
                     {u.id !== moi?.id && (
                       <>
-                        <button className="btn sm secondary" onClick={() => action(() => api.put("/users/" + u.id, { actif: !u.actif }), u.actif ? "Compte désactivé" : "Compte réactivé")}>
-                          {u.actif ? "Désactiver" : "Réactiver"}
+                        <button className="btn sm secondary" onClick={() => basculer(u)}>
+                          <PowerIcon size={13} /> {u.actif ? "Désactiver" : "Réactiver"}
                         </button>
-                        <button className="btn sm danger" onClick={() => supprimer(u)}>Suppr</button>
+                        <button className="btn sm danger" onClick={() => supprimer(u)}><TrashIcon size={13} /> Suppr</button>
                       </>
                     )}
                   </td>
                 </tr>
               ))}
+              {users.length === 0 && <tr><td colSpan="6">Aucun compte</td></tr>}
             </tbody>
           </table>
         </div>
+        <Pagination page={safePage} limit={LIMIT} total={users.length} onChange={setPage} />
       </div>
 
       <StatusMessage status={status} onClose={fermer} />

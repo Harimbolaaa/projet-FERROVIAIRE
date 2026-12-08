@@ -3,18 +3,32 @@ import api, { messageErreur } from "../../api";
 import { useApi, useStatus } from "../../hooks";
 import { formatNombre } from "../../utils/dates";
 import StatusMessage from "../../components/StatusMessage";
+import Pagination from "../../components/Pagination";
+import {
+  SettingsIcon,
+  LayersIcon,
+  MapPinIcon,
+  TagIcon,
+  PlusIcon,
+  SaveIcon,
+  XIcon,
+  EditIcon,
+  TrashIcon,
+  PowerIcon,
+} from "../../components/Icons";
 
 const ZONE_VIDE = { numero: "", nom: "" };
 const GARE_VIDE = { nom: "", code: "", zone_id: "" };
 const TARIF_VIDE = { categorie: "", description: "", montant: 0, zone_id: "" };
+const LIMIT = 15;
 
 const inactif = { opacity: 0.55 };
 const TOUT = {};
 
 const MESSAGES = {
-  "/zones": { ajout: "Zone ajoutée", modif: "Zone modifiée", suppr: "Zone supprimée" },
-  "/gares": { ajout: "Gare ajoutée", modif: "Gare modifiée", suppr: "Gare supprimée", off: "Gare désactivée", on: "Gare réactivée" },
-  "/tarifs": { ajout: "Tarif ajouté", modif: "Tarif modifié", suppr: "Tarif supprimé", off: "Tarif désactivé", on: "Tarif réactivé" },
+  "/zones": { nom: "cette zone", ajout: "Zone ajoutée", modif: "Zone modifiée", suppr: "Zone supprimée" },
+  "/gares": { nom: "cette gare", ajout: "Gare ajoutée", modif: "Gare modifiée", suppr: "Gare supprimée", off: "Gare désactivée", on: "Gare réactivée" },
+  "/tarifs": { nom: "ce tarif", ajout: "Tarif ajouté", modif: "Tarif modifié", suppr: "Tarif supprimé", off: "Tarif désactivé", on: "Tarif réactivé" },
 };
 
 // Paramètres (zones, gares, tarifs), communs au caissier et à l'admin.
@@ -35,7 +49,10 @@ export default function Parametres() {
   const [zEdit, setZEdit] = useState(null);
   const [gEdit, setGEdit] = useState(null);
   const [tEdit, setTEdit] = useState(null);
-  const { status, succes, erreur, fermer } = useStatus();
+  const [zPage, setZPage] = useState(1);
+  const [gPage, setGPage] = useState(1);
+  const [tPage, setTPage] = useState(1);
+  const { status, succes, erreur, confirmer, fermer } = useStatus();
 
   const load = () => { garesApi.reload(); zonesApi.reload(); tarifsApi.reload(); };
 
@@ -60,8 +77,16 @@ export default function Parametres() {
     );
     if (ok) vider();
   };
-  const supprimer = async (chemin, id) => {
-    if (!confirm("Supprimer ?")) return;
+
+  const supprimer = async (chemin, id, label) => {
+    const okConfirm = await confirmer({
+      titre: "Confirmer la suppression",
+      message: `Supprimer ${label || MESSAGES[chemin].nom} ?`,
+      ouiLabel: "Oui, supprimer",
+      nonLabel: "Non",
+      type: "danger",
+    });
+    if (!okConfirm) return;
     const ok = await action(() => api.delete(`${chemin}/${id}`), MESSAGES[chemin].suppr);
     if (!ok) return;
     // La ligne supprimée était en cours de modification : on vide son formulaire.
@@ -69,8 +94,18 @@ export default function Parametres() {
     if (chemin === "/gares" && gEdit === id) viderGare();
     if (chemin === "/tarifs" && tEdit === id) viderTarif();
   };
-  const basculer = (chemin, ligne) =>
+
+  const basculer = async (chemin, ligne, label) => {
+    const okConfirm = await confirmer({
+      titre: ligne.actif ? "Désactiver" : "Réactiver",
+      message: `${ligne.actif ? "Désactiver" : "Réactiver"} ${label || MESSAGES[chemin].nom} ?`,
+      ouiLabel: ligne.actif ? "Oui, désactiver" : "Oui, réactiver",
+      nonLabel: "Non",
+      type: ligne.actif ? "warning" : "success",
+    });
+    if (!okConfirm) return;
     action(() => api.put(`${chemin}/${ligne.id}`, { actif: !ligne.actif }), ligne.actif ? MESSAGES[chemin].off : MESSAGES[chemin].on);
+  };
 
   const viderZone = () => { setZForm(ZONE_VIDE); setZEdit(null); };
   const viderGare = () => { setGForm(GARE_VIDE); setGEdit(null); };
@@ -82,39 +117,50 @@ export default function Parametres() {
     (a, b) => categories.indexOf(a.categorie) - categories.indexOf(b.categorie) || (a.zone_numero || 0) - (b.zone_numero || 0)
   );
 
+  const safeZPage = Math.min(zPage, Math.max(1, Math.ceil(zones.length / LIMIT)));
+  const safeGPage = Math.min(gPage, Math.max(1, Math.ceil(gares.length / LIMIT)));
+  const safeTPage = Math.min(tPage, Math.max(1, Math.ceil(tarifsTries.length / LIMIT)));
+  const pageZones = zones.slice((safeZPage - 1) * LIMIT, safeZPage * LIMIT);
+  const pageGares = gares.slice((safeGPage - 1) * LIMIT, safeGPage * LIMIT);
+  const pageTarifs = tarifsTries.slice((safeTPage - 1) * LIMIT, safeTPage * LIMIT);
+
   return (
     <div>
-      <div className="topbar"><h1>Paramètres Voyageurs</h1></div>
+      <div className="topbar"><h1><SettingsIcon size={22} /> Paramètres Voyageurs</h1></div>
       {erreurChargement && <div className="card hint warning">{erreurChargement}</div>}
       <div className="grid grid-2">
         <div className="card">
-          <h3>Zones</h3>
+          <h3><LayersIcon size={17} /> Zones ({zones.length})</h3>
           <form onSubmit={enregistrer("/zones", zEdit, zForm, viderZone)} style={{ marginBottom: 12 }}>
             <div className="grid grid-2">
               <div className="form-row"><label>Numéro</label><input type="number" min="1" step="1" value={zForm.numero} onChange={(e) => setZForm({ ...zForm, numero: e.target.value })} required /></div>
               <div className="form-row"><label>Nom</label><input value={zForm.nom} onChange={(e) => setZForm({ ...zForm, nom: e.target.value })} /></div>
             </div>
-            <button className="btn sm" type="submit">{zEdit ? "Enregistrer" : "Ajouter zone"}</button>
-            {zEdit && <button className="btn sm secondary" type="button" onClick={viderZone} style={{ marginLeft: 6 }}>Annuler</button>}
+            <div style={{ display: "flex", gap: 6 }}>
+              <button className="btn sm" type="submit">{zEdit ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> Ajouter zone</>}</button>
+              {zEdit && <button className="btn sm secondary" type="button" onClick={viderZone}><XIcon size={14} /> Annuler</button>}
+            </div>
           </form>
           <table className="table">
             <thead><tr><th>Numéro</th><th>Nom</th><th></th></tr></thead>
             <tbody>
-              {zones.map(z => (
+              {pageZones.map(z => (
                 <tr key={z.id} style={zEdit === z.id ? { background: "var(--primary-soft)" } : undefined}>
                   <td style={z.actif ? undefined : inactif}>{z.numero}{!z.actif && <span className="tag">Inactive</span>}</td><td style={z.actif ? undefined : inactif}>{z.nom}</td>
                   <td className="actions">
-                    <button className="btn sm" onClick={() => { setZEdit(z.id); setZForm({ numero: z.numero, nom: z.nom || "" }); }}>Modifier</button>
-                    <button className="btn sm danger" onClick={() => supprimer("/zones", z.id)}>Suppr</button>
+                    <button className="btn sm" onClick={() => { setZEdit(z.id); setZForm({ numero: z.numero, nom: z.nom || "" }); }}><EditIcon size={13} /> Modifier</button>
+                    <button className="btn sm danger" onClick={() => supprimer("/zones", z.id, `la zone ${z.numero}`)}><TrashIcon size={13} /> Suppr</button>
                   </td>
                 </tr>
               ))}
+              {zones.length === 0 && <tr><td colSpan={3} style={{ color: "var(--muted)" }}>Aucune zone.</td></tr>}
             </tbody>
           </table>
+          <Pagination page={safeZPage} limit={LIMIT} total={zones.length} onChange={setZPage} />
         </div>
 
         <div className="card">
-          <h3>Gares</h3>
+          <h3><MapPinIcon size={17} /> Gares ({gares.length})</h3>
           <form onSubmit={enregistrer("/gares", gEdit, gForm, viderGare)} style={{ marginBottom: 12 }}>
             <div className="form-row"><label>Nom</label><input value={gForm.nom} onChange={(e) => setGForm({ ...gForm, nom: e.target.value })} required /></div>
             <div className="grid grid-2">
@@ -127,31 +173,35 @@ export default function Parametres() {
                 </select>
               </div>
             </div>
-            <button className="btn sm" type="submit">{gEdit ? "Enregistrer" : "Ajouter gare"}</button>
-            {gEdit && <button className="btn sm secondary" type="button" onClick={viderGare} style={{ marginLeft: 6 }}>Annuler</button>}
+            <div style={{ display: "flex", gap: 6 }}>
+              <button className="btn sm" type="submit">{gEdit ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> Ajouter gare</>}</button>
+              {gEdit && <button className="btn sm secondary" type="button" onClick={viderGare}><XIcon size={14} /> Annuler</button>}
+            </div>
           </form>
           <table className="table">
             <thead><tr><th>Nom</th><th>Code</th><th>Zone</th><th></th></tr></thead>
             <tbody>
-              {gares.map(g => (
+              {pageGares.map(g => (
                 <tr key={g.id} style={gEdit === g.id ? { background: "var(--primary-soft)" } : undefined}>
                   <td style={g.actif ? undefined : inactif}>{g.nom}{!g.actif && <span className="tag">Inactive</span>}</td>
                   <td style={g.actif ? undefined : inactif}>{g.code}</td>
                   <td>{g.zone_numero ? "Zone " + g.zone_numero : <span className="tag danger">Zone manquante</span>}</td>
                   <td className="actions">
-                    <button className="btn sm" onClick={() => { setGEdit(g.id); setGForm({ nom: g.nom, code: g.code, zone_id: g.zone_id || "" }); }}>Modifier</button>
-                    <button className="btn sm secondary" onClick={() => basculer("/gares", g)}>{g.actif ? "Désactiver" : "Réactiver"}</button>
-                    <button className="btn sm danger" onClick={() => supprimer("/gares", g.id)}>Suppr</button>
+                    <button className="btn sm" onClick={() => { setGEdit(g.id); setGForm({ nom: g.nom, code: g.code, zone_id: g.zone_id || "" }); }}><EditIcon size={13} /> Modifier</button>
+                    <button className="btn sm secondary" onClick={() => basculer("/gares", g, `la gare « ${g.nom} »`)}><PowerIcon size={13} /> {g.actif ? "Désactiver" : "Réactiver"}</button>
+                    <button className="btn sm danger" onClick={() => supprimer("/gares", g.id, `la gare « ${g.nom} »`)}><TrashIcon size={13} /> Suppr</button>
                   </td>
                 </tr>
               ))}
+              {gares.length === 0 && <tr><td colSpan={4} style={{ color: "var(--muted)" }}>Aucune gare.</td></tr>}
             </tbody>
           </table>
+          <Pagination page={safeGPage} limit={LIMIT} total={gares.length} onChange={setGPage} />
         </div>
       </div>
 
       <div className="card">
-        <h3>Tarifs par catégorie</h3>
+        <h3><TagIcon size={17} /> Tarifs par catégorie ({tarifsTries.length})</h3>
         <p className="hint" style={{ marginTop: 0 }}>
           Prix unitaire d'une catégorie pour une zone de trajet. Un tarif « Global » s'applique aux zones qui n'ont pas de prix propre.
           À la saisie, le montant est calculé automatiquement : prix × nombre de passagers.
@@ -173,27 +223,31 @@ export default function Parametres() {
               </select>
             </div>
           </div>
-          <button className="btn sm" type="submit">{tEdit ? "Enregistrer" : "Ajouter tarif"}</button>
-          {tEdit && <button className="btn sm secondary" type="button" onClick={viderTarif} style={{ marginLeft: 6 }}>Annuler</button>}
+          <div style={{ display: "flex", gap: 6 }}>
+            <button className="btn sm" type="submit">{tEdit ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> Ajouter tarif</>}</button>
+            {tEdit && <button className="btn sm secondary" type="button" onClick={viderTarif}><XIcon size={14} /> Annuler</button>}
+          </div>
         </form>
         <table className="table">
           <thead><tr><th>Catégorie</th><th>Description</th><th>Montant</th><th>Zone</th><th></th></tr></thead>
           <tbody>
-            {tarifsTries.map(t => (
+            {pageTarifs.map(t => (
               <tr key={t.id} style={tEdit === t.id ? { background: "var(--primary-soft)" } : undefined}>
                 <td style={t.actif ? undefined : inactif}>{t.categorie}{!t.actif && <span className="tag">Inactif</span>}</td>
                 <td style={t.actif ? undefined : inactif}>{t.description}</td>
                 <td style={t.actif ? undefined : inactif}>{Number(t.montant) > 0 ? formatNombre(t.montant) : <span className="tag danger">Prix non défini</span>}</td>
                 <td style={t.actif ? undefined : inactif}>{t.zone_numero ? "Zone " + t.zone_numero : "Global"}</td>
                 <td className="actions">
-                  <button className="btn sm" onClick={() => { setTEdit(t.id); setTForm({ categorie: t.categorie, description: t.description || "", montant: Number(t.montant), zone_id: t.zone_id || "" }); }}>Modifier</button>
-                  <button className="btn sm secondary" onClick={() => basculer("/tarifs", t)}>{t.actif ? "Désactiver" : "Réactiver"}</button>
-                  <button className="btn sm danger" onClick={() => supprimer("/tarifs", t.id)}>Suppr</button>
+                  <button className="btn sm" onClick={() => { setTEdit(t.id); setTForm({ categorie: t.categorie, description: t.description || "", montant: Number(t.montant), zone_id: t.zone_id || "" }); }}><EditIcon size={13} /> Modifier</button>
+                  <button className="btn sm secondary" onClick={() => basculer("/tarifs", t, `le tarif « ${t.categorie} »`)}><PowerIcon size={13} /> {t.actif ? "Désactiver" : "Réactiver"}</button>
+                  <button className="btn sm danger" onClick={() => supprimer("/tarifs", t.id, `le tarif « ${t.categorie} »`)}><TrashIcon size={13} /> Suppr</button>
                 </td>
               </tr>
             ))}
+            {tarifsTries.length === 0 && <tr><td colSpan={5} style={{ color: "var(--muted)" }}>Aucun tarif.</td></tr>}
           </tbody>
         </table>
+        <Pagination page={safeTPage} limit={LIMIT} total={tarifsTries.length} onChange={setTPage} />
       </div>
 
       <StatusMessage status={status} onClose={fermer} />

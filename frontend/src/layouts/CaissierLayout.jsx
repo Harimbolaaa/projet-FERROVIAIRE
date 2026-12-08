@@ -1,41 +1,88 @@
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import { useToast } from "../ToastContext";
+import { useStaffRealtime } from "../utils/useStaffRealtime";
 import ThemeSwitch from "../components/ThemeSwitch";
-
-function LogoutIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-      <polyline points="16 17 21 12 16 7" />
-      <line x1="21" y1="12" x2="9" y2="12" />
-    </svg>
-  );
-}
+import {
+  TrainIcon,
+  TicketIcon,
+  CalendarIcon,
+  UsersIcon,
+  HistoryIcon,
+  BarChartIcon,
+  SettingsIcon,
+  MessageCircleIcon,
+  LogoutIcon,
+  UserIcon,
+} from "../components/Icons";
 
 export default function CaissierLayout() {
   const { user, logout } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
-  const doLogout = () => { logout(); navigate("/"); };
+  const realtime = useStaffRealtime();
+  const { badges } = realtime;
+  const doLogout = async () => {
+    const ok = toast
+      ? await toast.confirmer({
+          titre: "Déconnexion",
+          message: "Voulez-vous fermer votre session caissier ?",
+          ouiLabel: "Oui, déconnecter",
+          nonLabel: "Non",
+          type: "warning",
+        })
+      : true;
+    if (!ok) return;
+    logout();
+    toast?.info("Session fermée avec succès.", { titre: "Déconnexion" });
+    navigate("/");
+  };
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
-          <h2 style={{ margin: 0 }}>Gare FCE</h2>
+        <div className="sidebar-header">
+          <div className="sidebar-brand">
+            <div className="sidebar-brand-badge"><TrainIcon size={18} /></div>
+            <h2>Gare FCE</h2>
+          </div>
           <ThemeSwitch />
         </div>
-        <span style={{ fontSize: 12, color: "var(--muted)", marginLeft: 8 }}>{user?.nom} (Caissier)</span>
-        <NavLink to="/caissier/saisie">Ajout</NavLink>
-        <NavLink to="/caissier/historique">Historique</NavLink>
-        <NavLink to="/caissier/bilan">Bilan</NavLink>
+        <div className="sidebar-user">
+          <UserIcon size={14} />
+          <span>{user?.nom} (Caissier)</span>
+        </div>
+        <NavLink to="/caissier/saisie"><TicketIcon size={16} /> Ajout</NavLink>
+        <NavLink to="/caissier/reservations">
+          <CalendarIcon size={16} />
+          <span>Réservations</span>
+          {badges.nouvelles_reservations > 0 && (
+            <span className="nav-badge" title={`${badges.nouvelles_reservations} réservation(s) en attente à traiter`}>
+              {badges.nouvelles_reservations > 99 ? "99+" : badges.nouvelles_reservations}
+            </span>
+          )}
+        </NavLink>
+        <NavLink to="/caissier/messages">
+          <MessageCircleIcon size={16} />
+          <span>Messages</span>
+          {badges.messages_non_lus > 0 && (
+            <span className="nav-badge" title={`${badges.messages_non_lus} message(s) non lu(s)`}>
+              {badges.messages_non_lus > 99 ? "99+" : badges.messages_non_lus}
+            </span>
+          )}
+        </NavLink>
+        <NavLink to="/caissier/clients"><UsersIcon size={16} /> Clients</NavLink>
+        <NavLink to="/caissier/configuration"><SettingsIcon size={16} /> Configuration</NavLink>
+        <NavLink to="/caissier/historique"><HistoryIcon size={16} /> Historique</NavLink>
+        <NavLink to="/caissier/bilan"><BarChartIcon size={16} /> Bilan</NavLink>
         <div style={{ marginTop: "auto" }}>
-          <button className="btn danger" onClick={doLogout} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <LogoutIcon /> Déconnexion
+          <button className="btn danger" onClick={doLogout} style={{ width: "100%" }}>
+            <LogoutIcon size={16} /> Déconnexion
           </button>
         </div>
       </aside>
       <main className="main">
-        <Outlet />
+        <Outlet context={realtime} />
       </main>
     </div>
   );

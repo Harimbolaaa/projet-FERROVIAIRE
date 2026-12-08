@@ -3,6 +3,8 @@ import api from "../../api";
 import { useApi } from "../../hooks";
 import { calculerPeriode, paramsPeriode, formatNombre, formatDateFR } from "../../utils/dates";
 import PeriodPicker from "../../components/PeriodPicker";
+import { useTheme } from "../../ThemeContext";
+import { BarChartIcon, CalendarIcon, UsersIcon, WalletIcon, MapPinIcon } from "../../components/Icons";
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
@@ -84,6 +86,10 @@ function InfoBulle({ active, payload, dateLong }) {
 //   catégorie, soit les quatre variables côte à côte pour chaque période, soit une seule variable au choix ;
 //   filtres sur ces quatre variables ; détail complet au survol.
 export default function Bilan({ titre = "Bilan graphique", admin = false }) {
+  const { resolved } = useTheme();
+  const dark = resolved === "dark";
+  const gridColor = dark ? "#334155" : "#e5e7eb";
+  const tickColor = dark ? "#94a3b8" : "#4b5563";
   const [periode, setPeriode] = useState(() => calculerPeriode("tout"));
   const [caissier, setCaissier] = useState("");
   const [mesureChoisie, setMesure] = useState("passagers");
@@ -194,11 +200,11 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
   const prec = admin && filtre ? null : data?.precedent;
   const vide = t && t.reservations === 0;
   const dateCourte = (v) => libellePeriode(v, data?.granularite);
-  const axeGares = { dataKey: "name", tick: { fontSize: 10 }, interval: 0, angle: -20, textAnchor: "end", height: 60 };
+  const axeGares = { dataKey: "name", tick: { fontSize: 10, fill: tickColor }, interval: 0, angle: -20, textAnchor: "end", height: 60 };
 
   return (
     <div>
-      <div className="topbar"><h1>{titre}</h1></div>
+      <div className="topbar"><h1><BarChartIcon size={22} /> {titre}</h1></div>
 
       <div className="card">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
@@ -235,18 +241,40 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
         {t && (
           <div className="grid grid-4" style={{ marginTop: 16 }}>
             <div className="card">
-              <div className="stat">{nombre(t.reservations)}</div><div className="stat-label">Réservations</div>
+              <div className="stat-head">
+                <div>
+                  <div className="stat">{nombre(t.reservations)}</div><div className="stat-label">Billets</div>
+                </div>
+                <div className="stat-badge"><CalendarIcon size={18} /></div>
+              </div>
               <Ecart actuel={t.reservations} precedent={prec?.reservations} comparaison={periode.comparaison} />
             </div>
             <div className="card">
-              <div className="stat">{nombre(t.passagers)}</div><div className="stat-label">Total passagers</div>
+              <div className="stat-head">
+                <div>
+                  <div className="stat">{nombre(t.passagers)}</div><div className="stat-label">Total passagers</div>
+                </div>
+                <div className="stat-badge success"><UsersIcon size={18} /></div>
+              </div>
               <Ecart actuel={t.passagers} precedent={prec?.passagers} comparaison={periode.comparaison} />
             </div>
             <div className="card">
-              <div className="stat">{nombre(t.montant)}</div><div className="stat-label">Montant total (Ar)</div>
+              <div className="stat-head">
+                <div>
+                  <div className="stat">{nombre(t.montant)}</div><div className="stat-label">Montant total (Ar)</div>
+                </div>
+                <div className="stat-badge orange"><WalletIcon size={18} /></div>
+              </div>
               <Ecart actuel={t.montant} precedent={prec?.montant} comparaison={periode.comparaison} />
             </div>
-            <div className="card"><div className="stat">{t.gares}</div><div className="stat-label">Gares de départ</div></div>
+            <div className="card">
+              <div className="stat-head">
+                <div>
+                  <div className="stat">{t.gares}</div><div className="stat-label">Gares de départ</div>
+                </div>
+                <div className="stat-badge purple"><MapPinIcon size={18} /></div>
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -286,10 +314,10 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
           <div style={{ height: 480 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={unifie.serie}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} tickFormatter={dateCourte} height={50}
-                  label={{ value: { jour: "Jour", mois: "Mois", annee: "Année" }[data.granularite], position: "insideBottom", offset: -2, fontSize: 11 }} />
-                <YAxis tickFormatter={nombre} label={{ value: "Montant (Ar)", angle: -90, position: "insideLeft", fontSize: 11 }} />
+                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: tickColor }} tickFormatter={dateCourte} height={50}
+                  label={{ value: { jour: "Jour", mois: "Mois", annee: "Année" }[data.granularite], position: "insideBottom", offset: -2, fontSize: 11, fill: tickColor }} />
+                <YAxis tick={{ fontSize: 11, fill: tickColor }} tickFormatter={nombre} label={{ value: "Montant (Ar)", angle: -90, position: "insideLeft", fontSize: 11, fill: tickColor }} />
                 <Tooltip content={<InfoBulle dateLong={(v) => libellePeriode(v, data.granularite, true)} />} />
                 <Legend verticalAlign="top" />
                 {unifie.series.map((sr) => (
@@ -307,7 +335,7 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
           <div className="grid grid-2">
             <Graphique titre={`${libelle} par gare de départ`}>
               <BarChart data={vues.depart}>
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
                 <XAxis {...axeGares} />
                 <YAxis tickFormatter={nombre} />
                 <Tooltip formatter={nombre} />
@@ -328,7 +356,7 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
           <div className="grid grid-2">
             <Graphique titre={`${libelle} par zone`} hauteur={300}>
               <BarChart data={data.parZone}>
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
                 <YAxis tickFormatter={nombre} />
                 <Tooltip formatter={nombre} />
@@ -337,7 +365,7 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
             </Graphique>
             <Graphique titre={`${libelle} par gare d'arrivée`}>
               <BarChart data={vues.arrivee}>
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
                 <XAxis {...axeGares} />
                 <YAxis tickFormatter={nombre} />
                 <Tooltip formatter={nombre} />
@@ -348,7 +376,7 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
 
           <Graphique titre={`${libelle} par gare : départs et arrivées`} hauteur={380}>
             <BarChart data={vues.comparaison}>
-              <CartesianGrid strokeDasharray="3 3" />
+              <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
               <XAxis {...axeGares} tick={{ fontSize: 11 }} height={70} />
               <YAxis tickFormatter={nombre} />
               <Tooltip formatter={nombre} />
@@ -361,7 +389,7 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
           <div className="grid grid-2">
             <Graphique titre={`${libelle} par caissier`} hauteur={300}>
               <BarChart data={vues.caissier}>
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                 <YAxis tickFormatter={nombre} />
                 <Tooltip formatter={nombre} />
@@ -370,7 +398,7 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
             </Graphique>
             <Graphique titre={`Évolution dans le temps (par ${data.granularite})`} hauteur={300}>
               <LineChart data={data.evolution}>
-                <CartesianGrid strokeDasharray="3 3" />
+                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
                 <XAxis dataKey="name" tick={{ fontSize: 10 }} tickFormatter={dateCourte} />
                 <YAxis tickFormatter={nombre} />
                 <Tooltip formatter={nombre} labelFormatter={(v) => libellePeriode(v, data.granularite, true)} />

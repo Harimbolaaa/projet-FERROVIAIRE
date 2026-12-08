@@ -135,10 +135,15 @@ async function lireVente(body) {
 }
 
 router.post("/", authMiddleware, ROLES_CAISSE, wrap(async (req, res) => {
+  const vals = await lireVente(req.body);
+  const { trouverOuCreerClient } = require("../utils/reservationService");
+  const clientId = toInt(req.body.client_id) || (vals[2] && vals[3]
+    ? await trouverOuCreerClient(pool, { nom: vals[2], telephone: vals[3] })
+    : null);
   const r = await pool.query(
-    `INSERT INTO passagers (date,heure,nom_passager,telephone,gare_depart_id,gare_arrivee_id,zone_id,tarif_id,billet,nombre,montant,caissier_id)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
-    [...(await lireVente(req.body)), req.user.id]
+    `INSERT INTO passagers (date,heure,nom_passager,telephone,gare_depart_id,gare_arrivee_id,zone_id,tarif_id,billet,nombre,montant,caissier_id,client_id)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+    [...vals, req.user.id, clientId]
   );
   res.json({ ...r.rows[0], message: "Ajout réussi" });
 }));

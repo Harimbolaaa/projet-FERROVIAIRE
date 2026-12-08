@@ -1,5 +1,6 @@
 const { PRIX_DEFAUT } = require("./utils/prixDefaut");
 const { GRILLE, TYPES } = require("./utils/tarifsMarchandise");
+const { createMockDb } = require("./mockDb");
 const { Pool, types } = require("pg");
 require("dotenv").config();
 
@@ -7,16 +8,40 @@ require("dotenv").config();
 // en objet Date et la sérialisation JSON décale le jour selon le fuseau horaire.
 types.setTypeParser(1082, (v) => v);
 
-const pool = new Pool({
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-});
+const hasPgConfig = Boolean(process.env.DATABASE_URL || process.env.DB_HOST);
+let activePool = hasPgConfig
+  ? new Pool(
+      process.env.DATABASE_URL
+        ? { connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 3000 }
+        : {
+            host: process.env.DB_HOST,
+            port: process.env.DB_PORT,
+            user: process.env.DB_USER,
+            password: process.env.DB_PASSWORD,
+            database: process.env.DB_NAME,
+            connectionTimeoutMillis: 3000,
+          }
+    )
+  : createMockDb();
+
+const pool = {
+  query: (...args) => activePool.query(...args),
+  connect: (...args) => activePool.connect(...args),
+};
 
 async function initSchema() {
-  const client = await pool.connect();
+  if (!hasPgConfig) {
+    console.warn("[AI Studio] PostgreSQL non configuré — base en mémoire active.");
+    return;
+  }
+  let client;
+  try {
+    client = await activePool.connect();
+  } catch (err) {
+    console.warn("[AI Studio] PostgreSQL inaccessible (" + err.message + ") — bascule sur la base en mémoire.");
+    activePool = createMockDb();
+    return;
+  }
   try {
     await client.query("BEGIN");
 
@@ -214,6 +239,104 @@ async function initSchema() {
     await client.query("ALTER TABLE passagers ADD COLUMN IF NOT EXISTS telephone TEXT");
     await client.query("CREATE INDEX IF NOT EXISTS passagers_telephone_idx ON passagers (telephone)");
     await client.query("CREATE INDEX IF NOT EXISTS marchandises_date_idx ON marchandises (date)");
+
+    // Gestion des clients, départs/capacités et réservations.
+    await client.query(`
+      ALTER TABLE clients ADD COLUMN IF NOT EXISTS telephone TEXT;
+      ALTER TABLE clients ADD COLUMN IF NOT EXISTS numero_cin TEXT;
+      ALTER TABLE clients ADD COLUMN IF NOT EXISTS email TEXT;
+      ALTER TABLE clients ADD COLUMN IF NOT EXISTS type_client TEXT NOT NULL DEFAULT 'resident';
+      ALTER TABLE clients ADD COLUMN IF NOT EXISTS notes TEXT;
+      CREATE INDEX IF NOT EXISTS clients_telephone_idx ON clients (telephone);
+
+      ALTER TABLE passagers ADD COLUMN IF NOT EXISTS client_id INT REFERENCES clients(id) ON DELETE SET NULL;
+
+      CREATE TABLE IF NOT EXISTS parametres_voyageurs (
+        cle TEXT PRIMARY KEY,
+        valeur TEXT NOT NULL
+      );
+      INSERT INTO parametres_voyageurs (cle, valeur) VALUES ('capacite_1ere_defaut', '32') ON CONFLICT (cle) DO NOTHING;
+      INSERT INTO parametres_voyageurs (cle, valeur) VALUES ('capacite_2eme_defaut', '80') ON CONFLICT (cle) DO NOTHING;
+      INSERT INTO parametres_voyageurs (cle, valeur) VALUES ('delai_expiration_heures', '24') ON CONFLICT (cle) DO NOTHING;
+      INSERT INTO parametres_voyageurs (cle, valeur) VALUES ('numero_mvola', '034 00 000 00') ON CONFLICT (cle) DO NOTHING;
+      INSERT INTO parametres_voyageurs (cle, valeur) VALUES ('numero_orange_money', '032 00 000 00') ON CONFLICT (cle) DO NOTHING;
+      INSERT INTO parametres_voyageurs (cle, valeur) VALUES ('numero_airtel_money', '033 00 000 00') ON CONFLICT (cle) DO NOTHING;
+
+      CREATE TABLE IF NOT EXISTS departs (
+        id SERIAL PRIMARY KEY,
+        date DATE NOT NULL,
+        heure TIME NOT NULL DEFAULT '07:00',
+        sens TEXT NOT NULL DEFAULT 'Fianarantsoa → Manakara',
+        capacite_1ere INT NOT NULL DEFAULT 32,
+        capacite_2eme INT NOT NULL DEFAULT 80,
+        statut TEXT NOT NULL DEFAULT 'ouvert' CHECK (statut IN ('ouvert','complet','annule','parti')),
+        notes TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS departs_date_idx ON departs (date);
+
+      CREATE TABLE IF NOT EXISTS reservations (
+        id SERIAL PRIMARY KEY,
+        reference TEXT NOT NULL UNIQUE,
+        client_id INT REFERENCES clients(id) ON DELETE SET NULL,
+        nom_client TEXT NOT NULL,
+        telephone TEXT NOT NULL,
+        numero_cin TEXT,
+        date_voyage DATE NOT NULL,
+        heure_depart TIME DEFAULT '07:00',
+        depart_id INT REFERENCES departs(id) ON DELETE SET NULL,
+        gare_depart_id INT REFERENCES gares(id) ON DELETE SET NULL,
+        gare_arrivee_id INT REFERENCES gares(id) ON DELETE SET NULL,
+        zone_id INT REFERENCES zones(id) ON DELETE SET NULL,
+        tarif_id INT REFERENCES tarifs(id) ON DELETE SET NULL,
+        billet TEXT NOT NULL DEFAULT 'FIXE',
+        nombre_places INT NOT NULL DEFAULT 1,
+        prix_unitaire NUMERIC(12,2) NOT NULL DEFAULT 0,
+        montant_total NUMERIC(12,2) NOT NULL DEFAULT 0,
+        acompte NUMERIC(12,2) NOT NULL DEFAULT 0,
+        mode_paiement TEXT NOT NULL DEFAULT 'especes',
+        reference_paiement TEXT,
+        paiement_verifie BOOLEAN NOT NULL DEFAULT FALSE,
+        statut TEXT NOT NULL DEFAULT 'en_attente' CHECK (statut IN ('en_attente','confirmee','convertie','annulee','expiree')),
+        source TEXT NOT NULL DEFAULT 'guichet' CHECK (source IN ('guichet','en_ligne')),
+        date_expiration TIMESTAMPTZ,
+        passager_id INT REFERENCES passagers(id) ON DELETE SET NULL,
+        agent_id INT REFERENCES users(id) ON DELETE SET NULL,
+        notes TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+      ALTER TABLE reservations ADD COLUMN IF NOT EXISTS mode_paiement TEXT NOT NULL DEFAULT 'especes';
+      ALTER TABLE reservations ADD COLUMN IF NOT EXISTS reference_paiement TEXT;
+      ALTER TABLE reservations ADD COLUMN IF NOT EXISTS paiement_verifie BOOLEAN NOT NULL DEFAULT FALSE;
+      CREATE INDEX IF NOT EXISTS reservations_date_idx ON reservations (date_voyage);
+      CREATE INDEX IF NOT EXISTS reservations_statut_idx ON reservations (statut);
+      CREATE INDEX IF NOT EXISTS reservations_tel_idx ON reservations (telephone);
+
+      CREATE TABLE IF NOT EXISTS conversations (
+        id SERIAL PRIMARY KEY,
+        telephone TEXT NOT NULL,
+        telephone_key TEXT NOT NULL UNIQUE,
+        client_nom TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS conversations_updated_idx ON conversations (updated_at DESC);
+
+      CREATE TABLE IF NOT EXISTS messages (
+        id SERIAL PRIMARY KEY,
+        conversation_id INT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+        sender_type TEXT NOT NULL CHECK (sender_type IN ('client','caissier')),
+        sender_id INT REFERENCES users(id) ON DELETE SET NULL,
+        sender_name TEXT NOT NULL,
+        sujet TEXT,
+        contenu TEXT NOT NULL,
+        lu_par_caissier BOOLEAN NOT NULL DEFAULT FALSE,
+        lu_par_client BOOLEAN NOT NULL DEFAULT FALSE,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS messages_conv_idx ON messages (conversation_id, created_at ASC);
+      CREATE INDEX IF NOT EXISTS messages_unread_caissier_idx ON messages (lu_par_caissier) WHERE sender_type = 'client';
+    `);
 
     // Grille tarifaire : un prix par catégorie et par zone (zones 1 à 3).
     await appliquerGrilleTarifs(client);

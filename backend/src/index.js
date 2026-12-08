@@ -1,7 +1,9 @@
 require("dotenv").config();
+const http = require("http");
 const express = require("express");
 const cors = require("cors");
 const { initSchema } = require("./db");
+const { initRealtime } = require("./realtime");
 const authRoutes = require("./routes/auth");
 const garesRoutes = require("./routes/gares");
 const zonesRoutes = require("./routes/zones");
@@ -14,6 +16,11 @@ const marchandisesRoutes = require("./routes/marchandises");
 const referentiels = require("./routes/referentiels");
 const facturesRoutes = require("./routes/factures");
 const parametreMarchandise = require("./routes/parametreMarchandise");
+const departsRoutes = require("./routes/departs");
+const reservationsRoutes = require("./routes/reservations");
+const publicReservationsRoutes = require("./routes/publicReservations");
+const messagesRoutes = require("./routes/messages");
+const publicMessagesRoutes = require("./routes/publicMessages");
 const { errorHandler } = require("./utils/http");
 
 const app = express();
@@ -26,6 +33,11 @@ app.use("/api/zones", zonesRoutes);
 app.use("/api/tarifs", tarifsRoutes);
 app.use("/api/passagers", passagersRoutes);
 app.use("/api/clients", clientsRoutes);
+app.use("/api/departs", departsRoutes);
+app.use("/api/reservations", reservationsRoutes);
+app.use("/api/public/reservations", publicReservationsRoutes);
+app.use("/api/messages", messagesRoutes);
+app.use("/api/public/messages", publicMessagesRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/marchandises", marchandisesRoutes);
@@ -37,6 +49,10 @@ app.get("/api/health", (req, res) => res.json({ ok: true }));
 
 const path = require("path");
 const fs = require("fs");
+const publicAssetsPath = path.join(__dirname, "..", "..", "public", "assets");
+if (fs.existsSync(publicAssetsPath)) {
+  app.use("/assets", express.static(publicAssetsPath));
+}
 const distPath = path.join(__dirname, "..", "..", "frontend", "dist");
 if (fs.existsSync(distPath)) {
   app.use(express.static(distPath));
@@ -49,7 +65,9 @@ if (fs.existsSync(distPath)) {
 // Toutes les erreurs des routes arrivent ici et repartent en JSON avec un message lisible.
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 4000;
+const PORT = Number(process.env.PORT) || 3000;
+const server = http.createServer(app);
+initRealtime(server);
 initSchema().then(() => {
-  app.listen(PORT, () => console.log("Backend listening on " + PORT));
+  server.listen(PORT, "0.0.0.0", () => console.log("Backend listening on " + PORT));
 }).catch(e => { console.error(e); process.exit(1); });

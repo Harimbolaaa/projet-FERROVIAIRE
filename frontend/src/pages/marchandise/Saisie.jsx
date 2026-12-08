@@ -3,8 +3,20 @@ import api, { messageErreur } from "../../api";
 import { useApi, useStatus } from "../../hooks";
 import { aujourdhui, formatNombre } from "../../utils/dates";
 import Facture from "../../components/Facture";
+import Pagination from "../../components/Pagination";
 import StatusMessage from "../../components/StatusMessage";
+import {
+  PackageIcon,
+  EditIcon,
+  PlusIcon,
+  SaveIcon,
+  XIcon,
+  TrashIcon,
+  FileTextIcon,
+  CheckIcon,
+} from "../../components/Icons";
 
+const LIMIT = 15;
 const heureActuelle = () => new Date().toTimeString().slice(0, 5);
 const LIGNE = () => ({ designation: "", type: "", sigle: "", nombre_colis: 1, poids_kg: "" });
 const VIDE = () => ({ date: aujourdhui(), heure: heureActuelle(), gare_depart_id: "", gare_arrivee_id: "", client: "", tel: "", lignes: [LIGNE()] });
@@ -18,7 +30,8 @@ export default function Saisie() {
   const [editing, setEditing] = useState(null);
   const [facture, setFacture] = useState(null);
   const [envoi, setEnvoi] = useState(false);
-  const { status, succes, erreur, fermer } = useStatus();
+  const [page, setPage] = useState(1);
+  const { status, succes, erreur, confirmer, fermer } = useStatus();
 
   useEffect(() => {
     Promise.all([api.get("/gares?actif=1"), api.get("/factures/config")])
@@ -30,6 +43,8 @@ export default function Saisie() {
   const params = useMemo(() => ({ date: jour }), [jour]);
   const liste = useApi("/factures", params);
   const factures = Array.isArray(liste.data) ? liste.data : [];
+  const safePage = Math.min(page, Math.max(1, Math.ceil(factures.length / LIMIT)));
+  const pageFactures = factures.slice((safePage - 1) * LIMIT, safePage * LIMIT);
 
   // Zone du trajet : |zone départ − zone arrivée| + 1.
   const zone = useMemo(() => {
@@ -94,11 +109,18 @@ export default function Saisie() {
     } catch (err) { erreur(messageErreur(err, "Chargement impossible")); }
   };
 
-  const supprimer = async (id) => {
-    if (!confirm("Supprimer cette facture et ses articles ?")) return;
+  const supprimer = async (f) => {
+    const ok = await confirmer({
+      titre: "Supprimer la facture",
+      message: `Supprimer la facture N° ${String(f.id).padStart(6, "0")} (${f.client}) et ses articles ?`,
+      ouiLabel: "Oui, supprimer",
+      nonLabel: "Non",
+      type: "danger",
+    });
+    if (!ok) return;
     try {
-      const r = await api.delete("/factures/" + id);
-      if (editing === id) vider();
+      const r = await api.delete("/factures/" + f.id);
+      if (editing === f.id) vider();
       succes(r.data.message || "Suppression réussie");
       liste.reload();
     } catch (err) { erreur(messageErreur(err, "Suppression échouée")); }
@@ -106,7 +128,7 @@ export default function Saisie() {
 
   return (
     <div>
-      <div className="topbar"><h1>{editing ? "Modifier la facture" : "Ajout d'une expédition"}</h1></div>
+      <div className="topbar"><h1>{editing ? <><EditIcon size={22} /> Modifier la facture</> : <><PackageIcon size={22} /> Ajout d'une expédition</>}</h1></div>
       <form className="card" onSubmit={valider}>
         <div className="grid grid-4">
           <div className="form-row"><label>Date</label><input type="date" value={form.date} onChange={(e) => maj({ date: e.target.value })} required /></div>
@@ -130,7 +152,7 @@ export default function Saisie() {
           <div className="form-row"><label>Zone (automatique)</label><input readOnly value={zone ? "Zone " + zone : ""} placeholder="Choisir les gares" /></div>
         </div>
 
-        <h3>Articles ({form.lignes.length})</h3>
+        <h3><PackageIcon size={17} /> Articles ({form.lignes.length})</h3>
         <div style={{ overflowX: "auto" }}>
           <table className="table">
             <thead><tr><th>Désignation</th><th>Type</th><th>Sigle</th><th>Nombre de colis</th><th>Poids (kg)</th><th>Tarif/kg</th><th>Montant HT</th><th></th></tr></thead>
@@ -148,13 +170,13 @@ export default function Saisie() {
                   <td><input type="number" min="0" step="any" value={l.poids_kg} onChange={(e) => majLigne(i, { poids_kg: e.target.value })} style={{ width: 90 }} required /></td>
                   <td>{calcul.lignes[i].tarif ? formatNombre(calcul.lignes[i].tarif) : "-"}</td>
                   <td>{formatNombre(calcul.lignes[i].ht)}</td>
-                  <td>{form.lignes.length > 1 && <button type="button" className="btn sm danger" onClick={() => maj({ lignes: form.lignes.filter((_, k) => k !== i) })}>✕</button>}</td>
+                  <td>{form.lignes.length > 1 && <button type="button" className="btn sm danger" onClick={() => maj({ lignes: form.lignes.filter((_, k) => k !== i) })} title="Retirer cet article"><XIcon size={13} /></button>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <button type="button" className="btn sm secondary" onClick={() => maj({ lignes: [...form.lignes, LIGNE()] })}>+ Ajouter un article</button>
+        <button type="button" className="btn sm secondary" onClick={() => maj({ lignes: [...form.lignes, LIGNE()] })}><PlusIcon size={14} /> Ajouter un article</button>
         {form.lignes.length > 11 && <span className="hint" style={{ marginLeft: 10 }}>La facture comptera {Math.ceil(form.lignes.length / 11)} pages.</span>}
 
         <div style={{ textAlign: "right", margin: "12px 0" }}>
@@ -163,32 +185,37 @@ export default function Saisie() {
           <div>Piqûre : <b>{formatNombre(calcul.piqure)} Ar</b></div>
           <div style={{ fontSize: 18 }}>NET À PAYER : <b>{formatNombre(calcul.net)} Ar</b></div>
         </div>
-        <button className="btn" type="submit" disabled={envoi}>{editing ? "Enregistrer la modification" : "Valider et générer la facture"}</button>
-        {editing && <button className="btn secondary" type="button" onClick={vider} style={{ marginLeft: 8 }}>Annuler</button>}
+        <div style={{ display: "flex", gap: 8 }}>
+          <button className="btn" type="submit" disabled={envoi}>
+            {editing ? <><SaveIcon size={15} /> Enregistrer la modification</> : <><CheckIcon size={15} /> Valider et générer la facture</>}
+          </button>
+          {editing && <button className="btn secondary" type="button" onClick={vider}><XIcon size={15} /> Annuler</button>}
+        </div>
       </form>
 
       <div className="card">
-        <h3>Factures du jour ({factures.length}) — {formatNombre(factures.reduce((s, f) => s + f.net, 0))} Ar</h3>
+        <h3><FileTextIcon size={17} /> Factures du jour ({factures.length}) — {formatNombre(factures.reduce((s, f) => s + f.net, 0))} Ar</h3>
         {liste.error && <div className="hint warning">{liste.error}</div>}
         <div style={{ overflowX: "auto" }}>
           <table className="table">
             <thead><tr><th>N°</th><th>Heure</th><th>Client</th><th>Trajet</th><th>Articles</th><th>Colis</th><th>Net à payer</th><th></th></tr></thead>
             <tbody>
               {factures.length === 0 && <tr><td colSpan={8} style={{ color: "var(--muted)" }}>{liste.loading ? "Chargement..." : "Aucune facture aujourd'hui."}</td></tr>}
-              {factures.map((f) => (
+              {pageFactures.map((f) => (
                 <tr key={f.id} style={editing === f.id ? { background: "var(--primary-soft)" } : undefined}>
                   <td>{String(f.id).padStart(6, "0")}</td><td>{f.heure?.slice(0, 5) || "-"}</td><td>{f.client}</td>
                   <td>{f.gare_depart_nom} → {f.gare_arrivee_nom}</td><td>{f.nb_lignes}</td><td>{formatNombre(f.total_colis)}</td><td>{formatNombre(f.net)} Ar</td>
                   <td style={{ whiteSpace: "nowrap" }}>
-                    <button className="btn sm" onClick={() => ouvrir(f.id)}>Facture</button>{" "}
-                    <button className="btn sm secondary" onClick={() => modifier(f.id)}>Modifier</button>{" "}
-                    <button className="btn sm danger" onClick={() => supprimer(f.id)}>Supprimer</button>
+                    <button className="btn sm" onClick={() => ouvrir(f.id)}><FileTextIcon size={13} /> Facture</button>{" "}
+                    <button className="btn sm secondary" onClick={() => modifier(f.id)}><EditIcon size={13} /> Modifier</button>{" "}
+                    <button className="btn sm danger" onClick={() => supprimer(f)}><TrashIcon size={13} /> Supprimer</button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <Pagination page={safePage} limit={LIMIT} total={factures.length} onChange={setPage} />
       </div>
       {facture && <Facture facture={facture} onClose={() => setFacture(null)} />}
       <StatusMessage status={status} onClose={fermer} />

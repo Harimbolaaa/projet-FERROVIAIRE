@@ -2,7 +2,23 @@ import { useEffect, useState } from "react";
 import api, { messageErreur } from "../../api";
 import { useApi, useStatus } from "../../hooks";
 import StatusMessage from "../../components/StatusMessage";
+import Pagination from "../../components/Pagination";
+import {
+  SettingsIcon,
+  LayersIcon,
+  MapPinIcon,
+  PackageIcon,
+  TagIcon,
+  WalletIcon,
+  PlusIcon,
+  SaveIcon,
+  XIcon,
+  EditIcon,
+  PowerIcon,
+  TrashIcon,
+} from "../../components/Icons";
 
+const LIMIT = 15;
 const GARE_VIDE = { nom: "", code: "", zone_id: "" };
 const ZONE_VIDE = { numero: "", nom: "" };
 const inactif = { opacity: 0.55 };
@@ -11,28 +27,51 @@ const PRODUIT_DEFAUT = { nom: "", actif: true };
 
 // Référentiel simple (types de marchandise) : formulaire d'ajout / modification avec statut
 // Actif / Inactif, et actions Modifier, Désactiver (Réactiver), Supprimer. Aucune TVA.
-function Referentiel({ titre, chemin, ajout, libelle, placeholder, aide, action, enregistre }) {
+function Referentiel({ titre, chemin, ajout, libelle, placeholder, aide, action, confirmer, enregistre }) {
   const liste = useApi(chemin, TOUT);
   const lignes = liste.data || [];
   const [form, setForm] = useState(PRODUIT_DEFAUT);
   const [edit, setEdit] = useState(null);
+  const [page, setPage] = useState(1);
   const vider = () => { setForm(PRODUIT_DEFAUT); setEdit(null); };
   const recharger = () => { liste.reload(); enregistre?.(); };
+
+  const safePage = Math.min(page, Math.max(1, Math.ceil(lignes.length / LIMIT)));
+  const pageLignes = lignes.slice((safePage - 1) * LIMIT, safePage * LIMIT);
 
   const submit = async (e) => {
     e.preventDefault();
     const ok = await action(() => (edit ? api.put(`${chemin}/${edit}`, form) : api.post(chemin, form)), edit ? `${libelle} modifié(e)` : `${libelle} ajouté(e)`);
     if (ok) { vider(); recharger(); }
   };
-  const basculer = async (l) => { if (await action(() => api.put(`${chemin}/${l.id}`, { actif: !l.actif }), l.actif ? "Désactivé(e)" : "Réactivé(e)")) recharger(); };
+
+  const basculer = async (l) => {
+    const ok = await confirmer({
+      titre: l.actif ? "Désactiver" : "Réactiver",
+      message: `${l.actif ? "Désactiver" : "Réactiver"} « ${l.nom} » ?`,
+      ouiLabel: l.actif ? "Oui, désactiver" : "Oui, réactiver",
+      nonLabel: "Non",
+      type: l.actif ? "warning" : "success",
+    });
+    if (!ok) return;
+    if (await action(() => api.put(`${chemin}/${l.id}`, { actif: !l.actif }), l.actif ? "Désactivé(e)" : "Réactivé(e)")) recharger();
+  };
+
   const supprimer = async (l) => {
-    if (!confirm("Supprimer ?")) return;
+    const ok = await confirmer({
+      titre: "Confirmer la suppression",
+      message: `Supprimer « ${l.nom} » ?`,
+      ouiLabel: "Oui, supprimer",
+      nonLabel: "Non",
+      type: "danger",
+    });
+    if (!ok) return;
     if (await action(() => api.delete(`${chemin}/${l.id}`), "Suppression réussie")) { if (edit === l.id) vider(); recharger(); }
   };
 
   return (
     <div className="card">
-      <h3>{titre}</h3>
+      <h3><PackageIcon size={17} /> {titre} ({lignes.length})</h3>
       {aide && <p className="hint" style={{ marginTop: 0 }}>{aide}</p>}
       {liste.error && <div className="hint warning">{liste.error}</div>}
       <form onSubmit={submit} style={{ marginBottom: 12 }}>
@@ -46,26 +85,29 @@ function Referentiel({ titre, chemin, ajout, libelle, placeholder, aide, action,
             </select>
           </div>
         </div>
-        <button className="btn sm" type="submit">{edit ? "Enregistrer" : ajout}</button>
-        {edit && <button className="btn sm secondary" type="button" onClick={vider} style={{ marginLeft: 6 }}>Annuler</button>}
+        <div style={{ display: "flex", gap: 6 }}>
+          <button className="btn sm" type="submit">{edit ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> {ajout}</>}</button>
+          {edit && <button className="btn sm secondary" type="button" onClick={vider}><XIcon size={14} /> Annuler</button>}
+        </div>
       </form>
       <table className="table">
         <thead><tr><th>Nom</th><th>Statut</th><th></th></tr></thead>
         <tbody>
           {lignes.length === 0 && <tr><td colSpan={3} style={{ color: "var(--muted)" }}>{liste.loading ? "Chargement..." : "Aucune valeur."}</td></tr>}
-          {lignes.map((l) => (
+          {pageLignes.map((l) => (
             <tr key={l.id} style={edit === l.id ? { background: "var(--primary-soft)" } : undefined}>
               <td style={l.actif ? undefined : inactif}>{l.nom}</td>
               <td>{l.actif ? "Actif" : <span className="tag">Inactif</span>}</td>
               <td className="actions">
-                <button className="btn sm" onClick={() => { setEdit(l.id); setForm({ nom: l.nom, actif: l.actif }); }}>Modifier</button>
-                <button className="btn sm secondary" onClick={() => basculer(l)}>{l.actif ? "Désactiver" : "Réactiver"}</button>
-                <button className="btn sm danger" onClick={() => supprimer(l)}>Suppr</button>
+                <button className="btn sm" onClick={() => { setEdit(l.id); setForm({ nom: l.nom, actif: l.actif }); }}><EditIcon size={13} /> Modifier</button>
+                <button className="btn sm secondary" onClick={() => basculer(l)}><PowerIcon size={13} /> {l.actif ? "Désactiver" : "Réactiver"}</button>
+                <button className="btn sm danger" onClick={() => supprimer(l)}><TrashIcon size={13} /> Suppr</button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <Pagination page={safePage} limit={LIMIT} total={lignes.length} onChange={setPage} />
     </div>
   );
 }
@@ -82,13 +124,24 @@ export default function ParametreMarchandise() {
   const [zEdit, setZEdit] = useState(null);
   const [gForm, setGForm] = useState(GARE_VIDE);
   const [gEdit, setGEdit] = useState(null);
+  const [zPage, setZPage] = useState(1);
+  const [gPage, setGPage] = useState(1);
+  const [tPage, setTPage] = useState(1);
   const tarifs = useApi("/parametre-marchandise/tarifs", TOUT);
   const typesApi = useApi("/types-marchandise", TOUT);
+  const typesList = typesApi.data || [];
   const piqureApi = useApi("/parametre-marchandise/piqure", TOUT);
-  const { status, succes, erreur, fermer } = useStatus();
+  const { status, succes, erreur, confirmer, fermer } = useStatus();
   const [saisies, setSaisies] = useState({});
   const [piqure, setPiqure] = useState("");
   useEffect(() => { if (piqureApi.data) setPiqure(String(piqureApi.data.montant)); }, [piqureApi.data]);
+
+  const safeZPage = Math.min(zPage, Math.max(1, Math.ceil(zones.length / LIMIT)));
+  const safeGPage = Math.min(gPage, Math.max(1, Math.ceil(gares.length / LIMIT)));
+  const safeTPage = Math.min(tPage, Math.max(1, Math.ceil(typesList.length / LIMIT)));
+  const pageZones = zones.slice((safeZPage - 1) * LIMIT, safeZPage * LIMIT);
+  const pageGares = gares.slice((safeGPage - 1) * LIMIT, safeGPage * LIMIT);
+  const pageTypes = typesList.slice((safeTPage - 1) * LIMIT, safeTPage * LIMIT);
 
   // Exécute une action, affiche le résultat (succès ou message d'erreur du serveur).
   const action = async (fn, message) => {
@@ -110,9 +163,26 @@ export default function ParametreMarchandise() {
     const ok = await action(() => (zEdit ? api.put(`/zones/${zEdit}`, zForm) : api.post("/zones", zForm)), zEdit ? "Zone modifiée" : "Zone ajoutée");
     if (ok) { viderZone(); zonesApi.reload(); tarifs.reload(); }
   };
-  const basculerZone = async (z) => { if (await action(() => api.put(`/zones/${z.id}`, { actif: !z.actif }), z.actif ? "Zone désactivée" : "Zone réactivée")) { zonesApi.reload(); garesApi.reload(); } };
+  const basculerZone = async (z) => {
+    const ok = await confirmer({
+      titre: z.actif ? "Désactiver la zone" : "Réactiver la zone",
+      message: `${z.actif ? "Désactiver" : "Réactiver"} la zone ${z.numero}${z.nom ? ` (${z.nom})` : ""} ?`,
+      ouiLabel: z.actif ? "Oui, désactiver" : "Oui, réactiver",
+      nonLabel: "Non",
+      type: z.actif ? "warning" : "success",
+    });
+    if (!ok) return;
+    if (await action(() => api.put(`/zones/${z.id}`, { actif: !z.actif }), z.actif ? "Zone désactivée" : "Zone réactivée")) { zonesApi.reload(); garesApi.reload(); }
+  };
   const supprimerZone = async (z) => {
-    if (!confirm("Supprimer cette zone ?")) return;
+    const ok = await confirmer({
+      titre: "Supprimer la zone",
+      message: `Supprimer la zone ${z.numero}${z.nom ? ` (${z.nom})` : ""} ?`,
+      ouiLabel: "Oui, supprimer",
+      nonLabel: "Non",
+      type: "danger",
+    });
+    if (!ok) return;
     if (await action(() => api.delete(`/zones/${z.id}`), "Zone supprimée")) { if (zEdit === z.id) viderZone(); zonesApi.reload(); tarifs.reload(); }
   };
 
@@ -122,50 +192,70 @@ export default function ParametreMarchandise() {
     const ok = await action(() => (gEdit ? api.put(`/gares/${gEdit}`, gForm) : api.post("/gares", gForm)), gEdit ? "Gare modifiée" : "Gare ajoutée");
     if (ok) { viderGare(); garesApi.reload(); }
   };
-  const basculerGare = async (g) => { if (await action(() => api.put(`/gares/${g.id}`, { actif: !g.actif }), g.actif ? "Gare désactivée" : "Gare réactivée")) garesApi.reload(); };
+  const basculerGare = async (g) => {
+    const ok = await confirmer({
+      titre: g.actif ? "Désactiver la gare" : "Réactiver la gare",
+      message: `${g.actif ? "Désactiver" : "Réactiver"} la gare « ${g.nom} » ?`,
+      ouiLabel: g.actif ? "Oui, désactiver" : "Oui, réactiver",
+      nonLabel: "Non",
+      type: g.actif ? "warning" : "success",
+    });
+    if (!ok) return;
+    if (await action(() => api.put(`/gares/${g.id}`, { actif: !g.actif }), g.actif ? "Gare désactivée" : "Gare réactivée")) garesApi.reload();
+  };
   const supprimerGare = async (g) => {
-    if (!confirm("Supprimer ?")) return;
+    const ok = await confirmer({
+      titre: "Supprimer la gare",
+      message: `Supprimer la gare « ${g.nom} » ?`,
+      ouiLabel: "Oui, supprimer",
+      nonLabel: "Non",
+      type: "danger",
+    });
+    if (!ok) return;
     if (await action(() => api.delete(`/gares/${g.id}`), "Gare supprimée")) { if (gEdit === g.id) viderGare(); garesApi.reload(); }
   };
 
   return (
     <div>
-      <div className="topbar"><h1>Paramètres Marchandises</h1></div>
+      <div className="topbar"><h1><SettingsIcon size={22} /> Paramètres Marchandises</h1></div>
       {garesApi.error && <div className="card hint warning">{garesApi.error}</div>}
       <div className="grid grid-2">
         <div className="card">
-          <h3>Zones</h3>
+          <h3><LayersIcon size={17} /> Zones ({zones.length})</h3>
           {zonesApi.error && <div className="hint warning">{zonesApi.error}</div>}
           <form onSubmit={enregistrerZone} style={{ marginBottom: 12 }}>
             <div className="grid grid-2">
               <div className="form-row"><label>Numéro</label><input type="number" min="1" step="1" value={zForm.numero} onChange={(e) => setZForm({ ...zForm, numero: e.target.value })} required /></div>
               <div className="form-row"><label>Nom</label><input value={zForm.nom} onChange={(e) => setZForm({ ...zForm, nom: e.target.value })} placeholder="Ex. Zone 4" /></div>
             </div>
-            <button className="btn sm" type="submit">{zEdit ? "Enregistrer" : "Ajouter zone"}</button>
-            {zEdit && <button className="btn sm secondary" type="button" onClick={viderZone} style={{ marginLeft: 6 }}>Annuler</button>}
+            <div style={{ display: "flex", gap: 6 }}>
+              <button className="btn sm" type="submit">{zEdit ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> Ajouter zone</>}</button>
+              {zEdit && <button className="btn sm secondary" type="button" onClick={viderZone}><XIcon size={14} /> Annuler</button>}
+            </div>
           </form>
           <table className="table">
             <thead><tr><th>Numéro</th><th>Nom</th><th>Statut</th><th></th></tr></thead>
             <tbody>
               {zones.length === 0 && <tr><td colSpan={4} style={{ color: "var(--muted)" }}>{zonesApi.loading ? "Chargement..." : "Aucune zone."}</td></tr>}
-              {zones.map((z) => (
+              {pageZones.map((z) => (
                 <tr key={z.id} style={zEdit === z.id ? { background: "var(--primary-soft)" } : undefined}>
                   <td style={z.actif ? undefined : inactif}>{z.numero}</td>
                   <td style={z.actif ? undefined : inactif}>{z.nom}</td>
                   <td>{z.actif ? "Actif" : <span className="tag">Inactif</span>}</td>
                   <td className="actions">
-                    <button className="btn sm" onClick={() => { setZEdit(z.id); setZForm({ numero: z.numero, nom: z.nom || "" }); }}>Modifier</button>
-                    <button className="btn sm secondary" onClick={() => basculerZone(z)}>{z.actif ? "Désactiver" : "Réactiver"}</button>
-                    <button className="btn sm danger" onClick={() => supprimerZone(z)}>Suppr</button>
+                    <button className="btn sm" onClick={() => { setZEdit(z.id); setZForm({ numero: z.numero, nom: z.nom || "" }); }}><EditIcon size={13} /> Modifier</button>
+                    <button className="btn sm secondary" onClick={() => basculerZone(z)}><PowerIcon size={13} /> {z.actif ? "Désactiver" : "Réactiver"}</button>
+                    <button className="btn sm danger" onClick={() => supprimerZone(z)}><TrashIcon size={13} /> Suppr</button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <Pagination page={safeZPage} limit={LIMIT} total={zones.length} onChange={setZPage} />
         </div>
 
         <div className="card">
-          <h3>Gares</h3>
+          <h3><MapPinIcon size={17} /> Gares ({gares.length})</h3>
           <form onSubmit={enregistrerGare} style={{ marginBottom: 12 }}>
             <div className="form-row"><label>Nom</label><input value={gForm.nom} onChange={(e) => setGForm({ ...gForm, nom: e.target.value })} required /></div>
             <div className="grid grid-2">
@@ -178,46 +268,51 @@ export default function ParametreMarchandise() {
                 </select>
               </div>
             </div>
-            <button className="btn sm" type="submit">{gEdit ? "Enregistrer" : "Ajouter gare"}</button>
-            {gEdit && <button className="btn sm secondary" type="button" onClick={viderGare} style={{ marginLeft: 6 }}>Annuler</button>}
+            <div style={{ display: "flex", gap: 6 }}>
+              <button className="btn sm" type="submit">{gEdit ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> Ajouter gare</>}</button>
+              {gEdit && <button className="btn sm secondary" type="button" onClick={viderGare}><XIcon size={14} /> Annuler</button>}
+            </div>
           </form>
           <table className="table">
             <thead><tr><th>Nom</th><th>Code</th><th>Zone</th><th>Statut</th><th></th></tr></thead>
             <tbody>
-              {gares.map((g) => (
+              {gares.length === 0 && <tr><td colSpan={5} style={{ color: "var(--muted)" }}>Aucune gare.</td></tr>}
+              {pageGares.map((g) => (
                 <tr key={g.id} style={gEdit === g.id ? { background: "var(--primary-soft)" } : undefined}>
                   <td style={g.actif ? undefined : inactif}>{g.nom}</td>
                   <td style={g.actif ? undefined : inactif}>{g.code}</td>
                   <td>{g.zone_numero ? "Zone " + g.zone_numero : <span className="tag danger">Zone manquante</span>}</td>
                   <td>{g.actif ? "Actif" : <span className="tag">Inactif</span>}</td>
                   <td className="actions">
-                    <button className="btn sm" onClick={() => { setGEdit(g.id); setGForm({ nom: g.nom, code: g.code, zone_id: g.zone_id || "" }); }}>Modifier</button>
-                    <button className="btn sm secondary" onClick={() => basculerGare(g)}>{g.actif ? "Désactiver" : "Réactiver"}</button>
-                    <button className="btn sm danger" onClick={() => supprimerGare(g)}>Suppr</button>
+                    <button className="btn sm" onClick={() => { setGEdit(g.id); setGForm({ nom: g.nom, code: g.code, zone_id: g.zone_id || "" }); }}><EditIcon size={13} /> Modifier</button>
+                    <button className="btn sm secondary" onClick={() => basculerGare(g)}><PowerIcon size={13} /> {g.actif ? "Désactiver" : "Réactiver"}</button>
+                    <button className="btn sm danger" onClick={() => supprimerGare(g)}><TrashIcon size={13} /> Suppr</button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <Pagination page={safeGPage} limit={LIMIT} total={gares.length} onChange={setGPage} />
         </div>
       </div>
 
       <div className="grid grid-2">
         <Referentiel
           titre="Type de marchandise" chemin="/types-marchandise" ajout="Ajouter Type de marchandise"
-          libelle="Type" placeholder="Ex. PPN" action={action} enregistre={tarifs.reload}
+          libelle="Type" placeholder="Ex. PPN" action={action} confirmer={confirmer} enregistre={tarifs.reload}
           aide="Proposés dans le formulaire d'ajout. Un type utilisé dans des expéditions se désactive au lieu de se supprimer."
         />
       </div>
 
       <div className="card">
-        <h3>Tarifs par kg (Ar)</h3>
+        <h3><TagIcon size={17} /> Tarifs par kg (Ar) ({typesList.length})</h3>
         <p className="hint" style={{ marginTop: 0 }}>Prix du kilo selon le type et la zone du trajet. Modifiez une case puis quittez-la pour l'enregistrer.</p>
         {tarifs.error && <div className="hint warning">{tarifs.error}</div>}
         <table className="table">
           <thead><tr><th>Type</th>{zonesActives.map((z) => <th key={z.id}>Zone {z.numero}</th>)}</tr></thead>
           <tbody>
-            {(typesApi.data || []).map((t) => (
+            {typesList.length === 0 && <tr><td colSpan={1 + zonesActives.length} style={{ color: "var(--muted)" }}>Aucun type de marchandise.</td></tr>}
+            {pageTypes.map((t) => (
               <tr key={t.id}>
                 <td style={t.actif ? undefined : inactif}>{t.nom}</td>
                 {zonesActives.map((zone) => {
@@ -241,14 +336,15 @@ export default function ParametreMarchandise() {
             ))}
           </tbody>
         </table>
+        <Pagination page={safeTPage} limit={LIMIT} total={typesList.length} onChange={setTPage} />
       </div>
 
       <div className="card">
-        <h3>Piqûre</h3>
+        <h3><WalletIcon size={17} /> Piqûre</h3>
         <p className="hint" style={{ marginTop: 0 }}>Valeur fixe (en Ar) ajoutée à chaque facture : NET À PAYER = TOTAL HT + piqûre. 0 = aucune piqûre.</p>
         <form onSubmit={async (e) => { e.preventDefault(); if (await action(() => api.put("/parametre-marchandise/piqure", { montant: piqure }), "Piqûre enregistrée")) piqureApi.reload(); }}>
           <div className="form-row" style={{ maxWidth: 200 }}><label>Piqûre (Ar)</label><input type="number" min="0" step="any" value={piqure} onChange={(e) => setPiqure(e.target.value)} required /></div>
-          <button className="btn sm" type="submit">Enregistrer</button>
+          <button className="btn sm" type="submit"><SaveIcon size={14} /> Enregistrer</button>
         </form>
       </div>
 

@@ -2,10 +2,19 @@
   "name": "gare-fce",
   "version": "1.0.0",
   "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
   "scripts": {
-    "install:all": "cd backend && npm install && cd ../frontend && npm install",
-    "build": "cd frontend && npm run build",
-    "start": "cd backend && npm start",
-    "seed": "cd backend && npm run seed"
+    "install:all": "npm install",
+    "dev": "node -e \"if(!require('fs').existsSync('frontend/dist/index.html'))require('child_process').execSync('npm run build',{stdio:'inherit'})\" && node backend/src/index.js",
+    "build": "NODE_ENV=production npm run build --workspace=frontend",
+    "start": "node backend/src/index.js",
+    "lint": "npm run lint --workspace=frontend",
+    "seed": "node backend/src/seed.js"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
   }
 }

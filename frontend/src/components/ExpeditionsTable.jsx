@@ -1,4 +1,5 @@
 import { formatNombre, formatDateFR } from "../utils/dates";
+import { FileTextIcon } from "./Icons";
 
 // Tableau des lignes de marchandises (une ligne par article de facture ; les anciennes expéditions restent visibles).
 // Sans onFacture : consultation seule.
@@ -34,7 +35,7 @@ export default function ExpeditionsTable({ rows, loading, onFacture }) {
               <td>{formatNombre(r.montant)}</td>
               {actions && (
                 <td style={{ whiteSpace: "nowrap" }}>
-                  {r.facture_id && <button className="btn sm" onClick={() => onFacture(r.facture_id)}>Facture</button>}
+                  {r.facture_id && <button className="btn sm" onClick={() => onFacture(r.facture_id)}><FileTextIcon size={13} /> Facture</button>}
                 </td>
               )}
             </tr>

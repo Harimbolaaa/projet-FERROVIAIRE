@@ -1,15 +1,22 @@
 const jwt = require("jsonwebtoken");
 const { pool } = require("../db");
 
+function getJwtSecret() {
+  return process.env.JWT_SECRET || "fce-dev-secret-change-in-prod";
+}
+
 async function authMiddleware(req, res, next) {
   const header = req.headers.authorization;
   if (!header) return res.status(401).json({ error: "Connexion requise." });
   const token = header.replace("Bearer ", "");
   let decoded;
   try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
+    decoded = jwt.verify(token, getJwtSecret());
   } catch (e) {
     return res.status(401).json({ error: "Session expirée, reconnectez-vous." });
+  }
+  if (!decoded || decoded.scope) {
+    return res.status(401).json({ error: "Jeton invalide pour cet espace." });
   }
   try {
     // Le compte est relu à chaque requête : une désactivation ou un changement de rôle
@@ -33,4 +40,4 @@ function requireRole(...roles) {
   };
 }
 
-module.exports = { authMiddleware, requireRole };
+module.exports = { authMiddleware, requireRole, getJwtSecret };

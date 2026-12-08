@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import api, { messageErreur } from "./api";
+import { useToast } from "./ToastContext";
 
 // Renvoie la valeur avec un léger retard : évite un appel API à chaque touche frappée.
 export function useDebounce(valeur, delai = 300) {
@@ -40,11 +41,51 @@ export function useApi(url, params) {
   return { data: etat.data, error: aJour ? etat.error : "", loading: requete !== null && !aJour, reload };
 }
 
-// Message de confirmation ou d'erreur affiché par <StatusMessage />.
+// Délègue les notifications et confirmations Oui/Non au ToastProvider global.
 export function useStatus() {
-  const [status, setStatus] = useState(null);
-  const succes = useCallback((text) => setStatus({ type: "success", text }), []);
-  const erreur = useCallback((text) => setStatus({ type: "error", text }), []);
-  const fermer = useCallback(() => setStatus(null), []);
-  return { status, succes, erreur, fermer };
+  const toast = useToast();
+  const [localStatus, setLocalStatus] = useState(null);
+
+  const succes = useCallback(
+    (text, opts) => {
+      if (toast) toast.succes(text, opts);
+      else setLocalStatus({ type: "success", text });
+    },
+    [toast]
+  );
+
+  const erreur = useCallback(
+    (text, opts) => {
+      if (toast) toast.erreur(text, opts);
+      else setLocalStatus({ type: "error", text });
+    },
+    [toast]
+  );
+
+  const info = useCallback(
+    (text, opts) => {
+      if (toast) toast.info(text, opts);
+      else setLocalStatus({ type: "info", text });
+    },
+    [toast]
+  );
+
+  const avertissement = useCallback(
+    (text, opts) => {
+      if (toast) toast.avertissement(text, opts);
+      else setLocalStatus({ type: "warning", text });
+    },
+    [toast]
+  );
+
+  const confirmer = useCallback(
+    (opts) => {
+      if (toast) return toast.confirmer(opts);
+      return Promise.resolve(false);
+    },
+    [toast]
+  );
+
+  const fermer = useCallback(() => setLocalStatus(null), []);
+  return { status: toast ? null : localStatus, succes, erreur, info, avertissement, confirmer, fermer };
 }

@@ -3,8 +3,9 @@ import api from "../../api";
 import { useApi, useDebounce } from "../../hooks";
 import { formatNombre } from "../../utils/dates";
 import Pagination from "../../components/Pagination";
+import { HistoryIcon, SearchIcon, TicketIcon, UsersIcon, WalletIcon } from "../../components/Icons";
 
-const LIMIT = 50;
+const LIMIT = 15;
 
 export default function Historique() {
   const [filters, setFilters] = useState({ from: "", to: "", nom: "", caissier: "" });
@@ -34,12 +35,18 @@ export default function Historique() {
 
   return (
     <div>
-      <div className="topbar"><h1>Historique des réservations</h1></div>
+      <div className="topbar"><h1><HistoryIcon size={22} /> Historique des billets</h1></div>
       <div className="card">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
           <div className="form-row"><label>Du</label><input type="date" value={filters.from} max={filters.to || undefined} onChange={(e) => changer({ from: e.target.value })} /></div>
           <div className="form-row"><label>Au</label><input type="date" value={filters.to} min={filters.from || undefined} onChange={(e) => changer({ to: e.target.value })} /></div>
-          <div className="form-row" style={{ minWidth: 200 }}><label>Nom du passager ou téléphone</label><input value={filters.nom} onChange={(e) => changer({ nom: e.target.value })} placeholder="Rechercher..." /></div>
+          <div className="form-row" style={{ minWidth: 220 }}>
+            <label>Nom du passager ou téléphone</label>
+            <div className="input-icon-wrap">
+              <SearchIcon size={15} />
+              <input value={filters.nom} onChange={(e) => changer({ nom: e.target.value })} placeholder="Rechercher..." />
+            </div>
+          </div>
           <div className="form-row" style={{ minWidth: 160 }}>
             <label>Caissier</label>
             <select value={filters.caissier} onChange={(e) => changer({ caissier: e.target.value })}>
@@ -50,9 +57,24 @@ export default function Historique() {
         </div>
         {error && <div className="hint warning">{error}</div>}
         <div className="grid grid-3" style={{ marginBottom: 12 }}>
-          <div className="card"><div className="stat">{total.toLocaleString("fr-FR")}</div><div className="stat-label">Réservations</div></div>
-          <div className="card"><div className="stat">{formatNombre(data?.totalPassagers)}</div><div className="stat-label">Total passagers</div></div>
-          <div className="card"><div className="stat">{formatNombre(data?.totalMontant)}</div><div className="stat-label">Bilan (montant total)</div></div>
+          <div className="card">
+            <div className="stat-head">
+              <div><div className="stat">{total.toLocaleString("fr-FR")}</div><div className="stat-label">Billets</div></div>
+              <div className="stat-badge"><TicketIcon size={18} /></div>
+            </div>
+          </div>
+          <div className="card">
+            <div className="stat-head">
+              <div><div className="stat">{formatNombre(data?.totalPassagers)}</div><div className="stat-label">Total passagers</div></div>
+              <div className="stat-badge success"><UsersIcon size={18} /></div>
+            </div>
+          </div>
+          <div className="card">
+            <div className="stat-head">
+              <div><div className="stat">{formatNombre(data?.totalMontant)}</div><div className="stat-label">Bilan (montant total)</div></div>
+              <div className="stat-badge orange"><WalletIcon size={18} /></div>
+            </div>
+          </div>
         </div>
         <div style={{ overflowX: "auto" }}>
           <table className="table">

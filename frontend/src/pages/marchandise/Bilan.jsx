@@ -3,10 +3,11 @@ import api from "../../api";
 import { useApi } from "../../hooks";
 import { calculerPeriode, paramsPeriode, formatNombre, formatDateFR } from "../../utils/dates";
 import PeriodPicker from "../../components/PeriodPicker";
+import { useTheme } from "../../ThemeContext";
+import { BarChartIcon, ClipboardListIcon, PackageIcon, ScaleIcon, WalletIcon } from "../../components/Icons";
 import { ComposedChart, BarChart, Bar, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 
 const COLORS = ["#ea580c", "#2563eb", "#16a34a", "#f59e0b", "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16"];
-const COULEUR_MONTANT = "#111827";
 // Variables du Bilan marchandises (admin) : on peut empiler les barres selon l'une d'elles et filtrer sur toutes.
 const DIMENSIONS = [["depart", "Gare de départ"], ["arrivee", "Gare d'arrivée"], ["zone", "Zone"], ["designation", "Désignation"], ["type", "Type"]];
 // Variables du Bilan marchandises du caissier : même principe, avec le client en plus, et sans aucune valeur monétaire.
@@ -81,6 +82,11 @@ function InfoBulleCaissier({ active, payload, dateLong }) {
 //    barres empilées = poids (kg) selon la variable choisie (gare de départ, gare d'arrivée, zone, désignation
 //    ou type), courbe du montant (Ar) intégrée au même graphique ; filtres sur les cinq variables.
 export default function Bilan({ titre = "Bilan des expéditions", parAgent = false, complet = false }) {
+  const { resolved } = useTheme();
+  const dark = resolved === "dark";
+  const gridColor = dark ? "#334155" : "#e5e7eb";
+  const tickColor = dark ? "#94a3b8" : "#4b5563";
+  const couleurMontant = dark ? "#f8fafc" : "#111827";
   const [periode, setPeriode] = useState(() => calculerPeriode("tout"));
   const [agent, setAgent] = useState("");
   const [fZone, setFZone] = useState("");
@@ -220,7 +226,7 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
 
   return (
     <div>
-      <div className="topbar"><h1>{titre}</h1></div>
+      <div className="topbar"><h1><BarChartIcon size={22} /> {titre}</h1></div>
 
       <div className="card">
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
@@ -242,20 +248,32 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
         {affiche && (
           <div className={complet ? "grid grid-4" : "grid grid-3"} style={{ marginTop: 16 }}>
             <div className="card">
-              <div className="stat">{nombre(affiche.expeditions)}</div><div className="stat-label">Expéditions</div>
+              <div className="stat-head">
+                <div><div className="stat">{nombre(affiche.expeditions)}</div><div className="stat-label">Expéditions</div></div>
+                <div className="stat-badge"><ClipboardListIcon size={18} /></div>
+              </div>
               <Ecart actuel={affiche.expeditions} precedent={prec?.expeditions} comparaison={periode.comparaison} />
             </div>
             <div className="card">
-              <div className="stat">{nombre(affiche.colis)}</div><div className="stat-label">Colis</div>
+              <div className="stat-head">
+                <div><div className="stat">{nombre(affiche.colis)}</div><div className="stat-label">Colis</div></div>
+                <div className="stat-badge purple"><PackageIcon size={18} /></div>
+              </div>
               <Ecart actuel={affiche.colis} precedent={prec?.colis} comparaison={periode.comparaison} />
             </div>
             <div className="card">
-              <div className="stat">{nombre(affiche.poids)}</div><div className="stat-label">Poids total (kg)</div>
+              <div className="stat-head">
+                <div><div className="stat">{nombre(affiche.poids)}</div><div className="stat-label">Poids total (kg)</div></div>
+                <div className="stat-badge success"><ScaleIcon size={18} /></div>
+              </div>
               <Ecart actuel={affiche.poids} precedent={prec?.poids} comparaison={periode.comparaison} />
             </div>
             {complet && (
               <div className="card">
-                <div className="stat">{nombre(affiche.montant)}</div><div className="stat-label">Montant total (Ar)</div>
+                <div className="stat-head">
+                  <div><div className="stat">{nombre(affiche.montant)}</div><div className="stat-label">Montant total (Ar)</div></div>
+                  <div className="stat-badge orange"><WalletIcon size={18} /></div>
+                </div>
                 <Ecart actuel={affiche.montant} precedent={prec?.montant} comparaison={periode.comparaison} />
               </div>
             )}
@@ -267,7 +285,7 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
 
       {data && !vide && (
         <div className="card">
-          <h3>{complet ? `Histogramme dans le temps : poids (kg) par ${DIMENSIONS.find(([k]) => k === groupe)[1].toLowerCase()} et montant (Ar)` : `Histogramme dans le temps : poids (kg) par ${DIMENSIONS_CAISSIER.find(([k]) => k === groupeC)[1].toLowerCase()}`}</h3>
+          <h3><BarChartIcon size={17} /> {complet ? `Histogramme dans le temps : poids (kg) par ${DIMENSIONS.find(([k]) => k === groupe)[1].toLowerCase()} et montant (Ar)` : `Histogramme dans le temps : poids (kg) par ${DIMENSIONS_CAISSIER.find(([k]) => k === groupeC)[1].toLowerCase()}`}</h3>
           {!complet && (
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 10 }}>
               <div className="form-row" style={{ marginBottom: 0, minWidth: 170 }}>
@@ -353,16 +371,16 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
             <div style={{ height: 480 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={uni.serie}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} tickFormatter={dateCourte} label={{ value: libelleAxe, position: "insideBottom", offset: -2, fontSize: 11 }} height={50} />
-                  <YAxis yAxisId="poids" tickFormatter={nombre} label={{ value: "Poids (kg)", angle: -90, position: "insideLeft", fontSize: 11 }} />
-                  <YAxis yAxisId="montant" orientation="right" tickFormatter={nombre} label={{ value: "Montant (Ar)", angle: 90, position: "insideRight", fontSize: 11 }} />
+                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: tickColor }} tickFormatter={dateCourte} label={{ value: libelleAxe, position: "insideBottom", offset: -2, fontSize: 11, fill: tickColor }} height={50} />
+                  <YAxis yAxisId="poids" tick={{ fontSize: 11, fill: tickColor }} tickFormatter={nombre} label={{ value: "Poids (kg)", angle: -90, position: "insideLeft", fontSize: 11, fill: tickColor }} />
+                  <YAxis yAxisId="montant" orientation="right" tick={{ fontSize: 11, fill: tickColor }} tickFormatter={nombre} label={{ value: "Montant (Ar)", angle: 90, position: "insideRight", fontSize: 11, fill: tickColor }} />
                   <Tooltip content={<InfoBulle dateLong={dateLong} complet />} />
                   <Legend verticalAlign="top" />
                   {uni.cles.map((c, i) => (
                     <Bar key={c} yAxisId="poids" stackId="poids" dataKey={"s_" + c} name={`${c} (kg)`} fill={c === "Autres" ? "#9ca3af" : COLORS[i % COLORS.length]} />
                   ))}
-                  <Line yAxisId="montant" type="monotone" dataKey="montant" name="Montant (Ar)" stroke={COULEUR_MONTANT} strokeWidth={3} dot={{ r: 3 }} />
+                  <Line yAxisId="montant" type="monotone" dataKey="montant" name="Montant (Ar)" stroke={couleurMontant} strokeWidth={3} dot={{ r: 3 }} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -370,9 +388,9 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
             <div style={{ height: 460 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={uniC.serie}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} tickFormatter={dateCourte} label={{ value: libelleAxe, position: "insideBottom", offset: -2, fontSize: 11 }} height={50} />
-                  <YAxis tickFormatter={nombre} label={{ value: "Poids (kg)", angle: -90, position: "insideLeft", fontSize: 11 }} />
+                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: tickColor }} tickFormatter={dateCourte} label={{ value: libelleAxe, position: "insideBottom", offset: -2, fontSize: 11, fill: tickColor }} height={50} />
+                  <YAxis tick={{ fontSize: 11, fill: tickColor }} tickFormatter={nombre} label={{ value: "Poids (kg)", angle: -90, position: "insideLeft", fontSize: 11, fill: tickColor }} />
                   <Tooltip content={<InfoBulleCaissier dateLong={dateLong} />} />
                   <Legend verticalAlign="top" />
                   {uniC.cles.map((c, i) => (
