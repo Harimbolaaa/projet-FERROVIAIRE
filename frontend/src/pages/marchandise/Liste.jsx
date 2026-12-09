@@ -48,10 +48,10 @@ export default function Liste({ titre, purge = false }) {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div className="topbar">
-        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
-          <HistoryIcon size={22} className="text-primary" /> {titre}
+        <h1 className="flex items-center gap-2">
+          <HistoryIcon size={19} className="text-primary" /> {titre}
         </h1>
         {purge && (
           <Button size="sm" variant="destructive" onClick={purger} disabled={total === 0}>
@@ -62,38 +62,38 @@ export default function Liste({ titre, purge = false }) {
 
       <FiltresDate filters={filters} onChange={changer} />
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <Card>
-          <CardContent className="p-5 flex items-start justify-between gap-3">
+          <CardContent className="p-3.5 flex items-start justify-between gap-2.5">
             <div>
-              <div className="text-2xl font-extrabold tabular-nums">{total.toLocaleString("fr-FR")}</div>
+              <div className="text-xl sm:text-2xl font-normal tabular-nums leading-tight">{total.toLocaleString("fr-FR")}</div>
               <div className="stat-label mt-1">Expéditions</div>
             </div>
-            <div className="stat-badge"><PackageIcon size={18} /></div>
+            <div className="stat-badge"><PackageIcon size={17} /></div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-5 flex items-start justify-between gap-3">
+          <CardContent className="p-3.5 flex items-start justify-between gap-2.5">
             <div>
-              <div className="text-2xl font-extrabold tabular-nums">{formatNombre(data?.totalPoids)}</div>
+              <div className="text-xl sm:text-2xl font-normal tabular-nums leading-tight">{formatNombre(data?.totalPoids)}</div>
               <div className="stat-label mt-1">Poids total (kg)</div>
             </div>
-            <div className="stat-badge success"><ScaleIcon size={18} /></div>
+            <div className="stat-badge success"><ScaleIcon size={17} /></div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-5 flex items-start justify-between gap-3">
+          <CardContent className="p-3.5 flex items-start justify-between gap-2.5">
             <div>
-              <div className="text-2xl font-extrabold tabular-nums">{formatNombre(data?.totalMontant)}</div>
+              <div className="text-xl sm:text-2xl font-normal tabular-nums leading-tight">{formatNombre(data?.totalMontant)}</div>
               <div className="stat-label mt-1">Montant total (Ar)</div>
             </div>
-            <div className="stat-badge orange"><WalletIcon size={18} /></div>
+            <div className="stat-badge orange"><WalletIcon size={17} /></div>
           </CardContent>
         </Card>
       </div>
 
       <Card>
-        <CardContent className="p-5 space-y-4">
+        <CardContent className="p-4 space-y-3">
           {error && <div className="hint warning">{error}</div>}
           <ExpeditionsTable rows={rows} loading={loading} />
           <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />

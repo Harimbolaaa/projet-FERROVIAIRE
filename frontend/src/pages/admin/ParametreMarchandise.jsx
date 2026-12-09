@@ -77,27 +77,27 @@ function Referentiel({ titre, chemin, ajout, libelle, placeholder, aide, action,
   return (
     <Card className={edit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle className="flex items-center gap-2 text-base">
-          <PackageIcon size={17} className="text-primary" /> {titre}
+        <CardTitle className="flex items-center gap-2">
+          <PackageIcon size={16} className="text-primary" /> {titre}
         </CardTitle>
         <Badge variant="outline" className="tabular-nums">{lignes.length}</Badge>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3">
         {aide && <p className="hint m-0">{aide}</p>}
         {liste.error && <div className="hint warning">{liste.error}</div>}
-        <form onSubmit={submit} className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="space-y-1.5">
-              <Label>Nom</Label>
-              <Input value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} placeholder={placeholder} required />
+        <form onSubmit={submit} className="space-y-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="space-y-1">
+              <Label className="text-xs">Nom</Label>
+              <Input className="h-9" value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} placeholder={placeholder} required />
             </div>
-            <div className="space-y-1.5">
-              <Label>TVA (%)</Label>
-              <Input type="number" min="0" max="100" step="any" value={form.tva_taux} onChange={(e) => setForm({ ...form, tva_taux: e.target.value })} required />
+            <div className="space-y-1">
+              <Label className="text-xs">TVA (%)</Label>
+              <Input className="h-9" type="number" min="0" max="100" step="any" value={form.tva_taux} onChange={(e) => setForm({ ...form, tva_taux: e.target.value })} required />
             </div>
-            <div className="space-y-1.5">
-              <Label>Statut</Label>
-              <Select value={form.actif ? "1" : "0"} onChange={(e) => setForm({ ...form, actif: e.target.value === "1" })}>
+            <div className="space-y-1">
+              <Label className="text-xs">Statut</Label>
+              <Select className="h-9" value={form.actif ? "1" : "0"} onChange={(e) => setForm({ ...form, actif: e.target.value === "1" })}>
                 <option value="1">Actif</option>
                 <option value="0">Inactif</option>
               </Select>
@@ -114,47 +114,48 @@ function Referentiel({ titre, chemin, ajout, libelle, placeholder, aide, action,
             )}
           </div>
         </form>
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Type &amp; TVA</TableHead>
+              <TableHead>Statut</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {lignes.length === 0 && (
               <TableRow>
-                <TableHead>Nom</TableHead>
-                <TableHead>TVA</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead className="text-right"></TableHead>
+                <TableCell colSpan={3} className="text-muted-foreground">
+                  {liste.loading ? "Chargement..." : "Aucune valeur."}
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {lignes.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-muted-foreground">
-                    {liste.loading ? "Chargement..." : "Aucune valeur."}
-                  </TableCell>
-                </TableRow>
-              )}
-              {pageLignes.map((l) => (
-                <TableRow key={l.id} className={edit === l.id ? "bg-primary/10" : undefined}>
-                  <TableCell className={l.actif ? "font-medium" : "opacity-55"}>{l.nom}</TableCell>
-                  <TableCell className="tabular-nums">{Number(l.tva_taux ?? 20)}%</TableCell>
-                  <TableCell>{l.actif ? <Badge variant="success">Actif</Badge> : <Badge variant="outline">Inactif</Badge>}</TableCell>
-                  <TableCell className="text-right whitespace-nowrap">
-                    <div className="inline-flex items-center gap-1.5">
-                      <Button size="xs" onClick={() => { setEdit(l.id); setForm({ nom: l.nom, actif: l.actif, tva_taux: String(l.tva_taux ?? 20) }); }}>
-                        <EditIcon size={13} /> Modifier
-                      </Button>
-                      <Button size="xs" variant="outline" onClick={() => basculer(l)}>
-                        <PowerIcon size={13} /> {l.actif ? "Désactiver" : "Réactiver"}
-                      </Button>
-                      <Button size="xs" variant="destructive" onClick={() => supprimer(l)}>
-                        <TrashIcon size={13} /> Suppr
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+            )}
+            {pageLignes.map((l) => (
+              <TableRow key={l.id} className={edit === l.id ? "bg-primary/10" : undefined}>
+                <TableCell className={l.actif ? "" : "opacity-55"}>
+                  <div className="flex flex-col leading-tight">
+                    <span className="font-medium">{l.nom}</span>
+                    <span className="text-[11px] text-muted-foreground tabular-nums">TVA {Number(l.tva_taux ?? 20)}%</span>
+                  </div>
+                </TableCell>
+                <TableCell>{l.actif ? <Badge variant="success">Actif</Badge> : <Badge variant="outline">Inactif</Badge>}</TableCell>
+                <TableCell className="text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1">
+                    <Button size="xs" onClick={() => { setEdit(l.id); setForm({ nom: l.nom, actif: l.actif, tva_taux: String(l.tva_taux ?? 20) }); }}>
+                      <EditIcon size={12} /> Modif.
+                    </Button>
+                    <Button size="xs" variant="outline" onClick={() => basculer(l)}>
+                      <PowerIcon size={12} /> {l.actif ? "Désact." : "Réact."}
+                    </Button>
+                    <Button size="xs" variant="destructive" onClick={() => supprimer(l)}>
+                      <TrashIcon size={12} /> Suppr
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
         <Pagination page={safePage} limit={LIMIT} total={lignes.length} onChange={setPage} />
       </CardContent>
     </Card>
@@ -266,10 +267,10 @@ export default function ParametreMarchandise() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div className="topbar">
-        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
-          <SettingsIcon size={22} className="text-primary" /> Paramètres Marchandises
+        <h1 className="flex items-center gap-2">
+          <SettingsIcon size={19} className="text-primary" /> Paramètres Marchandises
         </h1>
       </div>
 
@@ -279,25 +280,25 @@ export default function ParametreMarchandise() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <Card className={zEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <LayersIcon size={17} className="text-primary" /> Zones
+            <CardTitle className="flex items-center gap-2">
+              <LayersIcon size={16} className="text-primary" /> Zones
             </CardTitle>
             <Badge variant="outline" className="tabular-nums">{zones.length}</Badge>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3">
             {zonesApi.error && <div className="hint warning">{zonesApi.error}</div>}
-            <form onSubmit={enregistrerZone} className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label>Numéro</Label>
-                  <Input type="number" min="1" step="1" value={zForm.numero} onChange={(e) => setZForm({ ...zForm, numero: e.target.value })} required />
+            <form onSubmit={enregistrerZone} className="space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <Label className="text-xs">Numéro</Label>
+                  <Input className="h-9" type="number" min="1" step="1" value={zForm.numero} onChange={(e) => setZForm({ ...zForm, numero: e.target.value })} required />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Nom</Label>
-                  <Input value={zForm.nom} onChange={(e) => setZForm({ ...zForm, nom: e.target.value })} placeholder="Ex. Zone 4" />
+                <div className="space-y-1">
+                  <Label className="text-xs">Nom</Label>
+                  <Input className="h-9" value={zForm.nom} onChange={(e) => setZForm({ ...zForm, nom: e.target.value })} placeholder="Ex. Zone 4" />
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -311,72 +312,73 @@ export default function ParametreMarchandise() {
                 )}
               </div>
             </form>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Zone</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {zones.length === 0 && (
                   <TableRow>
-                    <TableHead>Numéro</TableHead>
-                    <TableHead>Nom</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead></TableHead>
+                    <TableCell colSpan={3} className="text-muted-foreground">
+                      {zonesApi.loading ? "Chargement..." : "Aucune zone."}
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {zones.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-muted-foreground">
-                        {zonesApi.loading ? "Chargement..." : "Aucune zone."}
-                      </TableCell>
-                    </TableRow>
-                  )}
-                  {pageZones.map((z) => (
-                    <TableRow key={z.id} className={zEdit === z.id ? "bg-primary/10" : undefined}>
-                      <TableCell className={z.actif ? "font-medium tabular-nums" : "opacity-55 tabular-nums"}>{z.numero}</TableCell>
-                      <TableCell className={z.actif ? "" : "opacity-55"}>{z.nom}</TableCell>
-                      <TableCell>{z.actif ? <Badge variant="success">Actif</Badge> : <Badge variant="outline">Inactif</Badge>}</TableCell>
-                      <TableCell className="text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button size="xs" onClick={() => { setZEdit(z.id); setZForm({ numero: z.numero, nom: z.nom || "" }); }}>
-                            <EditIcon size={13} /> Modifier
-                          </Button>
-                          <Button size="xs" variant="outline" onClick={() => basculerZone(z)}>
-                            <PowerIcon size={13} /> {z.actif ? "Désactiver" : "Réactiver"}
-                          </Button>
-                          <Button size="xs" variant="destructive" onClick={() => supprimerZone(z)}>
-                            <TrashIcon size={13} /> Suppr
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                )}
+                {pageZones.map((z) => (
+                  <TableRow key={z.id} className={zEdit === z.id ? "bg-primary/10" : undefined}>
+                    <TableCell className={z.actif ? "" : "opacity-55"}>
+                      <div className="flex flex-col leading-tight">
+                        <span className="font-medium tabular-nums">N° {z.numero}</span>
+                        {z.nom ? <span className="text-[11px] text-muted-foreground">{z.nom}</span> : null}
+                      </div>
+                    </TableCell>
+                    <TableCell>{z.actif ? <Badge variant="success">Actif</Badge> : <Badge variant="outline">Inactif</Badge>}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1">
+                        <Button size="xs" onClick={() => { setZEdit(z.id); setZForm({ numero: z.numero, nom: z.nom || "" }); }}>
+                          <EditIcon size={12} /> Modif.
+                        </Button>
+                        <Button size="xs" variant="outline" onClick={() => basculerZone(z)}>
+                          <PowerIcon size={12} /> {z.actif ? "Désact." : "Réact."}
+                        </Button>
+                        <Button size="xs" variant="destructive" onClick={() => supprimerZone(z)}>
+                          <TrashIcon size={12} /> Suppr
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
             <Pagination page={safeZPage} limit={LIMIT} total={zones.length} onChange={setZPage} />
           </CardContent>
         </Card>
 
         <Card className={gEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <MapPinIcon size={17} className="text-primary" /> Gares
+            <CardTitle className="flex items-center gap-2">
+              <MapPinIcon size={16} className="text-primary" /> Gares
             </CardTitle>
             <Badge variant="outline" className="tabular-nums">{gares.length}</Badge>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <form onSubmit={enregistrerGare} className="space-y-3">
-              <div className="space-y-1.5">
-                <Label>Nom</Label>
-                <Input value={gForm.nom} onChange={(e) => setGForm({ ...gForm, nom: e.target.value })} required />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label>Code</Label>
-                  <Input value={gForm.code} onChange={(e) => setGForm({ ...gForm, code: e.target.value.toUpperCase() })} required />
+          <CardContent className="space-y-3">
+            <form onSubmit={enregistrerGare} className="space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="space-y-1">
+                  <Label className="text-xs">Nom</Label>
+                  <Input className="h-9" value={gForm.nom} onChange={(e) => setGForm({ ...gForm, nom: e.target.value })} required />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Zone</Label>
-                  <Select value={gForm.zone_id} onChange={(e) => setGForm({ ...gForm, zone_id: e.target.value })} required>
+                <div className="space-y-1">
+                  <Label className="text-xs">Code</Label>
+                  <Input className="h-9" value={gForm.code} onChange={(e) => setGForm({ ...gForm, code: e.target.value.toUpperCase() })} required />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">Zone</Label>
+                  <Select className="h-9" value={gForm.zone_id} onChange={(e) => setGForm({ ...gForm, zone_id: e.target.value })} required>
                     <option value="">--</option>
                     {zones.filter((z) => z.actif || z.id === gForm.zone_id).map((z) => <option key={z.id} value={z.id}>Zone {z.numero}</option>)}
                   </Select>
@@ -393,53 +395,57 @@ export default function ParametreMarchandise() {
                 )}
               </div>
             </form>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Gare</TableHead>
+                  <TableHead>Zone &amp; Statut</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {gares.length === 0 && (
                   <TableRow>
-                    <TableHead>Nom</TableHead>
-                    <TableHead>Code</TableHead>
-                    <TableHead>Zone</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead></TableHead>
+                    <TableCell colSpan={3} className="text-muted-foreground">Aucune gare.</TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {gares.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={5} className="text-muted-foreground">Aucune gare.</TableCell>
-                    </TableRow>
-                  )}
-                  {pageGares.map((g) => (
-                    <TableRow key={g.id} className={gEdit === g.id ? "bg-primary/10" : undefined}>
-                      <TableCell className={g.actif ? "font-medium" : "opacity-55"}>{g.nom}</TableCell>
-                      <TableCell className={g.actif ? "font-mono text-xs" : "opacity-55 font-mono text-xs"}>{g.code}</TableCell>
-                      <TableCell>{g.zone_numero ? "Zone " + g.zone_numero : <Badge variant="destructive">Zone manquante</Badge>}</TableCell>
-                      <TableCell>{g.actif ? <Badge variant="success">Actif</Badge> : <Badge variant="outline">Inactif</Badge>}</TableCell>
-                      <TableCell className="text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button size="xs" onClick={() => { setGEdit(g.id); setGForm({ nom: g.nom, code: g.code, zone_id: g.zone_id || "" }); }}>
-                            <EditIcon size={13} /> Modifier
-                          </Button>
-                          <Button size="xs" variant="outline" onClick={() => basculerGare(g)}>
-                            <PowerIcon size={13} /> {g.actif ? "Désactiver" : "Réactiver"}
-                          </Button>
-                          <Button size="xs" variant="destructive" onClick={() => supprimerGare(g)}>
-                            <TrashIcon size={13} /> Suppr
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                )}
+                {pageGares.map((g) => (
+                  <TableRow key={g.id} className={gEdit === g.id ? "bg-primary/10" : undefined}>
+                    <TableCell className={g.actif ? "" : "opacity-55"}>
+                      <div className="flex flex-col leading-tight">
+                        <span className="font-medium">{g.nom}</span>
+                        <span className="font-mono text-[11px] text-muted-foreground">{g.code}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-col items-start gap-0.5 leading-tight">
+                        <span>{g.zone_numero ? "Zone " + g.zone_numero : <Badge variant="destructive">Zone manquante</Badge>}</span>
+                        {g.actif ? <Badge variant="success">Actif</Badge> : <Badge variant="outline">Inactif</Badge>}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1">
+                        <Button size="xs" onClick={() => { setGEdit(g.id); setGForm({ nom: g.nom, code: g.code, zone_id: g.zone_id || "" }); }}>
+                          <EditIcon size={12} /> Modif.
+                        </Button>
+                        <Button size="xs" variant="outline" onClick={() => basculerGare(g)}>
+                          <PowerIcon size={12} /> {g.actif ? "Désact." : "Réact."}
+                        </Button>
+                        <Button size="xs" variant="destructive" onClick={() => supprimerGare(g)}>
+                          <TrashIcon size={12} /> Suppr
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
             <Pagination page={safeGPage} limit={LIMIT} total={gares.length} onChange={setGPage} />
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <Referentiel
           titre="Type de marchandise"
           chemin="/types-marchandise"
@@ -454,12 +460,12 @@ export default function ParametreMarchandise() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <TagIcon size={17} className="text-primary" /> Désignations par type
+            <CardTitle className="flex items-center gap-2">
+              <TagIcon size={16} className="text-primary" /> Désignations par type
             </CardTitle>
             <Badge variant="outline" className="tabular-nums">{designationsList.length}</Badge>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3">
             <p className="hint m-0">
               Modèles proposés au survol de chaque type lors de la saisie des factures.
             </p>
@@ -476,18 +482,18 @@ export default function ParametreMarchandise() {
                   designationsApi.reload();
                 }
               }}
-              className="space-y-3"
+              className="space-y-2.5"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label>Type</Label>
-                  <Select value={selectedDesType} onChange={(e) => setDesType(e.target.value)}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <Label className="text-xs">Type</Label>
+                  <Select className="h-9" value={selectedDesType} onChange={(e) => setDesType(e.target.value)}>
                     {typesList.map((t) => <option key={t.id} value={t.nom}>{t.nom}</option>)}
                   </Select>
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Désignation</Label>
-                  <Input value={desNom} onChange={(e) => setDesNom(e.target.value)} placeholder="Ex. Vary, Gasoil..." required />
+                <div className="space-y-1">
+                  <Label className="text-xs">Désignation</Label>
+                  <Input className="h-9" value={desNom} onChange={(e) => setDesNom(e.target.value)} placeholder="Ex. Vary, Gasoil..." required />
                 </div>
               </div>
               <Button size="sm" type="submit"><PlusIcon size={14} /> Ajouter désignation</Button>
@@ -530,67 +536,65 @@ export default function ParametreMarchandise() {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <TagIcon size={17} className="text-primary" /> Tarifs par kg (Ar)
+          <CardTitle className="flex items-center gap-2">
+            <TagIcon size={16} className="text-primary" /> Tarifs par kg (Ar)
           </CardTitle>
           <Badge variant="outline" className="tabular-nums">{typesList.length}</Badge>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3">
           <p className="hint m-0">Prix du kilo selon le type et la zone du trajet. Modifiez une case puis quittez-la pour l&apos;enregistrer.</p>
           {tarifs.error && <div className="hint warning">{tarifs.error}</div>}
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Type</TableHead>
+                {zonesActives.map((z) => <TableHead key={z.id}>Zone {z.numero}</TableHead>)}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {typesList.length === 0 && (
                 <TableRow>
-                  <TableHead>Type</TableHead>
-                  {zonesActives.map((z) => <TableHead key={z.id}>Zone {z.numero}</TableHead>)}
+                  <TableCell colSpan={1 + zonesActives.length} className="text-muted-foreground">Aucun type de marchandise.</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {typesList.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={1 + zonesActives.length} className="text-muted-foreground">Aucun type de marchandise.</TableCell>
-                  </TableRow>
-                )}
-                {pageTypes.map((t) => (
-                  <TableRow key={t.id}>
-                    <TableCell className={t.actif ? "font-medium" : "opacity-55"}>{t.nom}</TableCell>
-                    {zonesActives.map((zone) => {
-                      const z = zone.numero;
-                      const cle = t.nom + "|" + z;
-                      const actuel = (tarifs.data || []).find((x) => x.type === t.nom && x.zone === z)?.tarif_kg ?? "";
-                      return (
-                        <TableCell key={zone.id}>
-                          <Input
-                            type="number"
-                            min="0"
-                            step="any"
-                            className="w-24 h-8 tabular-nums"
-                            value={saisies[cle] ?? actuel}
-                            onChange={(e) => setSaisies({ ...saisies, [cle]: e.target.value })}
-                            onBlur={async () => {
-                              if (saisies[cle] === undefined || saisies[cle] === "" || Number(saisies[cle]) === actuel) { setSaisies(({ [cle]: _, ...reste }) => reste); return; }
-                              const ok = await action(() => api.put("/parametre-marchandise/tarifs", { type: t.nom, zone: z, tarif_kg: saisies[cle] }), "Tarif enregistré");
-                              setSaisies(({ [cle]: _, ...reste }) => reste);
-                              if (ok) tarifs.reload();
-                            }}
-                          />
-                        </TableCell>
-                      );
-                    })}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              )}
+              {pageTypes.map((t) => (
+                <TableRow key={t.id}>
+                  <TableCell className={t.actif ? "font-medium" : "opacity-55"}>{t.nom}</TableCell>
+                  {zonesActives.map((zone) => {
+                    const z = zone.numero;
+                    const cle = t.nom + "|" + z;
+                    const actuel = (tarifs.data || []).find((x) => x.type === t.nom && x.zone === z)?.tarif_kg ?? "";
+                    return (
+                      <TableCell key={zone.id}>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="any"
+                          className="w-20 h-8 text-xs tabular-nums"
+                          value={saisies[cle] ?? actuel}
+                          onChange={(e) => setSaisies({ ...saisies, [cle]: e.target.value })}
+                          onBlur={async () => {
+                            if (saisies[cle] === undefined || saisies[cle] === "" || Number(saisies[cle]) === actuel) { setSaisies(({ [cle]: _, ...reste }) => reste); return; }
+                            const ok = await action(() => api.put("/parametre-marchandise/tarifs", { type: t.nom, zone: z, tarif_kg: saisies[cle] }), "Tarif enregistré");
+                            setSaisies(({ [cle]: _, ...reste }) => reste);
+                            if (ok) tarifs.reload();
+                          }}
+                        />
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
           <Pagination page={safeTPage} limit={LIMIT} total={typesList.length} onChange={setTPage} />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <WalletIcon size={17} className="text-primary" /> Piqûre
+          <CardTitle className="flex items-center gap-2">
+            <WalletIcon size={16} className="text-primary" /> Piqûre
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -602,9 +606,9 @@ export default function ParametreMarchandise() {
             }}
             className="flex flex-wrap items-end gap-3"
           >
-            <div className="space-y-1.5 w-48">
-              <Label>Piqûre (Ar)</Label>
-              <Input type="number" min="0" step="any" value={piqure} onChange={(e) => setPiqure(e.target.value)} required />
+            <div className="space-y-1 w-48">
+              <Label className="text-xs">Piqûre (Ar)</Label>
+              <Input className="h-9" type="number" min="0" step="any" value={piqure} onChange={(e) => setPiqure(e.target.value)} required />
             </div>
             <Button size="sm" type="submit"><SaveIcon size={14} /> Enregistrer</Button>
           </form>

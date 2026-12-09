@@ -156,48 +156,51 @@ export default function Departs() {
   const rest2Preview = Math.max(0, (Number(form.capacite_2eme) || 0) - occ2);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div className="topbar">
-        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
-          <ClockIcon size={22} className="text-primary" /> Configuration Mobile Money, Places &amp; Départs
+        <h1 className="flex items-center gap-2">
+          <ClockIcon size={19} className="text-primary" /> Configuration Mobile Money, Places &amp; Départs
         </h1>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <SettingsIcon size={17} className="text-primary" /> Configuration Mobile Money &amp; Capacités par défaut
+            <CardTitle className="flex items-center gap-2">
+              <SettingsIcon size={16} className="text-primary" /> Configuration Mobile Money &amp; Capacités par défaut
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={enregistrerConfig} className="space-y-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
-                <SmartphoneIcon size={15} />
-                <span>Numéros Mobile Money FCE (affichés aux clients sur /reserver)</span>
+            <form onSubmit={enregistrerConfig} className="space-y-3">
+              <div className="flex items-center gap-2 text-[11px] font-bold text-primary uppercase tracking-wider">
+                <SmartphoneIcon size={14} />
+                <span>Numéros Mobile Money FCE (/reserver)</span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="space-y-1.5">
-                  <Label>Numéro MVola *</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="space-y-1">
+                  <Label className="text-xs">Numéro MVola *</Label>
                   <Input
+                    className="h-9"
                     value={cfg.numero_mvola || ""}
                     onChange={(e) => setCfg({ ...cfg, numero_mvola: e.target.value })}
                     placeholder="034 00 000 00"
                     required
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Numéro Orange Money *</Label>
+                <div className="space-y-1">
+                  <Label className="text-xs">Numéro Orange Money *</Label>
                   <Input
+                    className="h-9"
                     value={cfg.numero_orange_money || ""}
                     onChange={(e) => setCfg({ ...cfg, numero_orange_money: e.target.value })}
                     placeholder="032 00 000 00"
                     required
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Numéro Airtel Money *</Label>
+                <div className="space-y-1">
+                  <Label className="text-xs">Numéro Airtel Money *</Label>
                   <Input
+                    className="h-9"
                     value={cfg.numero_airtel_money || ""}
                     onChange={(e) => setCfg({ ...cfg, numero_airtel_money: e.target.value })}
                     placeholder="033 00 000 00"
@@ -206,22 +209,22 @@ export default function Departs() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 text-xs font-bold text-foreground uppercase tracking-wider pt-1">
-                <TrainIcon size={15} className="text-primary" />
-                <span>Nombre de places disponibles par défaut</span>
+              <div className="flex items-center gap-2 text-[11px] font-bold text-foreground uppercase tracking-wider pt-0.5">
+                <TrainIcon size={14} className="text-primary" />
+                <span>Places disponibles par défaut</span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="space-y-1.5">
-                  <Label>Places 1ère classe *</Label>
-                  <Input type="number" min="1" value={cfg.capacite_1ere_defaut} onChange={(e) => setCfg({ ...cfg, capacite_1ere_defaut: e.target.value })} required />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="space-y-1">
+                  <Label className="text-xs">Places 1ère classe *</Label>
+                  <Input className="h-9" type="number" min="1" value={cfg.capacite_1ere_defaut} onChange={(e) => setCfg({ ...cfg, capacite_1ere_defaut: e.target.value })} required />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Places 2ème classe *</Label>
-                  <Input type="number" min="1" value={cfg.capacite_2eme_defaut} onChange={(e) => setCfg({ ...cfg, capacite_2eme_defaut: e.target.value })} required />
+                <div className="space-y-1">
+                  <Label className="text-xs">Places 2ème classe *</Label>
+                  <Input className="h-9" type="number" min="1" value={cfg.capacite_2eme_defaut} onChange={(e) => setCfg({ ...cfg, capacite_2eme_defaut: e.target.value })} required />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Expiration auto (heures)</Label>
-                  <Input type="number" min="1" value={cfg.delai_expiration_heures} onChange={(e) => setCfg({ ...cfg, delai_expiration_heures: e.target.value })} required />
+                <div className="space-y-1">
+                  <Label className="text-xs">Expiration auto (h)</Label>
+                  <Input className="h-9" type="number" min="1" value={cfg.delai_expiration_heures} onChange={(e) => setCfg({ ...cfg, delai_expiration_heures: e.target.value })} required />
                 </div>
               </div>
               <Button type="submit" size="sm">
@@ -233,48 +236,48 @@ export default function Departs() {
 
         <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              {editing ? <><EditIcon size={17} className="text-primary" /> Modifier le départ</> : <><CalendarIcon size={17} className="text-primary" /> Ajuster les places d&apos;une date / départ</>}
+            <CardTitle className="flex items-center gap-2">
+              {editing ? <><EditIcon size={16} className="text-primary" /> Modifier le départ</> : <><CalendarIcon size={16} className="text-primary" /> Ajuster les places d&apos;une date / départ</>}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={submit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="space-y-1.5">
-                  <Label>Date *</Label>
-                  <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
+            <form onSubmit={submit} className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="space-y-1">
+                  <Label className="text-xs">Date *</Label>
+                  <Input className="h-9" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Heure</Label>
-                  <Input type="time" value={form.heure} onChange={(e) => setForm({ ...form, heure: e.target.value })} required />
+                <div className="space-y-1">
+                  <Label className="text-xs">Heure</Label>
+                  <Input className="h-9" type="time" value={form.heure} onChange={(e) => setForm({ ...form, heure: e.target.value })} required />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Sens</Label>
-                  <Select value={form.sens} onChange={(e) => setForm({ ...form, sens: e.target.value })}>
+                <div className="space-y-1">
+                  <Label className="text-xs">Sens</Label>
+                  <Select className="h-9" value={form.sens} onChange={(e) => setForm({ ...form, sens: e.target.value })}>
                     <option value="Fianarantsoa → Manakara">Fianarantsoa → Manakara</option>
                     <option value="Manakara → Fianarantsoa">Manakara → Fianarantsoa</option>
                   </Select>
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="space-y-1.5">
-                  <Label>Places 1ère / Résa</Label>
-                  <Input type="number" min="1" value={form.capacite_1ere} onChange={(e) => setForm({ ...form, capacite_1ere: e.target.value })} required />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="space-y-1">
+                  <Label className="text-xs">Places 1ère / Résa</Label>
+                  <Input className="h-9" type="number" min="1" value={form.capacite_1ere} onChange={(e) => setForm({ ...form, capacite_1ere: e.target.value })} required />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Places 2ème classe</Label>
-                  <Input type="number" min="1" value={form.capacite_2eme} onChange={(e) => setForm({ ...form, capacite_2eme: e.target.value })} required />
+                <div className="space-y-1">
+                  <Label className="text-xs">Places 2ème classe</Label>
+                  <Input className="h-9" type="number" min="1" value={form.capacite_2eme} onChange={(e) => setForm({ ...form, capacite_2eme: e.target.value })} required />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Statut</Label>
-                  <Select value={form.statut} onChange={(e) => setForm({ ...form, statut: e.target.value })}>
+                <div className="space-y-1">
+                  <Label className="text-xs">Statut</Label>
+                  <Select className="h-9" value={form.statut} onChange={(e) => setForm({ ...form, statut: e.target.value })}>
                     {Object.entries(STATUT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </Select>
                 </div>
               </div>
               {dispoForm && (
-                <div className="hint rounded-xl border border-slate-900/10 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.04] px-3.5 py-2.5 text-xs">
-                  Le {formatDateFR(form.date)} — Occupées : 1ère (<strong className="tabular-nums">{occ1}</strong>), 2ème (<strong className="tabular-nums">{occ2}</strong>) · Places disponibles restantes résultantes : 1ère (<strong className="tabular-nums">{rest1Preview}</strong>), 2ème (<strong className="tabular-nums">{rest2Preview}</strong>).
+                <div className="hint rounded-xl border border-slate-900/10 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.04] px-3 py-2 text-xs">
+                  Le {formatDateFR(form.date)} — Occupées : 1ère (<strong className="tabular-nums">{occ1}</strong>), 2ème (<strong className="tabular-nums">{occ2}</strong>) · Restantes : 1ère (<strong className="tabular-nums">{rest1Preview}</strong>), 2ème (<strong className="tabular-nums">{rest2Preview}</strong>).
                 </div>
               )}
               <div className="flex flex-wrap gap-2">
@@ -294,92 +297,101 @@ export default function Departs() {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <TrainIcon size={17} className="text-primary" /> Départs programmés et remplissage en temps réel
+          <CardTitle className="flex items-center gap-2">
+            <TrainIcon size={16} className="text-primary" /> Départs programmés et remplissage en temps réel
           </CardTitle>
           <Badge variant="outline" className="tabular-nums">{rows.length}</Badge>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3">
           {departsApi.error && <div className="hint warning">{departsApi.error}</div>}
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Date &amp; Heure</TableHead>
+                <TableHead>Sens</TableHead>
+                <TableHead className="text-right">1ère / Résa</TableHead>
+                <TableHead className="text-right">2ème classe</TableHead>
+                <TableHead>Statut</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.length === 0 && (
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Heure</TableHead>
-                  <TableHead>Sens</TableHead>
-                  <TableHead>1ère / Résa (Occ. / Cap.)</TableHead>
-                  <TableHead>Restantes 1ère</TableHead>
-                  <TableHead>2ème classe (Occ. / Cap.)</TableHead>
-                  <TableHead>Restantes 2ème</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableCell colSpan={6} className="text-muted-foreground">
+                    {departsApi.loading ? "Chargement..." : "Aucun départ spécifique programmé (les capacités par défaut s'appliquent)."}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={9} className="text-muted-foreground">
-                      {departsApi.loading ? "Chargement..." : "Aucun départ spécifique programmé (les capacités par défaut s'appliquent)."}
-                    </TableCell>
-                  </TableRow>
-                )}
-                {pageRows.map((d) => (
-                  <TableRow key={d.id} className={editing === d.id ? "bg-primary/10" : undefined}>
-                    <TableCell className="font-semibold tabular-nums">{formatDateFR(d.date)}</TableCell>
-                    <TableCell className="tabular-nums">{d.heure?.slice(0, 5)}</TableCell>
-                    <TableCell>{d.sens}</TableCell>
-                    <TableCell className="tabular-nums">
-                      {d.occupees_1ere} / {d.capacite_1ere}{" "}
-                      <span className="hint">({d.reservees_1ere} rés. + {d.vendues_1ere} bil.)</span>
-                    </TableCell>
-                    <TableCell className="font-bold tabular-nums">{d.restantes_1ere}</TableCell>
-                    <TableCell className="tabular-nums">
-                      {d.occupees_2eme} / {d.capacite_2eme}{" "}
-                      <span className="hint">({d.reservees_2eme} rés. + {d.vendues_2eme} bil.)</span>
-                    </TableCell>
-                    <TableCell className="font-bold tabular-nums">{d.restantes_2eme}</TableCell>
-                    <TableCell>
-                      <Select
-                        className="h-8 text-xs w-auto min-w-[110px]"
-                        value={d.statut}
-                        onChange={(e) => changerStatut(d, e.target.value)}
+              )}
+              {pageRows.map((d) => (
+                <TableRow key={d.id} className={editing === d.id ? "bg-primary/10" : undefined}>
+                  <TableCell>
+                    <div className="flex flex-col leading-tight">
+                      <span className="font-semibold tabular-nums whitespace-nowrap">{formatDateFR(d.date)}</span>
+                      <span className="text-[11px] text-muted-foreground tabular-nums">{d.heure?.slice(0, 5)}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>{d.sens}</TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex flex-col items-end leading-tight tabular-nums whitespace-nowrap">
+                      <span>
+                        <span className="font-semibold">{d.occupees_1ere} / {d.capacite_1ere}</span>
+                        {" · "}
+                        <span className="font-bold text-primary">Reste {d.restantes_1ere}</span>
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">{d.reservees_1ere} rés. + {d.vendues_1ere} bil.</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex flex-col items-end leading-tight tabular-nums whitespace-nowrap">
+                      <span>
+                        <span className="font-semibold">{d.occupees_2eme} / {d.capacite_2eme}</span>
+                        {" · "}
+                        <span className="font-bold text-primary">Reste {d.restantes_2eme}</span>
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">{d.reservees_2eme} rés. + {d.vendues_2eme} bil.</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Select
+                      className="h-8 text-xs w-auto min-w-[96px]"
+                      value={d.statut}
+                      onChange={(e) => changerStatut(d, e.target.value)}
+                    >
+                      {Object.entries(STATUT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    </Select>
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      <Button
+                        type="button"
+                        size="xs"
+                        onClick={() => {
+                          setEditing(d.id);
+                          setForm({
+                            date: d.date,
+                            heure: d.heure?.slice(0, 5) || "07:00",
+                            sens: d.sens,
+                            capacite_1ere: d.capacite_1ere,
+                            capacite_2eme: d.capacite_2eme,
+                            statut: d.statut,
+                            notes: d.notes || "",
+                          });
+                        }}
                       >
-                        {Object.entries(STATUT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                      </Select>
-                    </TableCell>
-                    <TableCell className="text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Button
-                          type="button"
-                          size="xs"
-                          onClick={() => {
-                            setEditing(d.id);
-                            setForm({
-                              date: d.date,
-                              heure: d.heure?.slice(0, 5) || "07:00",
-                              sens: d.sens,
-                              capacite_1ere: d.capacite_1ere,
-                              capacite_2eme: d.capacite_2eme,
-                              statut: d.statut,
-                              notes: d.notes || "",
-                            });
-                          }}
-                        >
-                          <EditIcon size={13} /> Modifier
+                        <EditIcon size={12} /> Modif.
+                      </Button>
+                      {isAdmin && (
+                        <Button type="button" size="xs" variant="destructive" onClick={() => supprimer(d)}>
+                          <TrashIcon size={12} /> Suppr
                         </Button>
-                        {isAdmin && (
-                          <Button type="button" size="xs" variant="destructive" onClick={() => supprimer(d)}>
-                            <TrashIcon size={13} /> Suppr
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
           <Pagination page={safePage} limit={LIMIT} total={rows.length} onChange={setPage} />
         </CardContent>
       </Card>

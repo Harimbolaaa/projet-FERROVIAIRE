@@ -109,54 +109,54 @@ export default function Clients() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div className="topbar">
-        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
-          <UsersIcon size={22} className="text-primary" /> Répertoire des clients
+        <h1 className="flex items-center gap-2">
+          <UsersIcon size={19} className="text-primary" /> Répertoire des clients
         </h1>
       </div>
 
       <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            {editing ? <><EditIcon size={17} className="text-primary" /> Modifier la fiche client</> : <><UserPlusIcon size={17} className="text-primary" /> Nouveau client</>}
+          <CardTitle className="flex items-center gap-2">
+            {editing ? <><EditIcon size={16} className="text-primary" /> Modifier la fiche client</> : <><UserPlusIcon size={16} className="text-primary" /> Nouveau client</>}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={submit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="space-y-1.5">
-                <Label>Nom complet *</Label>
-                <Input value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} required />
+          <form onSubmit={submit} className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div className="space-y-1">
+                <Label className="text-xs">Nom complet *</Label>
+                <Input className="h-9" value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} required />
               </div>
-              <div className="space-y-1.5">
-                <Label>Téléphone</Label>
-                <Input type="tel" value={form.telephone} onChange={(e) => setForm({ ...form, telephone: e.target.value })} />
+              <div className="space-y-1">
+                <Label className="text-xs">Téléphone</Label>
+                <Input className="h-9" type="tel" value={form.telephone} onChange={(e) => setForm({ ...form, telephone: e.target.value })} />
               </div>
-              <div className="space-y-1.5">
-                <Label>N° CIN / Passeport</Label>
-                <Input value={form.numero_cin} onChange={(e) => setForm({ ...form, numero_cin: e.target.value })} />
+              <div className="space-y-1">
+                <Label className="text-xs">N° CIN / Passeport</Label>
+                <Input className="h-9" value={form.numero_cin} onChange={(e) => setForm({ ...form, numero_cin: e.target.value })} />
               </div>
-              <div className="space-y-1.5">
-                <Label>Profil</Label>
-                <Select value={form.type_client} onChange={(e) => setForm({ ...form, type_client: e.target.value })}>
+              <div className="space-y-1">
+                <Label className="text-xs">Profil</Label>
+                <Select className="h-9" value={form.type_client} onChange={(e) => setForm({ ...form, type_client: e.target.value })}>
                   <option value="resident">Résident</option>
                   <option value="non_resident">Non Résident</option>
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1.5">
-                <Label>Email</Label>
-                <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="space-y-1">
+                <Label className="text-xs">Email</Label>
+                <Input className="h-9" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
               </div>
-              <div className="space-y-1.5">
-                <Label>Date de naissance</Label>
-                <Input type="date" value={form.date_naissance} onChange={(e) => setForm({ ...form, date_naissance: e.target.value })} />
+              <div className="space-y-1">
+                <Label className="text-xs">Date de naissance</Label>
+                <Input className="h-9" type="date" value={form.date_naissance} onChange={(e) => setForm({ ...form, date_naissance: e.target.value })} />
               </div>
-              <div className="space-y-1.5">
-                <Label>Notes</Label>
-                <Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Remarque..." />
+              <div className="space-y-1">
+                <Label className="text-xs">Notes</Label>
+                <Input className="h-9" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Remarque..." />
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -176,87 +176,98 @@ export default function Clients() {
       {dossier && (
         <Card className="border-primary/60 ring-2 ring-primary/20">
           <CardHeader className="flex flex-row items-center justify-between gap-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <EyeIcon size={17} className="text-primary" /> Dossier client : {dossier.client.nom}
+            <CardTitle className="flex items-center gap-2">
+              <EyeIcon size={16} className="text-primary" /> Dossier client : {dossier.client.nom}
             </CardTitle>
-            <Button type="button" size="sm" variant="outline" onClick={() => setDossier(null)}>
-              <XIcon size={14} /> Fermer
+            <Button type="button" size="xs" variant="outline" onClick={() => setDossier(null)}>
+              <XIcon size={13} /> Fermer
             </Button>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3">
             <p className="hint m-0">
               Téléphone : {dossier.client.telephone || "-"} · CIN : {dossier.client.numero_cin || "-"} · Profil : {dossier.client.type_client === "non_resident" ? "Non Résident" : "Résident"}
             </p>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <div className="space-y-2">
-                <h4 className="flex items-center gap-2 text-sm font-bold">
-                  <CalendarIcon size={15} className="text-primary" /> Réservations ({dossierRes.length})
+                <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <CalendarIcon size={14} className="text-primary" /> Réservations ({dossierRes.length})
                 </h4>
                 {dossierRes.length === 0 ? <p className="hint">Aucune réservation.</p> : (
                   <>
-                    <div className="overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Réf.</TableHead>
-                            <TableHead>Date</TableHead>
-                            <TableHead>Trajet</TableHead>
-                            <TableHead>Places</TableHead>
-                            <TableHead>Paiement</TableHead>
-                            <TableHead>Statut</TableHead>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Réf. &amp; Date</TableHead>
+                          <TableHead>Trajet</TableHead>
+                          <TableHead>Paiement</TableHead>
+                          <TableHead className="text-right">Statut</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {pageRes.map((r) => (
+                          <TableRow key={r.id}>
+                            <TableCell>
+                              <div className="flex flex-col leading-tight">
+                                <span className="font-mono text-xs font-medium">{r.reference}</span>
+                                <span className="text-[11px] text-muted-foreground tabular-nums">{formatDateFR(r.date_voyage)}</span>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex flex-col leading-tight">
+                                <span>{r.gare_depart_nom} → {r.gare_arrivee_nom}</span>
+                                <span className="text-[11px] text-muted-foreground tabular-nums">{r.nombre_places} place(s)</span>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex flex-col leading-tight">
+                                <span>{libelleModePaiement(r.mode_paiement)}</span>
+                                {r.reference_paiement ? (
+                                  <span className="text-[11px] font-mono text-muted-foreground">{r.reference_paiement}</span>
+                                ) : null}
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Badge variant={statutBadgeVariant(r.statut)}>{r.statut}</Badge>
+                            </TableCell>
                           </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {pageRes.map((r) => (
-                            <TableRow key={r.id}>
-                              <TableCell className="font-mono text-xs">{r.reference}</TableCell>
-                              <TableCell className="tabular-nums">{formatDateFR(r.date_voyage)}</TableCell>
-                              <TableCell>{r.gare_depart_nom} → {r.gare_arrivee_nom}</TableCell>
-                              <TableCell className="tabular-nums">{r.nombre_places}</TableCell>
-                              <TableCell>
-                                {libelleModePaiement(r.mode_paiement)}
-                                {r.reference_paiement ? ` (${r.reference_paiement})` : ""}
-                              </TableCell>
-                              <TableCell><Badge variant={statutBadgeVariant(r.statut)}>{r.statut}</Badge></TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
+                        ))}
+                      </TableBody>
+                    </Table>
                     <Pagination page={safeResPage} limit={LIMIT} total={dossierRes.length} onChange={setResPage} />
                   </>
                 )}
               </div>
               <div className="space-y-2">
-                <h4 className="flex items-center gap-2 text-sm font-bold">
-                  <TicketIcon size={15} className="text-primary" /> Billets / Voyages effectués ({dossierVoy.length})
+                <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <TicketIcon size={14} className="text-primary" /> Billets / Voyages ({dossierVoy.length})
                 </h4>
                 {dossierVoy.length === 0 ? <p className="hint">Aucun billet émis.</p> : (
                   <>
-                    <div className="overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Date</TableHead>
-                            <TableHead>Trajet</TableHead>
-                            <TableHead>Catégorie</TableHead>
-                            <TableHead>Places</TableHead>
-                            <TableHead>Montant</TableHead>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Date &amp; Cat.</TableHead>
+                          <TableHead>Trajet</TableHead>
+                          <TableHead className="text-right">Pl.</TableHead>
+                          <TableHead className="text-right">Montant</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {pageVoy.map((v) => (
+                          <TableRow key={v.id}>
+                            <TableCell>
+                              <div className="flex flex-col leading-tight">
+                                <span className="tabular-nums font-medium">{formatDateFR(v.date)}</span>
+                                <span className="text-[11px] text-muted-foreground">{v.tarif_categorie}</span>
+                              </div>
+                            </TableCell>
+                            <TableCell>{v.gare_depart_nom} → {v.gare_arrivee_nom}</TableCell>
+                            <TableCell className="text-right tabular-nums">{v.nombre}</TableCell>
+                            <TableCell className="text-right tabular-nums font-semibold whitespace-nowrap">{formatNombre(v.montant)} Ar</TableCell>
                           </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {pageVoy.map((v) => (
-                            <TableRow key={v.id}>
-                              <TableCell className="tabular-nums">{formatDateFR(v.date)}</TableCell>
-                              <TableCell>{v.gare_depart_nom} → {v.gare_arrivee_nom}</TableCell>
-                              <TableCell>{v.tarif_categorie}</TableCell>
-                              <TableCell className="tabular-nums">{v.nombre}</TableCell>
-                              <TableCell className="tabular-nums font-medium">{formatNombre(v.montant)} Ar</TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
+                        ))}
+                      </TableBody>
+                    </Table>
                     <Pagination page={safeVoyPage} limit={LIMIT} total={dossierVoy.length} onChange={setVoyPage} />
                   </>
                 )}
@@ -267,91 +278,92 @@ export default function Clients() {
       )}
 
       <Card>
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div className="flex items-center gap-2">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <UsersIcon size={17} className="text-primary" /> Clients enregistrés
+            <CardTitle className="flex items-center gap-2">
+              <UsersIcon size={16} className="text-primary" /> Clients enregistrés
             </CardTitle>
             <Badge variant="outline" className="tabular-nums">{rows.length}</Badge>
           </div>
-          <div className="relative w-full sm:w-72">
-            <SearchIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <div className="relative w-full sm:w-64">
+            <SearchIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
             <Input
               value={recherche}
               onChange={(e) => { setRecherche(e.target.value); setPage(1); }}
               placeholder="Rechercher nom, tél, CIN..."
-              className="pl-9"
+              className="h-9 pl-9"
             />
           </div>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3">
           {clientsApi.error && <div className="hint warning">{clientsApi.error}</div>}
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Client</TableHead>
+                <TableHead>Profil</TableHead>
+                <TableHead className="text-right">Activité</TableHead>
+                <TableHead className="text-right">Total dépensé</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.length === 0 && (
                 <TableRow>
-                  <TableHead>Nom</TableHead>
-                  <TableHead>Téléphone</TableHead>
-                  <TableHead>CIN</TableHead>
-                  <TableHead>Profil</TableHead>
-                  <TableHead>Réservations</TableHead>
-                  <TableHead>Voyages</TableHead>
-                  <TableHead>Total dépensé</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableCell colSpan={5} className="text-muted-foreground">
+                    {clientsApi.loading ? "Chargement..." : "Aucun client enregistré."}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={8} className="text-muted-foreground">
-                      {clientsApi.loading ? "Chargement..." : "Aucun client enregistré."}
-                    </TableCell>
-                  </TableRow>
-                )}
-                {pageRows.map((c) => (
-                  <TableRow key={c.id} className={editing === c.id ? "bg-primary/10" : undefined}>
-                    <TableCell className="font-semibold">{c.nom}</TableCell>
-                    <TableCell className="tabular-nums">{c.telephone || "-"}</TableCell>
-                    <TableCell className="font-mono text-xs">{c.numero_cin || "-"}</TableCell>
-                    <TableCell>{c.type_client === "non_resident" ? "Non Résident" : "Résident"}</TableCell>
-                    <TableCell className="tabular-nums">{c.nb_reservations || 0}</TableCell>
-                    <TableCell className="tabular-nums">{c.nb_voyages || 0}</TableCell>
-                    <TableCell className="tabular-nums font-medium">{formatNombre(c.total_depense)} Ar</TableCell>
-                    <TableCell className="text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Button type="button" size="xs" variant="outline" onClick={() => ouvrirDossier(c.id)}>
-                          <EyeIcon size={13} /> Dossier
+              )}
+              {pageRows.map((c) => (
+                <TableRow key={c.id} className={editing === c.id ? "bg-primary/10" : undefined}>
+                  <TableCell>
+                    <div className="flex flex-col leading-tight">
+                      <span className="font-semibold">{c.nom}</span>
+                      <span className="text-[11px] text-muted-foreground tabular-nums">
+                        {c.telephone || "-"}{c.numero_cin ? ` · CIN ${c.numero_cin}` : ""}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell>{c.type_client === "non_resident" ? "Non Résident" : "Résident"}</TableCell>
+                  <TableCell className="text-right tabular-nums whitespace-nowrap">
+                    <span className="text-xs">{c.nb_reservations || 0} rés. · {c.nb_voyages || 0} voy.</span>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums font-semibold whitespace-nowrap">{formatNombre(c.total_depense)} Ar</TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      <Button type="button" size="xs" variant="outline" onClick={() => ouvrirDossier(c.id)}>
+                        <EyeIcon size={12} /> Dossier
+                      </Button>
+                      <Button
+                        type="button"
+                        size="xs"
+                        onClick={() => {
+                          setEditing(c.id);
+                          setForm({
+                            nom: c.nom || "",
+                            telephone: c.telephone || "",
+                            numero_cin: c.numero_cin || "",
+                            email: c.email || "",
+                            type_client: c.type_client || "resident",
+                            date_naissance: c.date_naissance || "",
+                            notes: c.notes || "",
+                          });
+                        }}
+                      >
+                        <EditIcon size={12} /> Modif.
+                      </Button>
+                      {isAdmin && (
+                        <Button type="button" size="xs" variant="destructive" onClick={() => supprimer(c)}>
+                          <TrashIcon size={12} /> Suppr
                         </Button>
-                        <Button
-                          type="button"
-                          size="xs"
-                          onClick={() => {
-                            setEditing(c.id);
-                            setForm({
-                              nom: c.nom || "",
-                              telephone: c.telephone || "",
-                              numero_cin: c.numero_cin || "",
-                              email: c.email || "",
-                              type_client: c.type_client || "resident",
-                              date_naissance: c.date_naissance || "",
-                              notes: c.notes || "",
-                            });
-                          }}
-                        >
-                          <EditIcon size={13} /> Modifier
-                        </Button>
-                        {isAdmin && (
-                          <Button type="button" size="xs" variant="destructive" onClick={() => supprimer(c)}>
-                            <TrashIcon size={13} /> Suppr
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
           <Pagination page={safePage} limit={LIMIT} total={rows.length} onChange={setPage} />
         </CardContent>
       </Card>

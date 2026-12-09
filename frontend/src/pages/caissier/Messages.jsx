@@ -227,10 +227,10 @@ export default function Messages() {
   const totalNonLus = conversations.reduce((s, c) => s + (Number(c.unread_caissier) || 0), 0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div className="topbar">
-        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
-          <MessageCircleIcon size={22} className="text-primary" /> Messagerie clients
+        <h1 className="flex items-center gap-2">
+          <MessageCircleIcon size={19} className="text-primary" /> Messagerie clients
         </h1>
         <div className="msg-cashier-profile">
           <UserIcon size={15} />
@@ -278,12 +278,12 @@ export default function Messages() {
 
             <div className="messenger-search">
               <div className="relative">
-                <SearchIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                <SearchIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Rechercher par téléphone..."
-                  className="pl-9"
+                  className="h-9 pl-9"
                 />
               </div>
             </div>
@@ -444,7 +444,7 @@ export default function Messages() {
                   </div>
 
                   <Select
-                    className="w-auto min-w-[150px] shrink-0"
+                    className="h-9 w-auto min-w-[140px] shrink-0"
                     value={sujet}
                     onChange={(e) => setSujet(e.target.value)}
                     aria-label="Sujet du message"
@@ -462,10 +462,10 @@ export default function Messages() {
                     onChange={(e) => setTexte(e.target.value)}
                     placeholder={`Répondre à ${activeConv.telephone} en tant que ${user?.nom || user?.username}...`}
                     maxLength={2000}
-                    className="flex-1"
+                    className="h-9 flex-1"
                   />
-                  <Button type="submit" disabled={sending || !texte.trim()}>
-                    <SendIcon size={15} /> Envoyer
+                  <Button size="sm" type="submit" disabled={sending || !texte.trim()}>
+                    <SendIcon size={14} /> Envoyer
                   </Button>
                 </form>
               </>

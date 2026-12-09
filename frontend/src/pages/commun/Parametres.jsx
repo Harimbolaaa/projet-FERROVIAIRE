@@ -124,10 +124,10 @@ export default function Parametres() {
   const pageTarifs = tarifsTries.slice((safeTPage - 1) * LIMIT, safeTPage * LIMIT);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div className="topbar">
-        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
-          <SettingsIcon size={22} className="text-primary" /> Paramètres Voyageurs
+        <h1 className="flex items-center gap-2">
+          <SettingsIcon size={19} className="text-primary" /> Paramètres Voyageurs
         </h1>
       </div>
 
@@ -137,24 +137,24 @@ export default function Parametres() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <Card className={zEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <LayersIcon size={17} className="text-primary" /> Zones
+            <CardTitle className="flex items-center gap-2">
+              <LayersIcon size={16} className="text-primary" /> Zones
             </CardTitle>
             <Badge variant="outline" className="tabular-nums">{zones.length}</Badge>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <form onSubmit={enregistrer("/zones", zEdit, zForm, viderZone)} className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label>Numéro</Label>
-                  <Input type="number" min="1" step="1" value={zForm.numero} onChange={(e) => setZForm({ ...zForm, numero: e.target.value })} required />
+          <CardContent className="space-y-3">
+            <form onSubmit={enregistrer("/zones", zEdit, zForm, viderZone)} className="space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <Label className="text-xs">Numéro</Label>
+                  <Input className="h-9" type="number" min="1" step="1" value={zForm.numero} onChange={(e) => setZForm({ ...zForm, numero: e.target.value })} required />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Nom</Label>
-                  <Input value={zForm.nom} onChange={(e) => setZForm({ ...zForm, nom: e.target.value })} />
+                <div className="space-y-1">
+                  <Label className="text-xs">Nom</Label>
+                  <Input className="h-9" value={zForm.nom} onChange={(e) => setZForm({ ...zForm, nom: e.target.value })} />
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -168,70 +168,68 @@ export default function Parametres() {
                 )}
               </div>
             </form>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Numéro</TableHead>
-                    <TableHead>Nom</TableHead>
-                    <TableHead></TableHead>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Numéro</TableHead>
+                  <TableHead>Nom</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {pageZones.map((z) => (
+                  <TableRow key={z.id} className={zEdit === z.id ? "bg-primary/10" : undefined}>
+                    <TableCell className={z.actif ? "font-medium tabular-nums" : "opacity-55 tabular-nums"}>
+                      <span className="inline-flex items-center gap-1.5">
+                        {z.numero}
+                        {!z.actif && <Badge variant="outline">Inactive</Badge>}
+                      </span>
+                    </TableCell>
+                    <TableCell className={z.actif ? "" : "opacity-55"}>{z.nom}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1">
+                        <Button size="xs" onClick={() => { setZEdit(z.id); setZForm({ numero: z.numero, nom: z.nom || "" }); }}>
+                          <EditIcon size={12} /> Modif.
+                        </Button>
+                        <Button size="xs" variant="destructive" onClick={() => supprimer("/zones", z.id, `la zone ${z.numero}`)}>
+                          <TrashIcon size={12} /> Suppr
+                        </Button>
+                      </div>
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {pageZones.map((z) => (
-                    <TableRow key={z.id} className={zEdit === z.id ? "bg-primary/10" : undefined}>
-                      <TableCell className={z.actif ? "font-medium tabular-nums" : "opacity-55 tabular-nums"}>
-                        <span className="inline-flex items-center gap-2">
-                          {z.numero}
-                          {!z.actif && <Badge variant="outline">Inactive</Badge>}
-                        </span>
-                      </TableCell>
-                      <TableCell className={z.actif ? "" : "opacity-55"}>{z.nom}</TableCell>
-                      <TableCell className="text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button size="xs" onClick={() => { setZEdit(z.id); setZForm({ numero: z.numero, nom: z.nom || "" }); }}>
-                            <EditIcon size={13} /> Modifier
-                          </Button>
-                          <Button size="xs" variant="destructive" onClick={() => supprimer("/zones", z.id, `la zone ${z.numero}`)}>
-                            <TrashIcon size={13} /> Suppr
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {zones.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={3} className="text-muted-foreground">Aucune zone.</TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                ))}
+                {zones.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={3} className="text-muted-foreground">Aucune zone.</TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
             <Pagination page={safeZPage} limit={LIMIT} total={zones.length} onChange={setZPage} />
           </CardContent>
         </Card>
 
         <Card className={gEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <MapPinIcon size={17} className="text-primary" /> Gares
+            <CardTitle className="flex items-center gap-2">
+              <MapPinIcon size={16} className="text-primary" /> Gares
             </CardTitle>
             <Badge variant="outline" className="tabular-nums">{gares.length}</Badge>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <form onSubmit={enregistrer("/gares", gEdit, gForm, viderGare)} className="space-y-3">
-              <div className="space-y-1.5">
-                <Label>Nom</Label>
-                <Input value={gForm.nom} onChange={(e) => setGForm({ ...gForm, nom: e.target.value })} required />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label>Code</Label>
-                  <Input value={gForm.code} onChange={(e) => setGForm({ ...gForm, code: e.target.value.toUpperCase() })} required />
+          <CardContent className="space-y-3">
+            <form onSubmit={enregistrer("/gares", gEdit, gForm, viderGare)} className="space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="space-y-1">
+                  <Label className="text-xs">Nom</Label>
+                  <Input className="h-9" value={gForm.nom} onChange={(e) => setGForm({ ...gForm, nom: e.target.value })} required />
                 </div>
-                <div className="space-y-1.5">
-                  <Label>Zone</Label>
-                  <Select value={gForm.zone_id} onChange={(e) => setGForm({ ...gForm, zone_id: e.target.value })} required>
+                <div className="space-y-1">
+                  <Label className="text-xs">Code</Label>
+                  <Input className="h-9" value={gForm.code} onChange={(e) => setGForm({ ...gForm, code: e.target.value.toUpperCase() })} required />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">Zone</Label>
+                  <Select className="h-9" value={gForm.zone_id} onChange={(e) => setGForm({ ...gForm, zone_id: e.target.value })} required>
                     <option value="">--</option>
                     {zones.filter((z) => z.actif || z.id === gForm.zone_id).map((z) => <option key={z.id} value={z.id}>Zone {z.numero}</option>)}
                   </Select>
@@ -248,50 +246,49 @@ export default function Parametres() {
                 )}
               </div>
             </form>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Nom</TableHead>
-                    <TableHead>Code</TableHead>
-                    <TableHead>Zone</TableHead>
-                    <TableHead></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {pageGares.map((g) => (
-                    <TableRow key={g.id} className={gEdit === g.id ? "bg-primary/10" : undefined}>
-                      <TableCell className={g.actif ? "font-medium" : "opacity-55"}>
-                        <span className="inline-flex items-center gap-2">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Gare</TableHead>
+                  <TableHead>Zone</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {pageGares.map((g) => (
+                  <TableRow key={g.id} className={gEdit === g.id ? "bg-primary/10" : undefined}>
+                    <TableCell className={g.actif ? "" : "opacity-55"}>
+                      <div className="flex flex-col leading-tight">
+                        <span className="font-medium inline-flex items-center gap-1.5">
                           {g.nom}
                           {!g.actif && <Badge variant="outline">Inactive</Badge>}
                         </span>
-                      </TableCell>
-                      <TableCell className={g.actif ? "font-mono text-xs" : "opacity-55 font-mono text-xs"}>{g.code}</TableCell>
-                      <TableCell>{g.zone_numero ? "Zone " + g.zone_numero : <Badge variant="destructive">Zone manquante</Badge>}</TableCell>
-                      <TableCell className="text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Button size="xs" onClick={() => { setGEdit(g.id); setGForm({ nom: g.nom, code: g.code, zone_id: g.zone_id || "" }); }}>
-                            <EditIcon size={13} /> Modifier
-                          </Button>
-                          <Button size="xs" variant="outline" onClick={() => basculer("/gares", g, `la gare « ${g.nom} »`)}>
-                            <PowerIcon size={13} /> {g.actif ? "Désactiver" : "Réactiver"}
-                          </Button>
-                          <Button size="xs" variant="destructive" onClick={() => supprimer("/gares", g.id, `la gare « ${g.nom} »`)}>
-                            <TrashIcon size={13} /> Suppr
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                  {gares.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-muted-foreground">Aucune gare.</TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                        <span className="font-mono text-[11px] text-muted-foreground">{g.code}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>{g.zone_numero ? "Zone " + g.zone_numero : <Badge variant="destructive">Manquante</Badge>}</TableCell>
+                    <TableCell className="text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1">
+                        <Button size="xs" onClick={() => { setGEdit(g.id); setGForm({ nom: g.nom, code: g.code, zone_id: g.zone_id || "" }); }}>
+                          <EditIcon size={12} /> Modif.
+                        </Button>
+                        <Button size="xs" variant="outline" onClick={() => basculer("/gares", g, `la gare « ${g.nom} »`)}>
+                          <PowerIcon size={12} /> {g.actif ? "Désact." : "Réact."}
+                        </Button>
+                        <Button size="xs" variant="destructive" onClick={() => supprimer("/gares", g.id, `la gare « ${g.nom} »`)}>
+                          <TrashIcon size={12} /> Suppr
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {gares.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={3} className="text-muted-foreground">Aucune gare.</TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
             <Pagination page={safeGPage} limit={LIMIT} total={gares.length} onChange={setGPage} />
           </CardContent>
         </Card>
@@ -299,34 +296,34 @@ export default function Parametres() {
 
       <Card className={tEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <TagIcon size={17} className="text-primary" /> Tarifs par catégorie
+          <CardTitle className="flex items-center gap-2">
+            <TagIcon size={16} className="text-primary" /> Tarifs par catégorie
           </CardTitle>
           <Badge variant="outline" className="tabular-nums">{tarifsTries.length}</Badge>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3">
           <p className="hint m-0">
             Prix unitaire d&apos;une catégorie pour une zone de trajet. Un tarif « Global » s&apos;applique aux zones qui n&apos;ont pas de prix propre.
             À la saisie, le montant est calculé automatiquement : prix × nombre de passagers.
           </p>
-          <form onSubmit={enregistrer("/tarifs", tEdit, tForm, viderTarif)} className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="space-y-1.5">
-                <Label>Catégorie</Label>
-                <Input list="categories-existantes" value={tForm.categorie} onChange={(e) => setTForm({ ...tForm, categorie: e.target.value })} required />
+          <form onSubmit={enregistrer("/tarifs", tEdit, tForm, viderTarif)} className="space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div className="space-y-1">
+                <Label className="text-xs">Catégorie</Label>
+                <Input className="h-9" list="categories-existantes" value={tForm.categorie} onChange={(e) => setTForm({ ...tForm, categorie: e.target.value })} required />
                 <datalist id="categories-existantes">{categories.map((c) => <option key={c} value={c} />)}</datalist>
               </div>
-              <div className="space-y-1.5">
-                <Label>Description</Label>
-                <Input value={tForm.description} onChange={(e) => setTForm({ ...tForm, description: e.target.value })} />
+              <div className="space-y-1">
+                <Label className="text-xs">Description</Label>
+                <Input className="h-9" value={tForm.description} onChange={(e) => setTForm({ ...tForm, description: e.target.value })} />
               </div>
-              <div className="space-y-1.5">
-                <Label>Montant (prix unitaire)</Label>
-                <Input type="number" min="0" step="0.01" value={tForm.montant} onChange={(e) => setTForm({ ...tForm, montant: e.target.value })} />
+              <div className="space-y-1">
+                <Label className="text-xs">Montant (prix unitaire)</Label>
+                <Input className="h-9" type="number" min="0" step="0.01" value={tForm.montant} onChange={(e) => setTForm({ ...tForm, montant: e.target.value })} />
               </div>
-              <div className="space-y-1.5">
-                <Label>Zone (optionnel)</Label>
-                <Select value={tForm.zone_id} onChange={(e) => setTForm({ ...tForm, zone_id: e.target.value })}>
+              <div className="space-y-1">
+                <Label className="text-xs">Zone (optionnel)</Label>
+                <Select className="h-9" value={tForm.zone_id} onChange={(e) => setTForm({ ...tForm, zone_id: e.target.value })}>
                   <option value="">Global</option>
                   {zones.map((z) => <option key={z.id} value={z.id}>Zone {z.numero}</option>)}
                 </Select>
@@ -343,54 +340,53 @@ export default function Parametres() {
               )}
             </div>
           </form>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Catégorie</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Montant</TableHead>
-                  <TableHead>Zone</TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {pageTarifs.map((t) => (
-                  <TableRow key={t.id} className={tEdit === t.id ? "bg-primary/10" : undefined}>
-                    <TableCell className={t.actif ? "font-medium" : "opacity-55"}>
-                      <span className="inline-flex items-center gap-2">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Catégorie &amp; Description</TableHead>
+                <TableHead>Zone</TableHead>
+                <TableHead className="text-right">Montant</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {pageTarifs.map((t) => (
+                <TableRow key={t.id} className={tEdit === t.id ? "bg-primary/10" : undefined}>
+                  <TableCell className={t.actif ? "" : "opacity-55"}>
+                    <div className="flex flex-col leading-tight">
+                      <span className="font-medium inline-flex items-center gap-1.5">
                         {t.categorie}
                         {!t.actif && <Badge variant="outline">Inactif</Badge>}
                       </span>
-                    </TableCell>
-                    <TableCell className={t.actif ? "" : "opacity-55"}>{t.description}</TableCell>
-                    <TableCell className={t.actif ? "tabular-nums font-medium" : "opacity-55 tabular-nums"}>
-                      {Number(t.montant) > 0 ? formatNombre(t.montant) : <Badge variant="destructive">Prix non défini</Badge>}
-                    </TableCell>
-                    <TableCell className={t.actif ? "" : "opacity-55"}>{t.zone_numero ? "Zone " + t.zone_numero : "Global"}</TableCell>
-                    <TableCell className="text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Button size="xs" onClick={() => { setTEdit(t.id); setTForm({ categorie: t.categorie, description: t.description || "", montant: Number(t.montant), zone_id: t.zone_id || "" }); }}>
-                          <EditIcon size={13} /> Modifier
-                        </Button>
-                        <Button size="xs" variant="outline" onClick={() => basculer("/tarifs", t, `le tarif « ${t.categorie} »`)}>
-                          <PowerIcon size={13} /> {t.actif ? "Désactiver" : "Réactiver"}
-                        </Button>
-                        <Button size="xs" variant="destructive" onClick={() => supprimer("/tarifs", t.id, `le tarif « ${t.categorie} »`)}>
-                          <TrashIcon size={13} /> Suppr
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {tarifsTries.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-muted-foreground">Aucun tarif.</TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                      {t.description ? <span className="text-[11px] text-muted-foreground">{t.description}</span> : null}
+                    </div>
+                  </TableCell>
+                  <TableCell className={t.actif ? "" : "opacity-55"}>{t.zone_numero ? "Zone " + t.zone_numero : "Global"}</TableCell>
+                  <TableCell className={t.actif ? "text-right tabular-nums font-semibold" : "opacity-55 text-right tabular-nums"}>
+                    {Number(t.montant) > 0 ? formatNombre(t.montant) : <Badge variant="destructive">Prix non défini</Badge>}
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      <Button size="xs" onClick={() => { setTEdit(t.id); setTForm({ categorie: t.categorie, description: t.description || "", montant: Number(t.montant), zone_id: t.zone_id || "" }); }}>
+                        <EditIcon size={12} /> Modif.
+                      </Button>
+                      <Button size="xs" variant="outline" onClick={() => basculer("/tarifs", t, `le tarif « ${t.categorie} »`)}>
+                        <PowerIcon size={12} /> {t.actif ? "Désact." : "Réact."}
+                      </Button>
+                      <Button size="xs" variant="destructive" onClick={() => supprimer("/tarifs", t.id, `le tarif « ${t.categorie} »`)}>
+                        <TrashIcon size={12} /> Suppr
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {tarifsTries.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-muted-foreground">Aucun tarif.</TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
           <Pagination page={safeTPage} limit={LIMIT} total={tarifsTries.length} onChange={setTPage} />
         </CardContent>
       </Card>

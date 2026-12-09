@@ -37,18 +37,18 @@ export default function FiltresDate({ filters, onChange }) {
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div>
             <Label className="text-[11px]">Date</Label>
-            <Input type="date" value={filters.date} onChange={(e) => onChange({ date: e.target.value })} />
+            <Input className="h-9" type="date" value={filters.date} onChange={(e) => onChange({ date: e.target.value })} />
           </div>
           <div>
             <Label className="text-[11px]">Mois</Label>
-            <Select value={filters.mois} onChange={(e) => onChange({ mois: e.target.value })}>
+            <Select className="h-9" value={filters.mois} onChange={(e) => onChange({ mois: e.target.value })}>
               <option value="">Tous</option>
               {MOIS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
             </Select>
           </div>
           <div>
             <Label className="text-[11px]">Année</Label>
-            <Select value={filters.annee} onChange={(e) => onChange({ annee: e.target.value })}>
+            <Select className="h-9" value={filters.annee} onChange={(e) => onChange({ annee: e.target.value })}>
               <option value="">Toutes</option>
               {ANNEES.map((y) => <option key={y} value={y}>{y}</option>)}
             </Select>

@@ -100,10 +100,10 @@ export default function Utilisateurs() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div className="topbar">
-        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
-          <UsersIcon size={22} className="text-primary" /> Utilisateurs
+        <h1 className="flex items-center gap-2">
+          <UsersIcon size={19} className="text-primary" /> Utilisateurs
         </h1>
       </div>
 
@@ -115,29 +115,29 @@ export default function Utilisateurs() {
 
       <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            {editing ? <><EditIcon size={17} className="text-primary" /> Modifier le compte</> : <><UserPlusIcon size={17} className="text-primary" /> Nouveau compte</>}
+          <CardTitle className="flex items-center gap-2">
+            {editing ? <><EditIcon size={16} className="text-primary" /> Modifier le compte</> : <><UserPlusIcon size={16} className="text-primary" /> Nouveau compte</>}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={submit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="space-y-1.5">
-                <Label>Identifiant</Label>
-                <Input value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} autoComplete="off" required />
+          <form onSubmit={submit} className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div className="space-y-1">
+                <Label className="text-xs">Identifiant</Label>
+                <Input className="h-9" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} autoComplete="off" required />
               </div>
-              <div className="space-y-1.5">
-                <Label>Nom affiché</Label>
-                <Input value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} placeholder="Nom et prénom" />
+              <div className="space-y-1">
+                <Label className="text-xs">Nom affiché</Label>
+                <Input className="h-9" value={form.nom} onChange={(e) => setForm({ ...form, nom: e.target.value })} placeholder="Nom et prénom" />
               </div>
-              <div className="space-y-1.5">
-                <Label>Rôle</Label>
-                <Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+              <div className="space-y-1">
+                <Label className="text-xs">Rôle</Label>
+                <Select className="h-9" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
                   {ROLES.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
                 </Select>
               </div>
-              <div className="space-y-1.5">
-                <Label>{editing ? "Nouveau mot de passe (vide = inchangé)" : "Mot de passe"}</Label>
+              <div className="space-y-1">
+                <Label className="text-xs">{editing ? "Nouveau mot de passe (vide = inchangé)" : "Mot de passe"}</Label>
                 <div className="relative">
                   <Input
                     type={showPassword ? "text" : "password"}
@@ -146,7 +146,7 @@ export default function Utilisateurs() {
                     minLength={4}
                     autoComplete="new-password"
                     required={!editing}
-                    className="pr-10"
+                    className="h-9 pr-10"
                   />
                   <button
                     type="button"
@@ -176,64 +176,63 @@ export default function Utilisateurs() {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldIcon size={17} className="text-primary" /> Comptes
+          <CardTitle className="flex items-center gap-2">
+            <ShieldIcon size={16} className="text-primary" /> Comptes
           </CardTitle>
           <Badge variant="outline" className="tabular-nums">{users.length}</Badge>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Identifiant</TableHead>
-                  <TableHead>Nom affiché</TableHead>
-                  <TableHead>Rôle</TableHead>
-                  <TableHead>Ventes / expéditions</TableHead>
-                  <TableHead>État</TableHead>
-                  <TableHead className="text-right"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {pageUsers.map((u) => (
-                  <TableRow key={u.id} className={editing === u.id ? "bg-primary/10" : undefined}>
-                    <TableCell className="font-semibold">
-                      <span className="inline-flex items-center gap-2">
+        <CardContent className="space-y-3">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Compte</TableHead>
+                <TableHead>Rôle</TableHead>
+                <TableHead className="text-right">Ventes / exp.</TableHead>
+                <TableHead>État</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {pageUsers.map((u) => (
+                <TableRow key={u.id} className={editing === u.id ? "bg-primary/10" : undefined}>
+                  <TableCell>
+                    <div className="flex flex-col leading-tight">
+                      <span className="font-semibold inline-flex items-center gap-1.5">
                         {u.username}
                         {u.id === moi?.id && <Badge variant="default">Vous</Badge>}
                       </span>
-                    </TableCell>
-                    <TableCell>{u.nom || "-"}</TableCell>
-                    <TableCell>{libelleRole(u.role)}</TableCell>
-                    <TableCell className="tabular-nums">{u.nb_ventes}</TableCell>
-                    <TableCell>{u.actif ? <Badge variant="success">Actif</Badge> : <Badge variant="destructive">Désactivé</Badge>}</TableCell>
-                    <TableCell className="text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Button size="xs" onClick={() => { setEditing(u.id); setForm({ username: u.username, nom: u.nom || "", role: u.role, password: "" }); setShowPassword(false); }}>
-                          <EditIcon size={13} /> Modifier
-                        </Button>
-                        {u.id !== moi?.id && (
-                          <>
-                            <Button size="xs" variant="outline" onClick={() => basculer(u)}>
-                              <PowerIcon size={13} /> {u.actif ? "Désactiver" : "Réactiver"}
-                            </Button>
-                            <Button size="xs" variant="destructive" onClick={() => supprimer(u)}>
-                              <TrashIcon size={13} /> Suppr
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {users.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-muted-foreground">Aucun compte</TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                      <span className="text-[11px] text-muted-foreground">{u.nom || "-"}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>{libelleRole(u.role)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{u.nb_ventes}</TableCell>
+                  <TableCell>{u.actif ? <Badge variant="success">Actif</Badge> : <Badge variant="destructive">Désactivé</Badge>}</TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      <Button size="xs" onClick={() => { setEditing(u.id); setForm({ username: u.username, nom: u.nom || "", role: u.role, password: "" }); setShowPassword(false); }}>
+                        <EditIcon size={12} /> Modif.
+                      </Button>
+                      {u.id !== moi?.id && (
+                        <>
+                          <Button size="xs" variant="outline" onClick={() => basculer(u)}>
+                            <PowerIcon size={12} /> {u.actif ? "Désact." : "Réact."}
+                          </Button>
+                          <Button size="xs" variant="destructive" onClick={() => supprimer(u)}>
+                            <TrashIcon size={12} /> Suppr
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {users.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-muted-foreground">Aucun compte</TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
           <Pagination page={safePage} limit={LIMIT} total={users.length} onChange={setPage} />
         </CardContent>
       </Card>

@@ -37,64 +37,64 @@ export default function Historique() {
   const total = data?.total || 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div className="topbar">
-        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
-          <HistoryIcon size={22} className="text-primary" /> Historique des billets
+        <h1 className="flex items-center gap-2">
+          <HistoryIcon size={19} className="text-primary" /> Historique des billets
         </h1>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <Card>
-          <CardContent className="p-5 flex items-start justify-between gap-3">
+          <CardContent className="p-3.5 flex items-start justify-between gap-2.5">
             <div>
-              <div className="text-2xl font-extrabold tabular-nums">{total.toLocaleString("fr-FR")}</div>
+              <div className="text-xl sm:text-2xl font-normal tabular-nums leading-tight">{total.toLocaleString("fr-FR")}</div>
               <div className="stat-label mt-1">Billets</div>
             </div>
-            <div className="stat-badge"><TicketIcon size={18} /></div>
+            <div className="stat-badge"><TicketIcon size={17} /></div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-5 flex items-start justify-between gap-3">
+          <CardContent className="p-3.5 flex items-start justify-between gap-2.5">
             <div>
-              <div className="text-2xl font-extrabold tabular-nums">{formatNombre(data?.totalPassagers)}</div>
+              <div className="text-xl sm:text-2xl font-normal tabular-nums leading-tight">{formatNombre(data?.totalPassagers)}</div>
               <div className="stat-label mt-1">Total passagers</div>
             </div>
-            <div className="stat-badge success"><UsersIcon size={18} /></div>
+            <div className="stat-badge success"><UsersIcon size={17} /></div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-5 flex items-start justify-between gap-3">
+          <CardContent className="p-3.5 flex items-start justify-between gap-2.5">
             <div>
-              <div className="text-2xl font-extrabold tabular-nums">{formatNombre(data?.totalMontant)}</div>
+              <div className="text-xl sm:text-2xl font-normal tabular-nums leading-tight">{formatNombre(data?.totalMontant)}</div>
               <div className="stat-label mt-1">Bilan (montant total)</div>
             </div>
-            <div className="stat-badge orange"><WalletIcon size={18} /></div>
+            <div className="stat-badge orange"><WalletIcon size={17} /></div>
           </CardContent>
         </Card>
       </div>
 
       <Card>
-        <CardContent className="p-5 space-y-4">
+        <CardContent className="p-4 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="space-y-1.5">
-              <Label>Du</Label>
-              <Input type="date" value={filters.from} max={filters.to || undefined} onChange={(e) => changer({ from: e.target.value })} />
+            <div className="space-y-1">
+              <Label className="text-xs">Du</Label>
+              <Input className="h-9" type="date" value={filters.from} max={filters.to || undefined} onChange={(e) => changer({ from: e.target.value })} />
             </div>
-            <div className="space-y-1.5">
-              <Label>Au</Label>
-              <Input type="date" value={filters.to} min={filters.from || undefined} onChange={(e) => changer({ to: e.target.value })} />
+            <div className="space-y-1">
+              <Label className="text-xs">Au</Label>
+              <Input className="h-9" type="date" value={filters.to} min={filters.from || undefined} onChange={(e) => changer({ to: e.target.value })} />
             </div>
-            <div className="space-y-1.5">
-              <Label>Nom du passager ou téléphone</Label>
+            <div className="space-y-1">
+              <Label className="text-xs">Nom du passager ou téléphone</Label>
               <div className="relative">
-                <SearchIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-                <Input value={filters.nom} onChange={(e) => changer({ nom: e.target.value })} placeholder="Rechercher..." className="pl-9" />
+                <SearchIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                <Input value={filters.nom} onChange={(e) => changer({ nom: e.target.value })} placeholder="Rechercher..." className="h-9 pl-9" />
               </div>
             </div>
-            <div className="space-y-1.5">
-              <Label>Caissier</Label>
-              <Select value={filters.caissier} onChange={(e) => changer({ caissier: e.target.value })}>
+            <div className="space-y-1">
+              <Label className="text-xs">Caissier</Label>
+              <Select className="h-9" value={filters.caissier} onChange={(e) => changer({ caissier: e.target.value })}>
                 <option value="">Tous</option>
                 {caissiers.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
               </Select>
@@ -103,47 +103,54 @@ export default function Historique() {
 
           {error && <div className="hint warning">{error}</div>}
 
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Date &amp; Heure</TableHead>
+                <TableHead>Passager</TableHead>
+                <TableHead>Trajet</TableHead>
+                <TableHead>Catégorie</TableHead>
+                <TableHead className="text-right">Nb</TableHead>
+                <TableHead className="text-right">Montant</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.length === 0 && (
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Heure</TableHead>
-                  <TableHead>Nom passager</TableHead>
-                  <TableHead>Départ</TableHead>
-                  <TableHead>Arrivée</TableHead>
-                  <TableHead>Zone</TableHead>
-                  <TableHead>Tarif</TableHead>
-                  <TableHead>Nombre</TableHead>
-                  <TableHead>Montant</TableHead>
-                  <TableHead>Caissier</TableHead>
+                  <TableCell colSpan={6} className="text-muted-foreground">
+                    {loading ? "Chargement..." : "Aucune réservation pour ces critères."}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={10} className="text-muted-foreground">
-                      {loading ? "Chargement..." : "Aucune réservation pour ces critères."}
-                    </TableCell>
-                  </TableRow>
-                )}
-                {rows.map((r) => (
-                  <TableRow key={r.id}>
-                    <TableCell className="tabular-nums">{r.date?.slice(0, 10)}</TableCell>
-                    <TableCell className="tabular-nums">{r.heure || "-"}</TableCell>
-                    <TableCell className="font-medium">{r.nom_passager || "-"}</TableCell>
-                    <TableCell>{r.gare_depart_nom || "-"}</TableCell>
-                    <TableCell>{r.gare_arrivee_nom || "-"}</TableCell>
-                    <TableCell>{r.zone_numero ? "Zone " + r.zone_numero : "-"}</TableCell>
-                    <TableCell>{r.tarif_categorie || "-"}</TableCell>
-                    <TableCell className="tabular-nums">{r.nombre}</TableCell>
-                    <TableCell className="tabular-nums font-medium">{formatNombre(r.montant)}</TableCell>
-                    <TableCell>{r.caissier_nom || "-"}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              )}
+              {rows.map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell>
+                    <div className="flex flex-col leading-tight">
+                      <span className="font-medium tabular-nums">{r.date?.slice(0, 10)}</span>
+                      <span className="text-[11px] text-muted-foreground tabular-nums">{r.heure || "-"}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-col leading-tight">
+                      <span className="font-medium">{r.nom_passager || "-"}</span>
+                      <span className="text-[11px] text-muted-foreground">Caissier : {r.caissier_nom || "-"}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-col leading-tight gap-0.5">
+                      <span>{r.gare_depart_nom || "-"} → {r.gare_arrivee_nom || "-"}</span>
+                      {r.zone_numero ? (
+                        <span className="text-[11px] text-muted-foreground">Zone {r.zone_numero}</span>
+                      ) : null}
+                    </div>
+                  </TableCell>
+                  <TableCell>{r.tarif_categorie || "-"}</TableCell>
+                  <TableCell className="text-right tabular-nums">{r.nombre}</TableCell>
+                  <TableCell className="text-right tabular-nums font-semibold">{formatNombre(r.montant)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
           <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
         </CardContent>
       </Card>

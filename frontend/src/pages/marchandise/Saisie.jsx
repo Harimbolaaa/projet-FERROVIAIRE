@@ -202,28 +202,28 @@ export default function Saisie() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div className="topbar">
-        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
-          {editing ? <><EditIcon size={22} className="text-primary" /> Modifier la facture</> : <><PackageIcon size={22} className="text-primary" /> Ajout d&apos;une expédition</>}
+        <h1 className="flex items-center gap-2">
+          {editing ? <><EditIcon size={19} className="text-primary" /> Modifier la facture</> : <><PackageIcon size={19} className="text-primary" /> Ajout d&apos;une expédition</>}
         </h1>
       </div>
 
       <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
-        <CardContent className="p-5">
-          <form onSubmit={valider} className="space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="space-y-1.5">
-                <Label>Date</Label>
-                <Input type="date" value={form.date} onChange={(e) => maj({ date: e.target.value })} required />
+        <CardContent className="p-4">
+          <form onSubmit={valider} className="space-y-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div className="space-y-1">
+                <Label className="text-xs">Date</Label>
+                <Input className="h-9" type="date" value={form.date} onChange={(e) => maj({ date: e.target.value })} required />
               </div>
-              <div className="space-y-1.5">
-                <Label>Heure</Label>
-                <Input type="time" value={form.heure} onChange={(e) => maj({ heure: e.target.value })} />
+              <div className="space-y-1">
+                <Label className="text-xs">Heure</Label>
+                <Input className="h-9" type="time" value={form.heure} onChange={(e) => maj({ heure: e.target.value })} />
               </div>
-              <div className="space-y-1.5">
-                <Label>Gare de départ</Label>
-                <Select value={form.gare_depart_id} onChange={(e) => maj({ gare_depart_id: e.target.value })} required>
+              <div className="space-y-1">
+                <Label className="text-xs">Gare de départ</Label>
+                <Select className="h-9" value={form.gare_depart_id} onChange={(e) => maj({ gare_depart_id: e.target.value })} required>
                   <option value="">--</option>
                   {gares.map((g) => (
                     <option key={g.id} value={g.id}>
@@ -232,9 +232,9 @@ export default function Saisie() {
                   ))}
                 </Select>
               </div>
-              <div className="space-y-1.5">
-                <Label>Gare d&apos;arrivée</Label>
-                <Select value={form.gare_arrivee_id} onChange={(e) => maj({ gare_arrivee_id: e.target.value })} required>
+              <div className="space-y-1">
+                <Label className="text-xs">Gare d&apos;arrivée</Label>
+                <Select className="h-9" value={form.gare_arrivee_id} onChange={(e) => maj({ gare_arrivee_id: e.target.value })} required>
                   <option value="">--</option>
                   {gares.map((g) => (
                     <option key={g.id} value={g.id}>
@@ -245,18 +245,19 @@ export default function Saisie() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1.5">
-                <Label>Client</Label>
-                <Input value={form.client} onChange={(e) => maj({ client: e.target.value })} required />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="space-y-1">
+                <Label className="text-xs">Client</Label>
+                <Input className="h-9" value={form.client} onChange={(e) => maj({ client: e.target.value })} required />
               </div>
-              <div className="space-y-1.5">
-                <Label>Tél</Label>
-                <Input type="tel" value={form.tel} onChange={(e) => maj({ tel: e.target.value })} />
+              <div className="space-y-1">
+                <Label className="text-xs">Tél</Label>
+                <Input className="h-9" type="tel" value={form.tel} onChange={(e) => maj({ tel: e.target.value })} />
               </div>
-              <div className="space-y-1.5">
-                <Label>Zone (automatique)</Label>
+              <div className="space-y-1">
+                <Label className="text-xs">Zone (automatique)</Label>
                 <Input
+                  className="h-9"
                   readOnly
                   value={zone ? "Zone " + zone : ""}
                   placeholder={
@@ -270,82 +271,80 @@ export default function Saisie() {
               </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="flex items-center gap-2 text-base font-bold m-0">
-                  <PackageIcon size={17} className="text-primary" /> Articles
+                <h3 className="flex items-center gap-2 text-sm font-bold m-0">
+                  <PackageIcon size={16} className="text-primary" /> Articles
                 </h3>
                 <Badge variant="outline" className="tabular-nums">{form.lignes.length} / {MAX_LIGNES}</Badge>
               </div>
 
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Désignation</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Sigle</TableHead>
-                      <TableHead>Nombre de colis</TableHead>
-                      <TableHead>Poids (kg)</TableHead>
-                      <TableHead>Tarif/kg</TableHead>
-                      <TableHead>Montant HT</TableHead>
-                      <TableHead>TVA</TableHead>
-                      <TableHead></TableHead>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Désignation</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Sigle</TableHead>
+                    <TableHead>Colis</TableHead>
+                    <TableHead>Poids (kg)</TableHead>
+                    <TableHead className="text-right">Tarif/kg</TableHead>
+                    <TableHead className="text-right">Montant HT</TableHead>
+                    <TableHead className="text-right">TVA</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {form.lignes.map((l, i) => (
+                    <TableRow key={i}>
+                      <TableCell className="min-w-[125px]">
+                        <Input className="h-8 text-xs" value={l.designation} onChange={(e) => majDesignation(i, e.target.value)} placeholder="Ex. Vary, Gasoil..." required />
+                      </TableCell>
+                      <TableCell>
+                        <TypeDesignationPicker
+                          value={l.type}
+                          designation={l.designation}
+                          types={config.types}
+                          designations={config.designations || []}
+                          onChangeType={(type) => majLigne(i, { type })}
+                          onSelect={({ type, designation }) => majLigne(i, { type, designation })}
+                          onAddDesignation={ajouterDesignation}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Input value={l.sigle} onChange={(e) => majLigne(i, { sigle: e.target.value })} className="h-8 w-16 text-xs" />
+                      </TableCell>
+                      <TableCell>
+                        <Input type="number" min="1" step="1" value={l.nombre_colis} onChange={(e) => majLigne(i, { nombre_colis: e.target.value })} className="h-8 w-16 text-xs tabular-nums" required />
+                      </TableCell>
+                      <TableCell>
+                        <Input type="number" min="0" step="any" value={l.poids_kg} onChange={(e) => majLigne(i, { poids_kg: e.target.value })} className="h-8 w-20 text-xs tabular-nums" required />
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums whitespace-nowrap">{calcul.lignes[i].tarif ? formatNombre(calcul.lignes[i].tarif) : "-"}</TableCell>
+                      <TableCell className="text-right tabular-nums font-medium whitespace-nowrap">{formatNombre(calcul.lignes[i].ht)}</TableCell>
+                      <TableCell className="text-right whitespace-nowrap tabular-nums">
+                        {l.type ? (
+                          <span>{calcul.lignes[i].tvaTaux}%{calcul.lignes[i].tva > 0 ? ` (${formatNombre(calcul.lignes[i].tva)})` : ""}</span>
+                        ) : "-"}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {form.lignes.length > 1 && (
+                          <Button
+                            type="button"
+                            size="xs"
+                            variant="destructive"
+                            onClick={() => maj({ lignes: form.lignes.filter((_, k) => k !== i) })}
+                            title="Retirer cet article"
+                          >
+                            <XIcon size={13} />
+                          </Button>
+                        )}
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {form.lignes.map((l, i) => (
-                      <TableRow key={i}>
-                        <TableCell className="min-w-[160px]">
-                          <Input value={l.designation} onChange={(e) => majDesignation(i, e.target.value)} placeholder="Ex. Vary, Gasoil..." required />
-                        </TableCell>
-                        <TableCell>
-                          <TypeDesignationPicker
-                            value={l.type}
-                            designation={l.designation}
-                            types={config.types}
-                            designations={config.designations || []}
-                            onChangeType={(type) => majLigne(i, { type })}
-                            onSelect={({ type, designation }) => majLigne(i, { type, designation })}
-                            onAddDesignation={ajouterDesignation}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          <Input value={l.sigle} onChange={(e) => majLigne(i, { sigle: e.target.value })} className="w-24" />
-                        </TableCell>
-                        <TableCell>
-                          <Input type="number" min="1" step="1" value={l.nombre_colis} onChange={(e) => majLigne(i, { nombre_colis: e.target.value })} className="w-24 tabular-nums" required />
-                        </TableCell>
-                        <TableCell>
-                          <Input type="number" min="0" step="any" value={l.poids_kg} onChange={(e) => majLigne(i, { poids_kg: e.target.value })} className="w-24 tabular-nums" required />
-                        </TableCell>
-                        <TableCell className="tabular-nums">{calcul.lignes[i].tarif ? formatNombre(calcul.lignes[i].tarif) : "-"}</TableCell>
-                        <TableCell className="tabular-nums font-medium">{formatNombre(calcul.lignes[i].ht)}</TableCell>
-                        <TableCell className="whitespace-nowrap tabular-nums">
-                          {l.type ? (
-                            <span>{calcul.lignes[i].tvaTaux}%{calcul.lignes[i].tva > 0 ? ` (${formatNombre(calcul.lignes[i].tva)})` : ""}</span>
-                          ) : "-"}
-                        </TableCell>
-                        <TableCell>
-                          {form.lignes.length > 1 && (
-                            <Button
-                              type="button"
-                              size="xs"
-                              variant="destructive"
-                              onClick={() => maj({ lignes: form.lignes.filter((_, k) => k !== i) })}
-                              title="Retirer cet article"
-                            >
-                              <XIcon size={13} />
-                            </Button>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+                  ))}
+                </TableBody>
+              </Table>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <Button type="button" size="sm" variant="outline" onClick={ajouterLigne}>
                   <PlusIcon size={14} /> Ajouter un article
                 </Button>
@@ -357,22 +356,20 @@ export default function Saisie() {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pt-2 border-t border-slate-900/10 dark:border-white/10">
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 pt-2 border-t border-slate-900/10 dark:border-white/10">
               <div className="flex flex-wrap gap-2">
-                <Button type="submit" disabled={envoi}>
-                  {editing ? <><SaveIcon size={15} /> Enregistrer la modification</> : <><CheckIcon size={15} /> Valider et générer la facture</>}
+                <Button type="submit" size="sm" disabled={envoi}>
+                  {editing ? <><SaveIcon size={14} /> Enregistrer la modification</> : <><CheckIcon size={14} /> Valider et générer la facture</>}
                 </Button>
                 {editing && (
-                  <Button variant="outline" type="button" onClick={vider}>
-                    <XIcon size={15} /> Annuler
+                  <Button variant="outline" size="sm" type="button" onClick={vider}>
+                    <XIcon size={14} /> Annuler
                   </Button>
                 )}
               </div>
-              <div className="text-right space-y-0.5 text-sm tabular-nums">
-                <div>TOTAL HT : <b>{formatNombre(calcul.ht)} Ar</b></div>
-                <div>TVA : <b>{formatNombre(calcul.tva)} Ar</b></div>
-                <div>Piqûre : <b>{formatNombre(calcul.piqure)} Ar</b></div>
-                <div className="text-lg font-extrabold text-primary pt-1">NET À PAYER : {formatNombre(calcul.net)} Ar</div>
+              <div className="text-right space-y-0.5 text-xs sm:text-sm tabular-nums">
+                <div>TOTAL HT : <b>{formatNombre(calcul.ht)} Ar</b> · TVA : <b>{formatNombre(calcul.tva)} Ar</b> · Piqûre : <b>{formatNombre(calcul.piqure)} Ar</b></div>
+                <div className="text-base sm:text-lg font-extrabold text-primary">NET À PAYER : {formatNombre(calcul.net)} Ar</div>
               </div>
             </div>
           </form>
@@ -381,64 +378,69 @@ export default function Saisie() {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <FileTextIcon size={17} className="text-primary" /> Factures du jour ({factures.length})
+          <CardTitle className="flex items-center gap-2">
+            <FileTextIcon size={16} className="text-primary" /> Factures du jour ({factures.length})
           </CardTitle>
           <Badge variant="default" className="tabular-nums">
             {formatNombre(factures.reduce((s, f) => s + f.net, 0))} Ar
           </Badge>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3">
           {liste.error && <div className="hint warning">{liste.error}</div>}
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Sigle / Heure</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>Trajet</TableHead>
+                <TableHead>Marchandise</TableHead>
+                <TableHead className="text-right">Poids / Colis</TableHead>
+                <TableHead className="text-right">Net à payer</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {factures.length === 0 && (
                 <TableRow>
-                  <TableHead>Sigle</TableHead>
-                  <TableHead>Heure</TableHead>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Trajet</TableHead>
-                  <TableHead>Désignation</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Poids (kg)</TableHead>
-                  <TableHead>Articles</TableHead>
-                  <TableHead>Colis</TableHead>
-                  <TableHead>Net à payer</TableHead>
-                  <TableHead className="text-right"></TableHead>
+                  <TableCell colSpan={7} className="text-muted-foreground">
+                    {liste.loading ? "Chargement..." : "Aucune facture aujourd'hui."}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {factures.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={11} className="text-muted-foreground">
-                      {liste.loading ? "Chargement..." : "Aucune facture aujourd'hui."}
-                    </TableCell>
-                  </TableRow>
-                )}
-                {pageFactures.map((f) => (
-                  <TableRow key={f.id} className={editing === f.id ? "bg-primary/10" : undefined}>
-                    <TableCell title={`Facture N° ${String(f.id).padStart(6, "0")}`} className="font-mono text-xs">{f.sigles || "-"}</TableCell>
-                    <TableCell className="tabular-nums">{f.heure?.slice(0, 5) || "-"}</TableCell>
-                    <TableCell className="font-medium">{f.client}</TableCell>
-                    <TableCell>{f.gare_depart_nom} → {f.gare_arrivee_nom}</TableCell>
-                    <TableCell className="max-w-[220px] truncate">{f.designations || "-"}</TableCell>
-                    <TableCell>{f.types || "-"}</TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums">{formatNombre(f.total_poids ?? 0)}</TableCell>
-                    <TableCell className="tabular-nums">{f.nb_lignes}</TableCell>
-                    <TableCell className="tabular-nums">{formatNombre(f.total_colis)}</TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums font-semibold">{formatNombre(f.net)} Ar</TableCell>
-                    <TableCell className="text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Button size="xs" onClick={() => ouvrir(f.id)}><FileTextIcon size={13} /> Facture</Button>
-                        <Button size="xs" variant="outline" onClick={() => modifier(f.id)}><EditIcon size={13} /> Modifier</Button>
-                        <Button size="xs" variant="destructive" onClick={() => supprimer(f)}><TrashIcon size={13} /> Supprimer</Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+              )}
+              {pageFactures.map((f) => (
+                <TableRow key={f.id} className={editing === f.id ? "bg-primary/10" : undefined}>
+                  <TableCell title={`Facture N° ${String(f.id).padStart(6, "0")}`}>
+                    <div className="flex flex-col leading-tight">
+                      <span className="font-mono text-xs font-medium">{f.sigles || "-"}</span>
+                      <span className="text-[11px] text-muted-foreground tabular-nums">{f.heure?.slice(0, 5) || "-"}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="font-medium">{f.client}</TableCell>
+                  <TableCell>{f.gare_depart_nom} → {f.gare_arrivee_nom}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-col leading-tight max-w-[200px]">
+                      <span className="truncate font-medium" title={f.designations || "-"}>{f.designations || "-"}</span>
+                      <span className="text-[11px] text-muted-foreground truncate">{f.types || "-"}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex flex-col items-end leading-tight tabular-nums whitespace-nowrap">
+                      <span className="font-medium">{formatNombre(f.total_poids ?? 0)} kg</span>
+                      <span className="text-[11px] text-muted-foreground">{f.nb_lignes} art. · {formatNombre(f.total_colis)} col.</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap tabular-nums font-semibold">{formatNombre(f.net)} Ar</TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-1">
+                      <Button size="xs" onClick={() => ouvrir(f.id)}><FileTextIcon size={12} /> Facture</Button>
+                      <Button size="xs" variant="outline" onClick={() => modifier(f.id)}><EditIcon size={12} /> Modif.</Button>
+                      <Button size="xs" variant="destructive" onClick={() => supprimer(f)}><TrashIcon size={12} /> Suppr</Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
           <Pagination page={safePage} limit={LIMIT} total={factures.length} onChange={setPage} />
         </CardContent>
       </Card>

@@ -203,114 +203,112 @@ export default function Saisie() {
   };
 
   const fermerRecu = () => { setRecu(null); nomRef.current?.focus(); };
-  const cellInputCls = "h-8 min-w-[85px] px-2.5 text-xs rounded-lg";
-  const cellSelectCls = "h-8 min-w-[105px] pl-2.5 pr-7 text-xs rounded-lg";
+  const dispoIndispo = dispo && (["annule", "complet", "parti"].includes(dispo.statut_depart) || dispo.restantes_classe < (Number(form.nombre) || 1));
 
   return (
-    <div className="space-y-5">
-      <div className="topbar"><h1><TicketIcon size={22} /> Ajout d'un enregistrement</h1></div>
+    <div className="space-y-3.5">
+      <div className="topbar"><h1><TicketIcon size={19} /> Ajout d'un enregistrement</h1></div>
 
       <Card ref={formRef} className={cn(editing && "border-primary/60 ring-2 ring-primary/20")}>
-        <CardHeader className="pb-3">
+        <CardHeader>
           <CardTitle>
-            {editing ? <><EditIcon size={17} className="text-primary" /> Modifier l'enregistrement</> : <><PlusIcon size={17} className="text-primary" /> Nouvel enregistrement</>}
+            {editing ? <><EditIcon size={16} className="text-primary" /> Modifier l'enregistrement</> : <><PlusIcon size={16} className="text-primary" /> Nouvel enregistrement</>}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-3">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nom du passager</TableHead>
-                  <TableHead>Téléphone</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Heure</TableHead>
-                  <TableHead>Gare de départ</TableHead>
-                  <TableHead>Gare d'arrivée</TableHead>
-                  <TableHead>Zone</TableHead>
-                  <TableHead>Catégorie</TableHead>
-                  <TableHead>Billet</TableHead>
-                  <TableHead>Nombre du passager</TableHead>
-                  <TableHead>Places restantes</TableHead>
-                  <TableHead>Montant</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow className="hover:bg-transparent">
-                  <TableCell><Input ref={nomRef} className={cellInputCls} value={form.nom_passager} onChange={(e) => setForm({ ...form, nom_passager: e.target.value })} placeholder="Nom" /></TableCell>
-                  <TableCell><Input className={cellInputCls} type="tel" value={form.telephone} onChange={(e) => setForm({ ...form, telephone: e.target.value })} onBlur={chercherTelephone} placeholder="Téléphone" title="Pour un passager déjà enregistré, le nom est retrouvé à partir du téléphone" /></TableCell>
-                  <TableCell><Input className={cellInputCls} type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required /></TableCell>
-                  <TableCell><Input className={cellInputCls} type="time" value={form.heure} onChange={(e) => setForm({ ...form, heure: e.target.value })} /></TableCell>
-                  <TableCell>
-                    <Select className={cellSelectCls} value={form.gare_depart_id} onChange={(e) => setForm({ ...form, gare_depart_id: e.target.value })} required>
-                      <option value="">--</option>
-                      {garesDispo.map(g => <option key={g.id} value={g.id} disabled={memeId(g.id, form.gare_arrivee_id)}>{g.nom} ({g.code})</option>)}
-                    </Select>
-                  </TableCell>
-                  <TableCell>
-                    <Select className={cellSelectCls} value={form.gare_arrivee_id} onChange={(e) => setForm({ ...form, gare_arrivee_id: e.target.value })} required>
-                      <option value="">--</option>
-                      {garesDispo.map(g => <option key={g.id} value={g.id} disabled={memeId(g.id, form.gare_depart_id)}>{g.nom} ({g.code})</option>)}
-                    </Select>
-                  </TableCell>
-                  <TableCell><span className="font-semibold whitespace-nowrap">{zone ? "Zone " + zone.numero : "-"}</span></TableCell>
-                  <TableCell>
-                    <Select className={cellSelectCls} value={tarif?.id ?? ""} onChange={(e) => setForm({ ...form, tarif_id: e.target.value })} required>
-                      <option value="">--</option>
-                      {tarifsDispo.map(t => <option key={t.id} value={t.id}>{t.categorie}</option>)}
-                    </Select>
-                  </TableCell>
-                  <TableCell>
-                    <Select className={cellSelectCls} value={form.billet} onChange={(e) => setForm({ ...form, billet: e.target.value })}>
-                      {BILLETS.map(b => <option key={b} value={b}>{b}</option>)}
-                    </Select>
-                  </TableCell>
-                  <TableCell><Input className={cn(cellInputCls, "min-w-[60px]")} type="number" min="1" step="1" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} required /></TableCell>
-                  <TableCell>
-                    <Input
-                      className={cn(
-                        cellInputCls,
-                        "min-w-[95px] font-bold tabular-nums",
-                        dispo && (["annule", "complet", "parti"].includes(dispo.statut_depart) || dispo.restantes_classe < (Number(form.nombre) || 1))
-                          ? "text-red-600 dark:text-red-400"
-                          : "text-emerald-600 dark:text-emerald-400"
-                      )}
-                      readOnly
-                      aria-label="Places disponibles restantes"
-                      value={
-                        !form.date
-                          ? "-"
-                          : dispo
-                            ? ["annule", "complet", "parti"].includes(dispo.statut_depart)
-                              ? `Indisponible (${dispo.statut_depart})`
-                              : `${dispo.restantes_classe} / ${dispo.capacite_classe}`
-                            : "..."
-                      }
-                    />
-                  </TableCell>
-                  <TableCell><Input className={cellInputCls} value={montant === null ? "" : formatNombre(montant)} readOnly placeholder="Automatique" title="Calculé selon la zone et la catégorie" /></TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <div>
+                <Label className="text-xs">Nom du passager</Label>
+                <Input ref={nomRef} className="h-9" value={form.nom_passager} onChange={(e) => setForm({ ...form, nom_passager: e.target.value })} placeholder="Nom" />
+              </div>
+              <div>
+                <Label className="text-xs">Téléphone</Label>
+                <Input className="h-9" type="tel" value={form.telephone} onChange={(e) => setForm({ ...form, telephone: e.target.value })} onBlur={chercherTelephone} placeholder="Téléphone" title="Pour un passager déjà enregistré, le nom est retrouvé à partir du téléphone" />
+              </div>
+              <div>
+                <Label className="text-xs">Date</Label>
+                <Input className="h-9" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
+              </div>
+              <div>
+                <Label className="text-xs">Heure</Label>
+                <Input className="h-9" type="time" value={form.heure} onChange={(e) => setForm({ ...form, heure: e.target.value })} />
+              </div>
 
-            <div className="form-actions">
-              <div className="form-hints">
+              <div>
+                <Label className="text-xs">Gare de départ</Label>
+                <Select className="h-9" value={form.gare_depart_id} onChange={(e) => setForm({ ...form, gare_depart_id: e.target.value })} required>
+                  <option value="">--</option>
+                  {garesDispo.map(g => <option key={g.id} value={g.id} disabled={memeId(g.id, form.gare_arrivee_id)}>{g.nom} ({g.code})</option>)}
+                </Select>
+              </div>
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <Label className="text-xs mb-0">Gare d'arrivée</Label>
+                  <span className="text-[11px] font-semibold text-primary tabular-nums">{zone ? `Zone ${zone.numero}` : "Zone -"}</span>
+                </div>
+                <Select className="h-9" value={form.gare_arrivee_id} onChange={(e) => setForm({ ...form, gare_arrivee_id: e.target.value })} required>
+                  <option value="">--</option>
+                  {garesDispo.map(g => <option key={g.id} value={g.id} disabled={memeId(g.id, form.gare_depart_id)}>{g.nom} ({g.code})</option>)}
+                </Select>
+              </div>
+              <div>
+                <Label className="text-xs">Catégorie</Label>
+                <Select className="h-9" value={tarif?.id ?? ""} onChange={(e) => setForm({ ...form, tarif_id: e.target.value })} required>
+                  <option value="">--</option>
+                  {tarifsDispo.map(t => <option key={t.id} value={t.id}>{t.categorie}</option>)}
+                </Select>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label className="text-xs">Billet</Label>
+                  <Select className="h-9" value={form.billet} onChange={(e) => setForm({ ...form, billet: e.target.value })}>
+                    {BILLETS.map(b => <option key={b} value={b}>{b}</option>)}
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs">Nombre</Label>
+                  <Input className="h-9 tabular-nums" type="number" min="1" step="1" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} required />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-900/8 dark:border-white/[0.08]">
+              <div className="flex flex-col gap-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <span
+                    aria-label="Places disponibles restantes"
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-semibold tabular-nums",
+                      dispoIndispo
+                        ? "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400"
+                        : "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    )}
+                  >
+                    Places restantes :{" "}
+                    {!form.date
+                      ? "-"
+                      : dispo
+                        ? ["annule", "complet", "parti"].includes(dispo.statut_depart)
+                          ? `Indisponible (${dispo.statut_depart})`
+                          : `${dispo.restantes_classe} / ${dispo.capacite_classe}`
+                        : "..."}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-900/10 dark:border-white/[0.1] bg-slate-900/[0.03] dark:bg-white/[0.04] px-2.5 py-1 font-semibold tabular-nums">
+                    Montant : <strong className="text-foreground">{montant === null ? "Automatique" : `${formatNombre(montant)} Ar`}</strong>
+                  </span>
+                </div>
                 {garesSansZone.length > 0 && (
                   <div className="hint warning">
                     Zone non définie : {garesSansZone.map((g) => g.nom).join(" et ")} n'{garesSansZone.length > 1 ? "ont" : "a"} pas de zone.
-                    Demandez à l'administrateur de la compléter pour que la zone et le prix se calculent.
                   </div>
                 )}
                 {tarif && montant !== null && (
                   <div className="hint tabular-nums">
                     {zone ? `Zone ${zone.numero} · ` : ""}{tarif.categorie} : {formatNombre(prixUnit)} Ar × {Number(form.nombre) || 0} = <strong>{formatNombre(montant)} Ar</strong>
-                  </div>
-                )}
-                {dispo && (
-                  <div className={dispo.restantes_classe < (Number(form.nombre) || 1) || ["annule", "complet", "parti"].includes(dispo.statut_depart) ? "hint warning" : "hint"}>
-                    {["annule", "complet", "parti"].includes(dispo.statut_depart)
-                      ? `Départ indisponible (statut : ${dispo.statut_depart}).`
-                      : `Places restantes pour cette classe : ${dispo.restantes_classe} / ${dispo.capacite_classe} (${dispo.reservees_1ere + dispo.reservees_2eme} réservée(s) + ${dispo.vendues_1ere + dispo.vendues_2eme} billet(s) vendu(s) au total).`}
+                    {dispo && !["annule", "complet", "parti"].includes(dispo.statut_depart) && (
+                      <> · ({dispo.reservees_1ere + dispo.reservees_2eme} réservée(s) + {dispo.vendues_1ere + dispo.vendues_2eme} vendu(s))</>
+                    )}
                   </div>
                 )}
                 {tarif && montant === null && (
@@ -319,10 +317,10 @@ export default function Saisie() {
                   </div>
                 )}
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {editing && <Button variant="outline" type="button" onClick={reset}><XIcon size={15} /> Annuler</Button>}
-                <Button type="submit" disabled={envoi || montant === null}>
-                  {editing ? <><SaveIcon size={15} /> Enregistrer</> : <><PlusIcon size={15} /> Ajouter</>}
+              <div className="flex items-center gap-2 shrink-0 ml-auto">
+                {editing && <Button variant="outline" size="sm" type="button" onClick={reset}><XIcon size={14} /> Annuler</Button>}
+                <Button type="submit" size="sm" disabled={envoi || montant === null}>
+                  {editing ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> Ajouter</>}
                 </Button>
               </div>
             </div>
@@ -331,25 +329,25 @@ export default function Saisie() {
       </Card>
 
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle><FilterIcon size={17} className="text-primary" /> Filtres</CardTitle>
+        <CardHeader>
+          <CardTitle><FilterIcon size={16} className="text-primary" /> Filtres</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div>
-              <Label>Date</Label>
-              <Input type="date" value={filters.date} onChange={(e) => changerFiltre({ date: e.target.value })} />
+              <Label className="text-xs">Date</Label>
+              <Input className="h-9" type="date" value={filters.date} onChange={(e) => changerFiltre({ date: e.target.value })} />
             </div>
             <div>
-              <Label>Nom du passager ou téléphone</Label>
+              <Label className="text-xs">Nom du passager ou téléphone</Label>
               <div className="relative flex items-center">
-                <SearchIcon size={15} className="pointer-events-none absolute left-3.5 text-muted-foreground" />
-                <Input className="pl-10" value={filters.nom} onChange={(e) => changerFiltre({ nom: e.target.value })} placeholder="Rechercher..." />
+                <SearchIcon size={14} className="pointer-events-none absolute left-3 text-muted-foreground" />
+                <Input className="h-9 pl-9" value={filters.nom} onChange={(e) => changerFiltre({ nom: e.target.value })} placeholder="Rechercher..." />
               </div>
             </div>
             <div>
-              <Label>Zone</Label>
-              <Select value={filters.zone} onChange={(e) => changerFiltre({ zone: e.target.value })}>
+              <Label className="text-xs">Zone</Label>
+              <Select className="h-9" value={filters.zone} onChange={(e) => changerFiltre({ zone: e.target.value })}>
                 <option value="">Toutes</option>
                 {zones.map(z => <option key={z.id} value={z.id}>Zone {z.numero}</option>)}
               </Select>
@@ -359,54 +357,62 @@ export default function Saisie() {
       </Card>
 
       <Card>
-        <CardHeader className="pb-3">
-          <CardTitle><ClipboardListIcon size={17} className="text-primary" /> Enregistrements ({total.toLocaleString("fr-FR")})</CardTitle>
+        <CardHeader>
+          <CardTitle><ClipboardListIcon size={16} className="text-primary" /> Enregistrements ({total.toLocaleString("fr-FR")})</CardTitle>
         </CardHeader>
         <CardContent>
-          {liste.error && <div className="hint warning mb-3">{liste.error}</div>}
+          {liste.error && <div className="hint warning mb-2.5">{liste.error}</div>}
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Nom du passager</TableHead>
-                <TableHead>Téléphone</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Heure</TableHead>
-                <TableHead>Gare de départ</TableHead>
-                <TableHead>Gare d'arrivée</TableHead>
-                <TableHead>Zone</TableHead>
-                <TableHead>Catégorie</TableHead>
-                <TableHead>Billet</TableHead>
-                <TableHead>Nombre</TableHead>
-                <TableHead>Montant</TableHead>
-                <TableHead>Caissier</TableHead>
-                <TableHead>Actions</TableHead>
+                <TableHead>Passager</TableHead>
+                <TableHead>Date & Heure</TableHead>
+                <TableHead>Trajet</TableHead>
+                <TableHead>Catégorie / Billet</TableHead>
+                <TableHead className="text-right">Nb</TableHead>
+                <TableHead className="text-right">Montant</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={13} className="text-muted-foreground">{liste.loading ? "Chargement..." : "Aucun enregistrement."}</TableCell>
+                  <TableCell colSpan={7} className="text-muted-foreground">{liste.loading ? "Chargement..." : "Aucun enregistrement."}</TableCell>
                 </TableRow>
               )}
               {rows.map(r => (
                 <TableRow key={r.id} data-state={editing === r.id ? "selected" : undefined}>
-                  <TableCell>{r.nom_passager || "-"}</TableCell>
-                  <TableCell>{r.telephone || "-"}</TableCell>
-                  <TableCell className="whitespace-nowrap">{r.date?.slice(0, 10)}</TableCell>
-                  <TableCell>{r.heure || "-"}</TableCell>
-                  <TableCell>{r.gare_depart_nom || "-"}</TableCell>
-                  <TableCell>{r.gare_arrivee_nom || "-"}</TableCell>
-                  <TableCell>{r.zone_numero ? "Zone " + r.zone_numero : "-"}</TableCell>
-                  <TableCell>{r.tarif_categorie || "-"}</TableCell>
-                  <TableCell>{r.billet || "-"}</TableCell>
-                  <TableCell>{r.nombre}</TableCell>
-                  <TableCell className="font-semibold">{formatNombre(r.montant)}</TableCell>
-                  <TableCell>{r.caissier_nom || "-"}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-col">
+                      <span className="font-medium text-foreground">{r.nom_passager || "-"}</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">{r.telephone || "-"}</span>
+                    </div>
+                  </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    <div className="flex items-center gap-1.5">
-                      <Button variant="outline" size="sm" onClick={() => voirTicket(r)}><ReceiptIcon size={13} /> Ticket</Button>
-                      <Button size="sm" onClick={() => editRow(r)}><EditIcon size={13} /> Modifier</Button>
-                      <Button variant="destructive" size="sm" onClick={() => deleteRow(r)}><TrashIcon size={13} /> Suppr</Button>
+                    <div className="flex flex-col tabular-nums">
+                      <span>{r.date?.slice(0, 10)}</span>
+                      <span className="text-xs text-muted-foreground">{r.heure || "-"}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-col">
+                      <span className="font-medium">{r.gare_depart_nom || "-"} → {r.gare_arrivee_nom || "-"}</span>
+                      <span className="text-xs text-muted-foreground">{r.zone_numero ? `Zone ${r.zone_numero}` : "-"}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-col">
+                      <span>{r.tarif_categorie || "-"}</span>
+                      <span className="text-xs text-muted-foreground">{r.billet || "-"}{r.caissier_nom ? ` · ${r.caissier_nom}` : ""}</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">{r.nombre}</TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums whitespace-nowrap">{formatNombre(r.montant)} Ar</TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    <div className="inline-flex items-center justify-end gap-1">
+                      <Button variant="outline" size="xs" onClick={() => voirTicket(r)}><ReceiptIcon size={12} /> Ticket</Button>
+                      <Button size="xs" onClick={() => editRow(r)}><EditIcon size={12} /> Modif.</Button>
+                      <Button variant="destructive" size="xs" onClick={() => deleteRow(r)}><TrashIcon size={12} /> Suppr</Button>
                     </div>
                   </TableCell>
                 </TableRow>
