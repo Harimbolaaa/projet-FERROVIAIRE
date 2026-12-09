@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   UsersIcon,
   UserPlusIcon,
@@ -43,6 +44,7 @@ export default function Utilisateurs() {
   const [editing, setEditing] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [page, setPage] = useState(1);
+  const [tab, setTab] = useState("liste");
   const { status, succes, erreur, confirmer, fermer } = useStatus();
 
   const safePage = Math.min(page, Math.max(1, Math.ceil(users.length / LIMIT)));
@@ -72,7 +74,10 @@ export default function Utilisateurs() {
       () => (editing ? api.put("/users/" + editing, form) : api.post("/users", form)),
       editing ? "Compte modifié avec succès" : "Compte créé avec succès"
     );
-    if (ok) vider();
+    if (ok) {
+      vider();
+      setTab("liste");
+    }
   };
 
   const basculer = async (u) => {
@@ -113,7 +118,19 @@ export default function Utilisateurs() {
         </Card>
       )}
 
-      <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="liste">
+            <ShieldIcon size={14} /> Comptes ({users.length})
+          </TabsTrigger>
+          <TabsTrigger value="form">
+            {editing ? <EditIcon size={14} /> : <UserPlusIcon size={14} />}
+            {editing ? "Modifier le compte" : "Nouveau compte"}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="form">
+          <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             {editing ? <><EditIcon size={16} className="text-primary" /> Modifier le compte</> : <><UserPlusIcon size={16} className="text-primary" /> Nouveau compte</>}
@@ -165,16 +182,18 @@ export default function Utilisateurs() {
                 {editing ? <><SaveIcon size={14} /> Enregistrer</> : <><UserPlusIcon size={14} /> Créer le compte</>}
               </Button>
               {editing && (
-                <Button size="sm" variant="outline" type="button" onClick={vider}>
+                <Button size="sm" variant="outline" type="button" onClick={() => { vider(); setTab("liste"); }}>
                   <XIcon size={14} /> Annuler
                 </Button>
               )}
             </div>
           </form>
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
 
-      <Card>
+        <TabsContent value="liste">
+          <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <ShieldIcon size={16} className="text-primary" /> Comptes
@@ -209,7 +228,7 @@ export default function Utilisateurs() {
                   <TableCell>{u.actif ? <Badge variant="success">Actif</Badge> : <Badge variant="destructive">Désactivé</Badge>}</TableCell>
                   <TableCell className="text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-1">
-                      <Button size="xs" onClick={() => { setEditing(u.id); setForm({ username: u.username, nom: u.nom || "", role: u.role, password: "" }); setShowPassword(false); }}>
+                      <Button size="xs" onClick={() => { setEditing(u.id); setForm({ username: u.username, nom: u.nom || "", role: u.role, password: "" }); setShowPassword(false); setTab("form"); }}>
                         <EditIcon size={12} /> Modif.
                       </Button>
                       {u.id !== moi?.id && (
@@ -235,7 +254,9 @@ export default function Utilisateurs() {
           </Table>
           <Pagination page={safePage} limit={LIMIT} total={users.length} onChange={setPage} />
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       <StatusMessage status={status} onClose={fermer} />
     </div>

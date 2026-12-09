@@ -13,6 +13,7 @@ import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   PackageIcon,
   EditIcon,
@@ -52,6 +53,7 @@ export default function Saisie() {
   const [facture, setFacture] = useState(null);
   const [envoi, setEnvoi] = useState(false);
   const [page, setPage] = useState(1);
+  const [tab, setTab] = useState("saisie");
   const { status, succes, erreur, confirmer, fermer } = useStatus();
 
   useEffect(() => {
@@ -156,10 +158,12 @@ export default function Saisie() {
     try {
       const corps = { ...form, lignes: form.lignes.map((l) => ({ ...l, nombre_colis: Number(l.nombre_colis), poids_kg: Number(l.poids_kg) })) };
       const r = editing ? await api.put("/factures/" + editing, corps) : await api.post("/factures", corps);
+      const wasEditing = Boolean(editing);
       succes(r.data.message || "Ajout réussi");
       vider();
       liste.reload();
       setFacture(r.data);
+      if (wasEditing) setTab("liste");
     } catch (err) {
       erreur(messageErreur(err, "Enregistrement échoué"));
     } finally {
@@ -180,6 +184,7 @@ export default function Saisie() {
         client: f.client, tel: f.tel || "",
         lignes: f.lignes.map((l) => ({ designation: l.designation, type: l.type, sigle: l.sigle || "", nombre_colis: l.nombre_colis || 1, poids_kg: l.poids_kg })),
       });
+      setTab("saisie");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) { erreur(messageErreur(err, "Chargement impossible")); }
   };
@@ -209,7 +214,20 @@ export default function Saisie() {
         </h1>
       </div>
 
-      <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="saisie">
+            {editing ? <EditIcon size={14} /> : <PlusIcon size={14} />}
+            {editing ? "Modifier la facture" : "Nouvelle expédition"}
+          </TabsTrigger>
+          <TabsTrigger value="liste">
+            <FileTextIcon size={14} />
+            Factures du jour ({factures.length})
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="saisie">
+          <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
         <CardContent className="p-4">
           <form onSubmit={valider} className="space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -362,7 +380,7 @@ export default function Saisie() {
                   {editing ? <><SaveIcon size={14} /> Enregistrer la modification</> : <><CheckIcon size={14} /> Valider et générer la facture</>}
                 </Button>
                 {editing && (
-                  <Button variant="outline" size="sm" type="button" onClick={vider}>
+                  <Button variant="outline" size="sm" type="button" onClick={() => { vider(); setTab("liste"); }}>
                     <XIcon size={14} /> Annuler
                   </Button>
                 )}
@@ -374,10 +392,12 @@ export default function Saisie() {
             </div>
           </form>
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <TabsContent value="liste">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <FileTextIcon size={16} className="text-primary" /> Factures du jour ({factures.length})
           </CardTitle>
@@ -443,7 +463,9 @@ export default function Saisie() {
           </Table>
           <Pagination page={safePage} limit={LIMIT} total={factures.length} onChange={setPage} />
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       {facture && <Facture facture={facture} onClose={() => setFacture(null)} />}
       <StatusMessage status={status} onClose={fermer} />

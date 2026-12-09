@@ -8,6 +8,7 @@ import { BarChartIcon, CalendarIcon, UsersIcon, WalletIcon, MapPinIcon } from ".
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   ChartGradients,
   GlassChartTooltip,
@@ -403,204 +404,219 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
       )}
 
       {vues && !vide && !admin && (
-        <div className="space-y-3.5">
-          {/* Ligne 1 : 3 graphiques compacts */}
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
-            <CompactChartCard
-              titre={`${libelle} par gare de départ`}
-              badge={`${vues.depart.length} gare${vues.depart.length > 1 ? "s" : ""}`}
-              hauteur={210}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={vues.depart} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                  <ChartGradients />
-                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
-                  <XAxis {...axeGares} />
-                  <YAxis {...axeY} />
-                  <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
-                  <Bar dataKey={mesure} name={libelle} fill="url(#barCobalt)" maxBarSize={26} radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CompactChartCard>
+        <Tabs defaultValue="gares-zones">
+          <TabsList>
+            <TabsTrigger value="gares-zones">
+              <MapPinIcon size={14} /> Gares &amp; Zones
+            </TabsTrigger>
+            <TabsTrigger value="categories-agents">
+              <UsersIcon size={14} /> Catégories &amp; Caissiers
+            </TabsTrigger>
+            <TabsTrigger value="comparaison-evolution">
+              <BarChartIcon size={14} /> Comparaison &amp; Évolution
+            </TabsTrigger>
+          </TabsList>
 
-            <CompactChartCard
-              titre={`${libelle} par catégorie`}
-              badge={`${vues.categorie.length} cat.`}
-              hauteur={210}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={vues.categorie}
-                    dataKey={mesure}
-                    nameKey="name"
-                    cx="50%"
-                    cy="46%"
-                    innerRadius={44}
-                    outerRadius={68}
-                    paddingAngle={vues.categorie.length > 1 ? 3 : 0}
-                    cornerRadius={4}
-                    stroke="none"
-                    isAnimationActive={false}
-                  >
-                    {vues.categorie.map((_, i) => (
-                      <Cell key={i} fill={CHART_PALETTE[i % CHART_PALETTE.length]} />
-                    ))}
-                  </Pie>
-                  <text
-                    x="50%"
-                    y="44%"
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    style={{ fontSize: "15px", fontWeight: 600, fill: dark ? "#f4f4fb" : "#0f1120" }}
-                  >
-                    {formatAxisCompact(vues.totalCategorie)}
-                  </text>
-                  <text
-                    x="50%"
-                    y="53%"
-                    textAnchor="middle"
-                    dominantBaseline="central"
-                    style={{ fontSize: "10px", fill: tickColor }}
-                  >
-                    {unite}
-                  </text>
-                  <Tooltip content={<GlassChartTooltip unit={unite} />} />
-                  <Legend
-                    verticalAlign="bottom"
-                    iconType="circle"
-                    iconSize={8}
-                    wrapperStyle={{ fontSize: "11px", color: tickColor }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </CompactChartCard>
+          <TabsContent value="gares-zones">
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+              <CompactChartCard
+                titre={`${libelle} par gare de départ`}
+                badge={`${vues.depart.length} gare${vues.depart.length > 1 ? "s" : ""}`}
+                hauteur={235}
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={vues.depart} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <ChartGradients />
+                    <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                    <XAxis {...axeGares} />
+                    <YAxis {...axeY} />
+                    <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
+                    <Bar dataKey={mesure} name={libelle} fill="url(#barCobalt)" maxBarSize={26} radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CompactChartCard>
 
-            <CompactChartCard
-              titre={`${libelle} par zone`}
-              badge={`${data.parZone.length} zone${data.parZone.length > 1 ? "s" : ""}`}
-              hauteur={210}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.parZone} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                  <ChartGradients />
-                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: tickColor, fontSize: 10.5 }} height={30} />
-                  <YAxis {...axeY} />
-                  <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
-                  <Bar dataKey={mesure} name={libelle} fill="url(#barEmerald)" maxBarSize={26} radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CompactChartCard>
-          </div>
+              <CompactChartCard
+                titre={`${libelle} par gare d'arrivée`}
+                badge={`${vues.arrivee.length} gare${vues.arrivee.length > 1 ? "s" : ""}`}
+                hauteur={235}
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={vues.arrivee} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <ChartGradients />
+                    <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                    <XAxis {...axeGares} />
+                    <YAxis {...axeY} />
+                    <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
+                    <Bar dataKey={mesure} name={libelle} fill="url(#barCopper)" maxBarSize={26} radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CompactChartCard>
 
-          {/* Ligne 2 : Gare d'arrivée & Caissier */}
-          <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-            <CompactChartCard
-              titre={`${libelle} par gare d'arrivée`}
-              badge={`${vues.arrivee.length} gare${vues.arrivee.length > 1 ? "s" : ""}`}
-              hauteur={215}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={vues.arrivee} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                  <ChartGradients />
-                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
-                  <XAxis {...axeGares} />
-                  <YAxis {...axeY} />
-                  <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
-                  <Bar dataKey={mesure} name={libelle} fill="url(#barCopper)" maxBarSize={26} radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CompactChartCard>
+              <CompactChartCard
+                titre={`${libelle} par zone`}
+                badge={`${data.parZone.length} zone${data.parZone.length > 1 ? "s" : ""}`}
+                hauteur={235}
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={data.parZone} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <ChartGradients />
+                    <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: tickColor, fontSize: 10.5 }} height={30} />
+                    <YAxis {...axeY} />
+                    <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
+                    <Bar dataKey={mesure} name={libelle} fill="url(#barEmerald)" maxBarSize={26} radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CompactChartCard>
+            </div>
+          </TabsContent>
 
-            <CompactChartCard
-              titre={`${libelle} par caissier`}
-              badge={`${vues.caissier.length} agent${vues.caissier.length > 1 ? "s" : ""}`}
-              hauteur={215}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={vues.caissier} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                  <ChartGradients />
-                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10.5, fill: tickColor }} height={32} />
-                  <YAxis {...axeY} />
-                  <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
-                  <Bar dataKey={mesure} name={libelle} fill="url(#barViolet)" maxBarSize={26} radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CompactChartCard>
-          </div>
+          <TabsContent value="categories-agents">
+            <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+              <CompactChartCard
+                titre={`${libelle} par catégorie`}
+                badge={`${vues.categorie.length} cat.`}
+                hauteur={245}
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={vues.categorie}
+                      dataKey={mesure}
+                      nameKey="name"
+                      cx="50%"
+                      cy="46%"
+                      innerRadius={48}
+                      outerRadius={74}
+                      paddingAngle={vues.categorie.length > 1 ? 3 : 0}
+                      cornerRadius={4}
+                      stroke="none"
+                      isAnimationActive={false}
+                    >
+                      {vues.categorie.map((_, i) => (
+                        <Cell key={i} fill={CHART_PALETTE[i % CHART_PALETTE.length]} />
+                      ))}
+                    </Pie>
+                    <text
+                      x="50%"
+                      y="44%"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      style={{ fontSize: "15px", fontWeight: 600, fill: dark ? "#f4f4fb" : "#0f1120" }}
+                    >
+                      {formatAxisCompact(vues.totalCategorie)}
+                    </text>
+                    <text
+                      x="50%"
+                      y="53%"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      style={{ fontSize: "10px", fill: tickColor }}
+                    >
+                      {unite}
+                    </text>
+                    <Tooltip content={<GlassChartTooltip unit={unite} />} />
+                    <Legend
+                      verticalAlign="bottom"
+                      iconType="circle"
+                      iconSize={8}
+                      wrapperStyle={{ fontSize: "11px", color: tickColor }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </CompactChartCard>
 
-          {/* Ligne 3 : Bento 7 / 5 — Comparaison Départs/Arrivées + Aire d'évolution */}
-          <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
-            <CompactChartCard
-              titre={`${libelle} par gare : départs et arrivées`}
-              badge={`${vues.comparaison.length} gares`}
-              hauteur={235}
-              className="lg:col-span-7"
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={vues.comparaison} barGap={4} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                  <ChartGradients />
-                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
-                  <XAxis {...axeGares} />
-                  <YAxis {...axeY} />
-                  <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
-                  <Legend
-                    verticalAlign="top"
-                    iconType="circle"
-                    iconSize={8}
-                    wrapperStyle={{ fontSize: "11px", paddingBottom: "4px", color: tickColor }}
-                  />
-                  <Bar dataKey="depart" name="Au départ" fill="url(#barCobalt)" maxBarSize={18} radius={[5, 5, 0, 0]} />
-                  <Bar dataKey="arrivee" name="À l'arrivée" fill="url(#barCopper)" maxBarSize={18} radius={[5, 5, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CompactChartCard>
+              <CompactChartCard
+                titre={`${libelle} par caissier`}
+                badge={`${vues.caissier.length} agent${vues.caissier.length > 1 ? "s" : ""}`}
+                hauteur={245}
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={vues.caissier} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <ChartGradients />
+                    <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10.5, fill: tickColor }} height={32} />
+                    <YAxis {...axeY} />
+                    <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
+                    <Bar dataKey={mesure} name={libelle} fill="url(#barViolet)" maxBarSize={26} radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CompactChartCard>
+            </div>
+          </TabsContent>
 
-            <CompactChartCard
-              titre={`Évolution dans le temps (par ${data.granularite})`}
-              badge={periode.label}
-              hauteur={235}
-              className="lg:col-span-5"
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data.evolution} margin={{ top: 10, right: 10, left: 0, bottom: 4 }}>
-                  <ChartGradients />
-                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
-                  <XAxis
-                    dataKey="name"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fontSize: 10.5, fill: tickColor }}
-                    tickFormatter={dateCourte}
-                    height={30}
-                  />
-                  <YAxis {...axeY} />
-                  <Tooltip
-                    cursor={{ stroke: "rgba(139, 92, 246, 0.35)", strokeDasharray: "4 4" }}
-                    content={
-                      <GlassChartTooltip
-                        unit={unite}
-                        labelFormatter={(v) => libellePeriode(v, data.granularite, true)}
-                      />
-                    }
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey={mesure}
-                    name={libelle}
-                    stroke="#8b5cf6"
-                    strokeWidth={2.2}
-                    fill="url(#areaViolet)"
-                    dot={{ r: 3, fill: "#8b5cf6", strokeWidth: 0 }}
-                    activeDot={{ r: 5, fill: "#a78bfa", stroke: dark ? "#0b0a18" : "#ffffff", strokeWidth: 2 }}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </CompactChartCard>
-          </div>
-        </div>
+          <TabsContent value="comparaison-evolution">
+            <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+              <CompactChartCard
+                titre={`${libelle} par gare : départs et arrivées`}
+                badge={`${vues.comparaison.length} gares`}
+                hauteur={255}
+                className="lg:col-span-7"
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={vues.comparaison} barGap={4} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <ChartGradients />
+                    <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                    <XAxis {...axeGares} />
+                    <YAxis {...axeY} />
+                    <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
+                    <Legend
+                      verticalAlign="top"
+                      iconType="circle"
+                      iconSize={8}
+                      wrapperStyle={{ fontSize: "11px", paddingBottom: "4px", color: tickColor }}
+                    />
+                    <Bar dataKey="depart" name="Au départ" fill="url(#barCobalt)" maxBarSize={18} radius={[5, 5, 0, 0]} />
+                    <Bar dataKey="arrivee" name="À l'arrivée" fill="url(#barCopper)" maxBarSize={18} radius={[5, 5, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CompactChartCard>
+
+              <CompactChartCard
+                titre={`Évolution dans le temps (par ${data.granularite})`}
+                badge={periode.label}
+                hauteur={255}
+                className="lg:col-span-5"
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={data.evolution} margin={{ top: 10, right: 10, left: 0, bottom: 4 }}>
+                    <ChartGradients />
+                    <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                    <XAxis
+                      dataKey="name"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fontSize: 10.5, fill: tickColor }}
+                      tickFormatter={dateCourte}
+                      height={30}
+                    />
+                    <YAxis {...axeY} />
+                    <Tooltip
+                      cursor={{ stroke: "rgba(139, 92, 246, 0.35)", strokeDasharray: "4 4" }}
+                      content={
+                        <GlassChartTooltip
+                          unit={unite}
+                          labelFormatter={(v) => libellePeriode(v, data.granularite, true)}
+                        />
+                      }
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey={mesure}
+                      name={libelle}
+                      stroke="#8b5cf6"
+                      strokeWidth={2.2}
+                      fill="url(#areaViolet)"
+                      dot={{ r: 3, fill: "#8b5cf6", strokeWidth: 0 }}
+                      activeDot={{ r: 5, fill: "#a78bfa", stroke: dark ? "#0b0a18" : "#ffffff", strokeWidth: 2 }}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </CompactChartCard>
+            </div>
+          </TabsContent>
+        </Tabs>
       )}
     </div>
   );

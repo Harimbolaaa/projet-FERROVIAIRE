@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import {
   TicketIcon,
@@ -45,6 +46,7 @@ export default function Saisie() {
   const [recu, setRecu] = useState(null);
   const [filters, setFilters] = useState({ date: "", nom: "", zone: "" });
   const [page, setPage] = useState(1);
+  const [tab, setTab] = useState("saisie");
   const { status, succes, erreur, confirmer, fermer } = useStatus();
   const formRef = useRef(null);
   const nomRef = useRef(null);
@@ -123,9 +125,11 @@ export default function Saisie() {
           caissier: user?.nom || user?.username,
         });
       }
+      const wasEditing = Boolean(editing);
       reset();
       liste.reload();
-      if (editing) nomRef.current?.focus();
+      if (wasEditing) setTab("liste");
+      else nomRef.current?.focus();
     } catch (err) {
       erreur(messageErreur(err, editing ? "Modification échouée" : "Ajout échoué"));
     } finally {
@@ -146,6 +150,7 @@ export default function Saisie() {
       billet: BILLETS.includes(r.billet) ? r.billet : "FIXE",
       nombre: r.nombre,
     });
+    setTab("saisie");
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
 
@@ -209,7 +214,20 @@ export default function Saisie() {
     <div className="space-y-3.5">
       <div className="topbar"><h1><TicketIcon size={19} /> Ajout d'un enregistrement</h1></div>
 
-      <Card ref={formRef} className={cn(editing && "border-primary/60 ring-2 ring-primary/20")}>
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="saisie">
+            {editing ? <EditIcon size={14} /> : <PlusIcon size={14} />}
+            {editing ? "Modifier l'enregistrement" : "Nouvel enregistrement"}
+          </TabsTrigger>
+          <TabsTrigger value="liste">
+            <ClipboardListIcon size={14} />
+            Enregistrements ({total.toLocaleString("fr-FR")})
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="saisie">
+          <Card ref={formRef} className={cn(editing && "border-primary/60 ring-2 ring-primary/20")}>
         <CardHeader>
           <CardTitle>
             {editing ? <><EditIcon size={16} className="text-primary" /> Modifier l'enregistrement</> : <><PlusIcon size={16} className="text-primary" /> Nouvel enregistrement</>}
@@ -318,7 +336,7 @@ export default function Saisie() {
                 )}
               </div>
               <div className="flex items-center gap-2 shrink-0 ml-auto">
-                {editing && <Button variant="outline" size="sm" type="button" onClick={reset}><XIcon size={14} /> Annuler</Button>}
+                {editing && <Button variant="outline" size="sm" type="button" onClick={() => { reset(); setTab("liste"); }}><XIcon size={14} /> Annuler</Button>}
                 <Button type="submit" size="sm" disabled={envoi || montant === null}>
                   {editing ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> Ajouter</>}
                 </Button>
@@ -326,12 +344,14 @@ export default function Saisie() {
             </div>
           </form>
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
 
-      <Card>
-        <CardHeader>
-          <CardTitle><FilterIcon size={16} className="text-primary" /> Filtres</CardTitle>
-        </CardHeader>
+        <TabsContent value="liste" className="space-y-3.5">
+          <Card>
+            <CardHeader>
+              <CardTitle><FilterIcon size={16} className="text-primary" /> Filtres</CardTitle>
+            </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <div>
@@ -421,7 +441,9 @@ export default function Saisie() {
           </Table>
           <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       {recu && <Recu recu={recu} onClose={fermerRecu} />}
       <StatusMessage status={status} onClose={fermer} />

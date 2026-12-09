@@ -13,6 +13,7 @@ import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   UsersIcon,
   UserPlusIcon,
@@ -54,6 +55,7 @@ export default function Clients() {
   const [form, setForm] = useState(VIDE);
   const [editing, setEditing] = useState(null);
   const [dossier, setDossier] = useState(null);
+  const [tab, setTab] = useState("liste");
   const { status, succes, erreur, confirmer, fermer } = useStatus();
 
   const dossierRes = dossier?.reservations || [];
@@ -72,6 +74,7 @@ export default function Clients() {
       succes(r.data.message || (editing ? "Client modifié" : "Client ajouté"));
       reset();
       clientsApi.reload();
+      setTab("liste");
     } catch (err) {
       erreur(messageErreur(err, "Opération impossible."));
     }
@@ -83,6 +86,7 @@ export default function Clients() {
       setDossier(r.data);
       setResPage(1);
       setVoyPage(1);
+      setTab("dossier");
     } catch (err) {
       erreur(messageErreur(err, "Impossible de charger le dossier client."));
     }
@@ -101,7 +105,10 @@ export default function Clients() {
       const r = await api.delete("/clients/" + client.id);
       succes(r.data.message || "Client supprimé");
       if (editing === client.id) reset();
-      if (dossier?.client?.id === client.id) setDossier(null);
+      if (dossier?.client?.id === client.id) {
+        setDossier(null);
+        setTab("liste");
+      }
       clientsApi.reload();
     } catch (err) {
       erreur(messageErreur(err, "Suppression impossible."));
@@ -116,7 +123,24 @@ export default function Clients() {
         </h1>
       </div>
 
-      <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="liste">
+            <UsersIcon size={14} /> Clients enregistrés ({rows.length})
+          </TabsTrigger>
+          <TabsTrigger value="form">
+            {editing ? <EditIcon size={14} /> : <UserPlusIcon size={14} />}
+            {editing ? "Modifier le client" : "Nouveau client"}
+          </TabsTrigger>
+          {dossier && (
+            <TabsTrigger value="dossier">
+              <EyeIcon size={14} /> Dossier : {dossier.client.nom}
+            </TabsTrigger>
+          )}
+        </TabsList>
+
+        <TabsContent value="form">
+          <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             {editing ? <><EditIcon size={16} className="text-primary" /> Modifier la fiche client</> : <><UserPlusIcon size={16} className="text-primary" /> Nouveau client</>}
@@ -164,35 +188,43 @@ export default function Clients() {
                 {editing ? <><SaveIcon size={14} /> Enregistrer</> : <><UserPlusIcon size={14} /> Ajouter client</>}
               </Button>
               {editing && (
-                <Button type="button" variant="outline" size="sm" onClick={reset}>
+                <Button type="button" variant="outline" size="sm" onClick={() => { reset(); setTab("liste"); }}>
                   <XIcon size={14} /> Annuler
                 </Button>
               )}
             </div>
           </form>
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
 
-      {dossier && (
-        <Card className="border-primary/60 ring-2 ring-primary/20">
-          <CardHeader className="flex flex-row items-center justify-between gap-3">
-            <CardTitle className="flex items-center gap-2">
-              <EyeIcon size={16} className="text-primary" /> Dossier client : {dossier.client.nom}
-            </CardTitle>
-            <Button type="button" size="xs" variant="outline" onClick={() => setDossier(null)}>
-              <XIcon size={13} /> Fermer
-            </Button>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="hint m-0">
-              Téléphone : {dossier.client.telephone || "-"} · CIN : {dossier.client.numero_cin || "-"} · Profil : {dossier.client.type_client === "non_resident" ? "Non Résident" : "Résident"}
-            </p>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  <CalendarIcon size={14} className="text-primary" /> Réservations ({dossierRes.length})
-                </h4>
-                {dossierRes.length === 0 ? <p className="hint">Aucune réservation.</p> : (
+        {dossier && (
+          <TabsContent value="dossier">
+            <Card className="border-primary/60 ring-2 ring-primary/20">
+              <CardHeader className="flex flex-row items-center justify-between gap-3">
+                <CardTitle className="flex items-center gap-2">
+                  <EyeIcon size={16} className="text-primary" /> Dossier client : {dossier.client.nom}
+                </CardTitle>
+                <Button type="button" size="xs" variant="outline" onClick={() => { setDossier(null); setTab("liste"); }}>
+                  <XIcon size={13} /> Fermer
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="hint m-0">
+                  Téléphone : {dossier.client.telephone || "-"} · CIN : {dossier.client.numero_cin || "-"} · Profil : {dossier.client.type_client === "non_resident" ? "Non Résident" : "Résident"}
+                </p>
+                <Tabs defaultValue="reservations">
+                  <TabsList>
+                    <TabsTrigger value="reservations">
+                      <CalendarIcon size={14} /> Réservations ({dossierRes.length})
+                    </TabsTrigger>
+                    <TabsTrigger value="voyages">
+                      <TicketIcon size={14} /> Billets / Voyages ({dossierVoy.length})
+                    </TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="reservations" className="space-y-2">
+                    {dossierRes.length === 0 ? <p className="hint">Aucune réservation.</p> : (
                   <>
                     <Table>
                       <TableHeader>
@@ -236,12 +268,10 @@ export default function Clients() {
                     <Pagination page={safeResPage} limit={LIMIT} total={dossierRes.length} onChange={setResPage} />
                   </>
                 )}
-              </div>
-              <div className="space-y-2">
-                <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  <TicketIcon size={14} className="text-primary" /> Billets / Voyages ({dossierVoy.length})
-                </h4>
-                {dossierVoy.length === 0 ? <p className="hint">Aucun billet émis.</p> : (
+                  </TabsContent>
+
+                  <TabsContent value="voyages" className="space-y-2">
+                    {dossierVoy.length === 0 ? <p className="hint">Aucun billet émis.</p> : (
                   <>
                     <Table>
                       <TableHeader>
@@ -271,13 +301,15 @@ export default function Clients() {
                     <Pagination page={safeVoyPage} limit={LIMIT} total={dossierVoy.length} onChange={setVoyPage} />
                   </>
                 )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+                  </TabsContent>
+                </Tabs>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        )}
 
-      <Card>
+        <TabsContent value="liste">
+          <Card>
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div className="flex items-center gap-2">
             <CardTitle className="flex items-center gap-2">
@@ -349,6 +381,7 @@ export default function Clients() {
                             date_naissance: c.date_naissance || "",
                             notes: c.notes || "",
                           });
+                          setTab("form");
                         }}
                       >
                         <EditIcon size={12} /> Modif.
@@ -366,7 +399,9 @@ export default function Clients() {
           </Table>
           <Pagination page={safePage} limit={LIMIT} total={rows.length} onChange={setPage} />
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       <StatusMessage status={status} onClose={fermer} />
     </div>

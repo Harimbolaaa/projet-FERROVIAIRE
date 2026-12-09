@@ -17,6 +17,7 @@ import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import {
   CalendarIcon,
@@ -82,6 +83,7 @@ export default function Reservations() {
   const [confirmerModal, setConfirmerModal] = useState(null);
   const [filters, setFilters] = useState({ date: "", statut: "", source: "", nom: "" });
   const [page, setPage] = useState(1);
+  const [tab, setTab] = useState("liste");
   const { status, succes, erreur, confirmer, fermer } = useStatus();
   const formRef = useRef(null);
 
@@ -184,6 +186,7 @@ export default function Reservations() {
       if (!editing) setBon(r.data);
       reset();
       liste.reload();
+      setTab("liste");
     } catch (err) {
       erreur(messageErreur(err, "Opération impossible."));
     } finally {
@@ -209,6 +212,7 @@ export default function Reservations() {
       reference_paiement: r.reference_paiement || "",
       notes: r.notes || "",
     });
+    setTab("form");
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };
 
@@ -411,7 +415,20 @@ export default function Reservations() {
         </Card>
       </div>
 
-      <Card ref={formRef} className={cn(editing && "border-primary/60 ring-2 ring-primary/20")}>
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="liste">
+            <ClipboardListIcon size={14} />
+            Réservations ({total.toLocaleString("fr-FR")})
+          </TabsTrigger>
+          <TabsTrigger value="form">
+            {editing ? <EditIcon size={14} /> : <PlusIcon size={14} />}
+            {editing ? "Modifier la réservation" : "Nouvelle réservation guichet"}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="form">
+          <Card ref={formRef} className={cn(editing && "border-primary/60 ring-2 ring-primary/20")}>
         <CardHeader>
           <CardTitle>
             {editing ? <><EditIcon size={16} className="text-primary" /> Modifier la réservation</> : <><PlusIcon size={16} className="text-primary" /> Nouvelle réservation guichet</>}
@@ -525,7 +542,7 @@ export default function Reservations() {
                 </span>
               </div>
               <div className="flex items-center justify-end gap-2">
-                {editing && <Button variant="outline" size="sm" type="button" onClick={reset}><XIcon size={14} /> Annuler</Button>}
+                {editing && <Button variant="outline" size="sm" type="button" onClick={() => { reset(); setTab("liste"); }}><XIcon size={14} /> Annuler</Button>}
                 <Button type="submit" size="sm" disabled={envoi || montantTotal === null}>
                   {editing ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> Créer réservation</>}
                 </Button>
@@ -550,9 +567,11 @@ export default function Reservations() {
             )}
           </form>
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
 
-      {confirmerModal && (
+        <TabsContent value="liste" className="space-y-3.5">
+          {confirmerModal && (
         <Card className="border-emerald-500/50 ring-2 ring-emerald-500/20">
           <CardHeader>
             <CardTitle className="text-emerald-600 dark:text-emerald-400">
@@ -772,7 +791,9 @@ export default function Reservations() {
           </Table>
           <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       {recu && <Recu recu={recu} onClose={() => setRecu(null)} />}
       {bon && <BonReservation reservation={bon} onClose={() => setBon(null)} />}

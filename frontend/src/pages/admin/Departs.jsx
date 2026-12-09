@@ -12,6 +12,7 @@ import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   ClockIcon,
   SettingsIcon,
@@ -52,6 +53,7 @@ export default function Departs() {
 
   const [form, setForm] = useState(VIDE);
   const [editing, setEditing] = useState(null);
+  const [tab, setTab] = useState("departs");
   const [page, setPage] = useState(1);
   const [dispoForm, setDispoForm] = useState(null);
   const [cfg, setCfg] = useState({
@@ -106,6 +108,7 @@ export default function Departs() {
       succes(r.data.message || (editing ? "Départ modifié" : "Départ ajouté"));
       reset();
       departsApi.reload();
+      setTab("departs");
     } catch (err) {
       erreur(messageErreur(err, "Opération impossible."));
     }
@@ -163,8 +166,22 @@ export default function Departs() {
         </h1>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <Card>
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="departs">
+            <TrainIcon size={14} /> Départs programmés ({rows.length})
+          </TabsTrigger>
+          <TabsTrigger value="depart">
+            {editing ? <EditIcon size={14} /> : <CalendarIcon size={14} />}
+            {editing ? "Modifier le départ" : "Ajuster un départ"}
+          </TabsTrigger>
+          <TabsTrigger value="config">
+            <SettingsIcon size={14} /> Mobile Money &amp; Défauts
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="config">
+          <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <SettingsIcon size={16} className="text-primary" /> Configuration Mobile Money &amp; Capacités par défaut
@@ -232,9 +249,11 @@ export default function Departs() {
               </Button>
             </form>
           </CardContent>
-        </Card>
+          </Card>
+        </TabsContent>
 
-        <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
+        <TabsContent value="depart">
+          <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               {editing ? <><EditIcon size={16} className="text-primary" /> Modifier le départ</> : <><CalendarIcon size={16} className="text-primary" /> Ajuster les places d&apos;une date / départ</>}
@@ -285,17 +304,18 @@ export default function Departs() {
                   {editing ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> Ajouter / Appliquer</>}
                 </Button>
                 {editing && (
-                  <Button type="button" variant="outline" size="sm" onClick={reset}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => { reset(); setTab("departs"); }}>
                     <XIcon size={14} /> Annuler
                   </Button>
                 )}
               </div>
             </form>
           </CardContent>
-        </Card>
-      </div>
+          </Card>
+        </TabsContent>
 
-      <Card>
+        <TabsContent value="departs">
+          <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <TrainIcon size={16} className="text-primary" /> Départs programmés et remplissage en temps réel
@@ -377,6 +397,7 @@ export default function Departs() {
                             statut: d.statut,
                             notes: d.notes || "",
                           });
+                          setTab("depart");
                         }}
                       >
                         <EditIcon size={12} /> Modif.
@@ -394,7 +415,9 @@ export default function Departs() {
           </Table>
           <Pagination page={safePage} limit={LIMIT} total={rows.length} onChange={setPage} />
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       <StatusMessage status={status} onClose={fermer} />
     </div>

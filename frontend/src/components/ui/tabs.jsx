@@ -22,7 +22,7 @@ const TabsTrigger = React.forwardRef(({ className, ...props }, ref) => (
     ref={ref}
     data-slot="tabs-trigger"
     className={cn(
-      "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#8b2cf5] data-[state=active]:via-[#7c3aed] data-[state=active]:to-[#4f46e5] data-[state=active]:text-white data-[state=active]:shadow-[0_0_18px_rgba(124,58,237,0.45)] hover:text-foreground",
+      "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#8b2cf5] data-[state=active]:via-[#7c3aed] data-[state=active]:to-[#4f46e5] data-[state=active]:text-white data-[state=active]:shadow-[0_0_18px_rgba(124,58,237,0.45)] hover:text-foreground",
       className
     )}
     {...props}
@@ -34,7 +34,7 @@ const TabsContent = React.forwardRef(({ className, ...props }, ref) => (
   <RadixTabs.Content
     ref={ref}
     data-slot="tabs-content"
-    className={cn("mt-4 focus-visible:outline-none", className)}
+    className={cn("mt-3 focus-visible:outline-none", className)}
     {...props}
   />
 ));

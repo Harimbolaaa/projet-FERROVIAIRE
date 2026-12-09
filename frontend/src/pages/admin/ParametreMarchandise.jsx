@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   SettingsIcon,
   LayersIcon,
@@ -280,7 +281,21 @@ export default function ParametreMarchandise() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <Tabs defaultValue="gares-zones">
+        <TabsList>
+          <TabsTrigger value="gares-zones">
+            <MapPinIcon size={14} /> Gares &amp; Zones ({gares.length + zones.length})
+          </TabsTrigger>
+          <TabsTrigger value="types-designations">
+            <PackageIcon size={14} /> Types &amp; Désignations ({typesList.length})
+          </TabsTrigger>
+          <TabsTrigger value="tarifs-piqure">
+            <TagIcon size={14} /> Tarifs par kg &amp; Piqûre
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="gares-zones">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <Card className={zEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2">
@@ -443,9 +458,11 @@ export default function ParametreMarchandise() {
             <Pagination page={safeGPage} limit={LIMIT} total={gares.length} onChange={setGPage} />
           </CardContent>
         </Card>
-      </div>
+          </div>
+        </TabsContent>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <TabsContent value="types-designations">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <Referentiel
           titre="Type de marchandise"
           chemin="/types-marchandise"
@@ -532,9 +549,11 @@ export default function ParametreMarchandise() {
             </div>
           </CardContent>
         </Card>
-      </div>
+          </div>
+        </TabsContent>
 
-      <Card>
+        <TabsContent value="tarifs-piqure" className="space-y-3.5">
+          <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <TagIcon size={16} className="text-primary" /> Tarifs par kg (Ar)
@@ -613,7 +632,9 @@ export default function ParametreMarchandise() {
             <Button size="sm" type="submit"><SaveIcon size={14} /> Enregistrer</Button>
           </form>
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       <StatusMessage status={status} onClose={fermer} />
     </div>

@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   SettingsIcon,
   LayersIcon,
@@ -137,8 +138,21 @@ export default function Parametres() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <Card className={zEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
+      <Tabs defaultValue="zones">
+        <TabsList>
+          <TabsTrigger value="zones">
+            <LayersIcon size={14} /> Zones ({zones.length})
+          </TabsTrigger>
+          <TabsTrigger value="gares">
+            <MapPinIcon size={14} /> Gares ({gares.length})
+          </TabsTrigger>
+          <TabsTrigger value="tarifs">
+            <TagIcon size={14} /> Tarifs par catégorie ({tarifsTries.length})
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="zones">
+          <Card className={zEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2">
               <LayersIcon size={16} className="text-primary" /> Zones
@@ -207,9 +221,11 @@ export default function Parametres() {
             </Table>
             <Pagination page={safeZPage} limit={LIMIT} total={zones.length} onChange={setZPage} />
           </CardContent>
-        </Card>
+          </Card>
+        </TabsContent>
 
-        <Card className={gEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
+        <TabsContent value="gares">
+          <Card className={gEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
           <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2">
               <MapPinIcon size={16} className="text-primary" /> Gares
@@ -291,10 +307,11 @@ export default function Parametres() {
             </Table>
             <Pagination page={safeGPage} limit={LIMIT} total={gares.length} onChange={setGPage} />
           </CardContent>
-        </Card>
-      </div>
+          </Card>
+        </TabsContent>
 
-      <Card className={tEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
+        <TabsContent value="tarifs">
+          <Card className={tEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <TagIcon size={16} className="text-primary" /> Tarifs par catégorie
@@ -389,7 +406,9 @@ export default function Parametres() {
           </Table>
           <Pagination page={safeTPage} limit={LIMIT} total={tarifsTries.length} onChange={setTPage} />
         </CardContent>
-      </Card>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       <StatusMessage status={status} onClose={fermer} />
     </div>
