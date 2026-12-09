@@ -75,9 +75,9 @@ function InfoBulleCaissier({ active, payload, dateLong }) {
 export default function Bilan({ titre = "Bilan des expéditions", parAgent = false, complet = false }) {
   const { resolved } = useTheme();
   const dark = resolved === "dark";
-  const gridColor = dark ? "#334155" : "#e5e7eb";
-  const tickColor = dark ? "#94a3b8" : "#4b5563";
-  const couleurMontant = dark ? "#f8fafc" : "#111827";
+  const gridColor = dark ? "rgba(255,255,255,0.08)" : "rgba(15,17,32,0.08)";
+  const tickColor = dark ? "#989cb8" : "#525870";
+  const couleurMontant = dark ? "#f3f4ff" : "#0f1120";
   const [periode, setPeriode] = useState(() => calculerPeriode("tout"));
   const [agent, setAgent] = useState("");
   const [fZone, setFZone] = useState("");

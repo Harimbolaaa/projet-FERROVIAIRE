@@ -247,7 +247,7 @@ export default function StatistiquesMarchandises() {
         </CardContent>
       </Card>
 
-      <div className="stats-report rounded-3xl shadow-xl" ref={reportRef}>
+      <div className="stats-report rounded-2xl shadow-xl" ref={reportRef}>
         <div className="print-report-header">
           <img className="print-report-logo" src="/logo-fce.png" alt="Logo FCE" />
           <div>

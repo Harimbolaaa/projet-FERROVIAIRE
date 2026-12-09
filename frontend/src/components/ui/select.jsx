@@ -8,7 +8,7 @@ const Select = React.forwardRef(({ className, wrapperClassName, children, ...pro
       ref={ref}
       data-slot="select"
       className={cn(
-        "flex h-10 w-full appearance-none rounded-xl border border-slate-900/12 dark:border-white/12 bg-white/75 dark:bg-slate-900/70 backdrop-blur-md pl-3.5 pr-9 py-2 text-sm text-foreground shadow-sm transition-all duration-150 focus-visible:outline-none focus-visible:border-primary/60 focus-visible:ring-2 focus-visible:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
+        "flex h-10 w-full appearance-none rounded-xl border border-slate-900/12 dark:border-white/[0.11] bg-white/80 dark:bg-[#0d0c1c]/85 backdrop-blur-xl pl-3.5 pr-9 py-2 text-sm text-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.4)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-all duration-150 focus-visible:outline-none focus-visible:border-violet-500/70 focus-visible:ring-2 focus-visible:ring-violet-500/25 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
         className
       )}
       {...props}

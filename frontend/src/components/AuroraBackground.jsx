@@ -1,31 +1,37 @@
 export function AuroraBackground() {
   return (
     <div className="aurora-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
-      {/* Couche de base sombre / claire */}
-      <div className="absolute inset-0 bg-slate-100/80 dark:bg-[#050914] transition-colors duration-300" />
+      {/* Couche de base sombre obsidienne / perle claire */}
+      <div className="absolute inset-0 bg-[#f4f3fb] dark:bg-[#05040d] transition-colors duration-300" />
 
-      {/* Tache aurorale 1 : Bleu FCE profond (haut gauche) */}
+      {/* Halo supérieur gauche : Violet électrique profond */}
       <div
-        className="aurora-blob aurora-blob-1 absolute -top-36 -left-32 h-[34rem] w-[34rem] rounded-full bg-blue-500/25 dark:bg-blue-600/28 blur-3xl"
+        className="aurora-blob aurora-blob-1 absolute -top-44 -left-36 h-[38rem] w-[38rem] rounded-full bg-violet-400/25 dark:bg-[#7c3aed]/32 blur-[120px]"
       />
 
-      {/* Tache aurorale 2 : Cyan / Lagon Côte Est (haut droite) */}
+      {/* Halo supérieur droit : Bleu cobalt électrique */}
       <div
-        className="aurora-blob aurora-blob-2 absolute top-[12%] -right-28 h-[30rem] w-[30rem] rounded-full bg-cyan-400/22 dark:bg-cyan-500/18 blur-3xl"
+        className="aurora-blob aurora-blob-2 absolute -top-32 -right-32 h-[42rem] w-[42rem] rounded-full bg-blue-400/24 dark:bg-[#2563eb]/35 blur-[130px]"
       />
 
-      {/* Tache aurorale 3 : Ambre / Terracotta ferroviaire (centre bas) */}
+      {/* Halo inférieur gauche : Cuivre / Terracotta chaleureux */}
       <div
-        className="aurora-blob aurora-blob-3 absolute -bottom-36 left-[28%] h-[32rem] w-[32rem] rounded-full bg-orange-400/18 dark:bg-amber-500/14 blur-3xl"
+        className="aurora-blob aurora-blob-3 absolute -bottom-44 -left-24 h-[38rem] w-[40rem] rounded-full bg-orange-300/28 dark:bg-[#c2410c]/30 blur-[130px]"
       />
 
-      {/* Tache aurorale 4 : Indigo subtil (bas droite) */}
+      {/* Halo inférieur droit : Améthyste / Indigo profond */}
       <div
-        className="aurora-blob aurora-blob-4 absolute bottom-[10%] right-[12%] h-[24rem] w-[24rem] rounded-full bg-indigo-500/18 dark:bg-indigo-600/20 blur-3xl"
+        className="aurora-blob aurora-blob-4 absolute -bottom-36 -right-24 h-[32rem] w-[32rem] rounded-full bg-indigo-400/20 dark:bg-[#5b21b6]/28 blur-[120px]"
       />
 
-      {/* Grille subtile pour profondeur Linear / Apple */}
-      <div className="aurora-grid absolute inset-0 opacity-45 dark:opacity-30" />
+      {/* Trame halftone coin supérieur droit (Cobalt électrique) */}
+      <div className="halftone-dots-cobalt absolute inset-0 opacity-35 dark:opacity-80" />
+
+      {/* Trame halftone coin inférieur gauche (Cuivre chaleureux) */}
+      <div className="halftone-dots-copper absolute inset-0 opacity-35 dark:opacity-75" />
+
+      {/* Trame halftone subtile centre droit */}
+      <div className="halftone-dots-center absolute inset-0 opacity-20 dark:opacity-45" />
     </div>
   );
 }

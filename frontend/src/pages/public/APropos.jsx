@@ -75,57 +75,62 @@ export default function APropos() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12 space-y-12">
-      {/* Bento Hero À propos */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
-        <Card className="lg:col-span-7 flex flex-col justify-between p-7 sm:p-9">
-          <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
-              <TrainIcon size={15} />
-              <span>À propos · Chemin de fer Fianarantsoa – Côte Est</span>
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl leading-tight">
-              Un trait d'union ferroviaire depuis 1936.
-            </h1>
-            <p className="text-base leading-relaxed text-muted-foreground">
-              Inaugurée en 1936, la ligne FCE relie Fianarantsoa, capitale des Hauts Plateaux du
-              Betsileo, au port de Manakara sur la côte Est. Sur 163 kilomètres, le train dessert
-              les vallées, forêts tropicales et gares rurales qui dépendent quotidiennement de ce
-              corridor pour les déplacements et l'approvisionnement.
-            </p>
-          </div>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link to="/reserver">
-                <TicketIcon size={16} /> Réserver un billet
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link to="/login">
-                <LoginIcon size={16} /> Se connecter (Personnel)
-              </Link>
-            </Button>
-          </div>
-        </Card>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10 space-y-12">
+      {/* Cadre Hero Glassmorphisme Architectural */}
+      <section className="glass-bento-frame">
+        <div className="halftone-dots-cobalt pointer-events-none absolute inset-0 opacity-25 dark:opacity-70" aria-hidden="true" />
+        <div className="halftone-dots-copper pointer-events-none absolute inset-0 opacity-25 dark:opacity-65" aria-hidden="true" />
 
-        <Card className="lg:col-span-5 flex flex-col items-center justify-center p-7 text-center">
-          <div className="w-full max-w-xs overflow-hidden rounded-2xl bg-white p-4 shadow-md ring-1 ring-slate-900/10">
-            <img
-              src="/images/logo-fce-slogan.jpg"
-              alt="Logo officiel FCE — Depuis 1936, Efa Ela Nitaterana ... Sady Mbola Hianteherana"
-              className="mx-auto max-h-56 w-auto object-contain"
-            />
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12">
+          <div className="lg:col-span-7 flex flex-col justify-between p-7 sm:p-10">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-violet-600 dark:text-violet-300">
+                <TrainIcon size={14} />
+                <span>À propos · Chemin de fer Fianarantsoa – Côte Est</span>
+              </div>
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl leading-tight">
+                Un trait d'union ferroviaire depuis 1936.
+              </h1>
+              <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
+                Inaugurée en 1936, la ligne FCE relie Fianarantsoa, capitale des Hauts Plateaux du
+                Betsileo, au port de Manakara sur la côte Est. Sur 163 kilomètres, le train dessert
+                les vallées, forêts tropicales et gares rurales qui dépendent quotidiennement de ce
+                corridor pour les déplacements et l'approvisionnement.
+              </p>
+            </div>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <Link to="/reserver">
+                  <TicketIcon size={16} /> Réserver un billet
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link to="/login">
+                  <LoginIcon size={16} /> Se connecter (Personnel)
+                </Link>
+              </Button>
+            </div>
           </div>
-          <div className="mt-4 text-xs font-semibold tracking-wide text-muted-foreground">
-            Emblème officiel FCE · Depuis 1936
+
+          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-900/10 dark:border-white/[0.08] bg-white/30 dark:bg-white/[0.015] backdrop-blur-xl flex flex-col items-center justify-center p-8 text-center">
+            <div className="w-full max-w-xs overflow-hidden rounded-2xl bg-white p-4 shadow-lg ring-1 ring-slate-900/10">
+              <img
+                src="/images/logo-fce-slogan.jpg"
+                alt="Logo officiel FCE — Depuis 1936, Efa Ela Nitaterana ... Sady Mbola Hianteherana"
+                className="mx-auto max-h-52 w-auto object-contain"
+              />
+            </div>
+            <div className="mt-4 text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+              Emblème officiel FCE · Depuis 1936
+            </div>
           </div>
-        </Card>
+        </div>
       </section>
 
-      {/* Bento Galerie photographique */}
+      {/* Galerie photographique en verre fumé */}
       <section className="space-y-6">
         <div className="space-y-1.5">
-          <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             La gare et ses trains en images
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -152,11 +157,11 @@ export default function APropos() {
         </div>
       </section>
 
-      {/* Bento Gares et zones */}
+      {/* Gares et zones */}
       <section className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1.5">
-            <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Gares, zones et classes tarifaires
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -177,10 +182,10 @@ export default function APropos() {
                 <Card key={g.id} className="p-4 flex flex-col justify-between gap-2">
                   <div className="flex items-start justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-sm font-bold text-foreground">
-                      <MapPinIcon size={14} className="text-primary shrink-0" />
+                      <MapPinIcon size={14} className="text-violet-500 dark:text-violet-400 shrink-0" />
                       <span>{g.nom}</span>
                     </span>
-                    <span className="text-xs font-mono font-bold text-primary shrink-0">{g.code}</span>
+                    <span className="text-xs font-mono font-bold text-violet-600 dark:text-violet-300 shrink-0">{g.code}</span>
                   </div>
                   <div className="text-xs text-muted-foreground">
                     {g.zone_numero ? `Zone ${g.zone_numero}${g.zone_nom ? ` · ${g.zone_nom}` : ""}` : "Gare du réseau FCE"}
@@ -199,12 +204,12 @@ export default function APropos() {
             <Separator />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-                <LayersIcon size={15} className="text-primary" />
+                <LayersIcon size={15} className="text-violet-500 dark:text-violet-400" />
                 <span>
                   Catégories disponibles : <strong className="text-foreground">{categories.join(" · ")}</strong>
                 </span>
               </div>
-              <Link to="/reserver?onglet=suivi" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+              <Link to="/reserver?onglet=suivi" className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-600 dark:text-violet-300 hover:underline">
                 Vérifier une réservation existante <ArrowRightIcon size={14} />
               </Link>
             </div>

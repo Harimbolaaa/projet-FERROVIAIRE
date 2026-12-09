@@ -233,15 +233,17 @@ export default function Reserver() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-      {/* Bento Banner */}
-      <Card className="overflow-hidden p-2.5">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7 p-4 sm:p-6 space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
-              <TicketIcon size={15} />
+      {/* Bannière Glassmorphisme Architectural */}
+      <section className="glass-bento-frame">
+        <div className="halftone-dots-cobalt pointer-events-none absolute inset-0 opacity-25 dark:opacity-70" aria-hidden="true" />
+        <div className="halftone-dots-copper pointer-events-none absolute inset-0 opacity-25 dark:opacity-65" aria-hidden="true" />
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 lg:items-stretch">
+          <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-violet-600 dark:text-violet-300">
+              <TicketIcon size={14} />
               <span>Portail client FCE · Sans création de compte</span>
             </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Réservation de billets en ligne
             </h1>
             <p className="text-sm leading-relaxed text-muted-foreground max-w-2xl">
@@ -249,17 +251,19 @@ export default function Reserver() {
               supérieure à 10% via Mobile Money et présentez votre référence pour validation au guichet.
             </p>
           </div>
-          <div className="lg:col-span-5 h-44 sm:h-52 overflow-hidden rounded-[1.25rem]">
-            <img
-              src="/images/gare-train-quai.jpg"
-              alt="Train FCE prêt au départ à la Gare FCE Fianarantsoa"
-              className="h-full w-full object-cover"
-            />
+          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-900/10 dark:border-white/[0.08] p-2.5">
+            <div className="h-44 sm:h-52 overflow-hidden rounded-xl">
+              <img
+                src="/images/gare-train-quai.jpg"
+                alt="Train FCE prêt au départ à la Gare FCE Fianarantsoa"
+                className="h-full w-full object-cover"
+              />
+            </div>
           </div>
         </div>
-      </Card>
+      </section>
 
-      {/* Main Glass Form Card */}
+      {/* Formulaire verre fumé architectural */}
       <Card className="p-5 sm:p-7">
         <Tabs value={onglet} onValueChange={changerOnglet}>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -297,7 +301,7 @@ export default function Reserver() {
                   <p className="text-sm text-muted-foreground">
                     Conservez précieusement votre référence pour le suivi et la vérification de votre paiement Mobile Money au guichet :
                   </p>
-                  <div className="text-2xl font-extrabold tracking-tight text-primary tabular-nums">
+                  <div className="text-2xl font-bold tracking-tight text-violet-600 dark:text-violet-300 tabular-nums">
                     {creee.reference}
                   </div>
                   <div className="grid grid-cols-1 gap-2.5 text-sm md:grid-cols-2">
@@ -307,7 +311,7 @@ export default function Reserver() {
                     <div><strong>Catégorie / Places :</strong> {creee.tarif_categorie} × {creee.nombre_places}</div>
                     <div>
                       <strong>Paiement Mobile Money :</strong> {libelleModePaiement(creee.mode_paiement)} · Réf.{" "}
-                      <span className="font-mono font-bold text-primary">{creee.reference_paiement}</span>
+                      <span className="font-mono font-bold text-violet-600 dark:text-violet-300">{creee.reference_paiement}</span>
                     </div>
                     <div className="tabular-nums">
                       <strong>Total :</strong> {formatNombre(creee.montant_total)} Ar ·{" "}
@@ -342,7 +346,7 @@ export default function Reserver() {
             ) : (
               <form onSubmit={submit} className="space-y-5">
                 {erreur && (
-                  <div className="flex items-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-300">
+                  <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-300">
                     <AlertIcon size={16} />
                     <span>{erreur}</span>
                   </div>
@@ -501,14 +505,14 @@ export default function Reserver() {
                   />
                 </div>
 
-                {/* Glassmorphic Mobile Money Bento Panel */}
-                <div className="rounded-3xl border border-slate-900/10 dark:border-white/10 bg-white/50 dark:bg-white/[0.04] backdrop-blur-md p-5 space-y-4">
+                {/* Panneau Mobile Money verre fumé hairline */}
+                <div className="rounded-2xl border border-slate-900/10 dark:border-white/[0.09] bg-white/60 dark:bg-white/[0.025] backdrop-blur-xl p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="inline-flex items-center gap-2 text-sm font-bold text-foreground">
-                      <SmartphoneIcon size={17} className="text-primary" />
+                      <SmartphoneIcon size={17} className="text-violet-500 dark:text-violet-400" />
                       <span>Paiement de l'avance (Mobile Money)</span>
                     </div>
-                    <span className="text-xs font-semibold text-primary tabular-nums">
+                    <span className="text-xs font-semibold text-violet-600 dark:text-violet-300 tabular-nums">
                       Avance minimale requise : &gt; 10%
                       {montantTotal !== null ? ` (plus de ${formatNombre(dixPourCent)} Ar)` : ""}
                     </span>
@@ -527,10 +531,10 @@ export default function Reserver() {
                             aria-pressed={actif}
                             onClick={() => setForm({ ...form, mode_paiement: m.id })}
                             className={cn(
-                              "flex items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all duration-150 cursor-pointer backdrop-blur-md",
+                              "flex items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition-all duration-150 cursor-pointer backdrop-blur-md",
                               actif
-                                ? "border-primary/60 bg-primary/12 shadow-md shadow-blue-600/15"
-                                : "border-slate-900/10 dark:border-white/10 bg-white/60 dark:bg-white/5 hover:border-primary/40"
+                                ? "border-violet-500/70 bg-violet-500/14 shadow-[0_0_20px_rgba(124,58,237,0.22)]"
+                                : "border-slate-900/10 dark:border-white/[0.09] bg-white/65 dark:bg-white/[0.03] hover:border-violet-400/45"
                             )}
                           >
                             <span className="flex items-start gap-2.5 min-w-0">
@@ -544,14 +548,14 @@ export default function Reserver() {
                                   Code {m.ussdMenu} · {m.prefixes}
                                 </span>
                                 {num && (
-                                  <span className="mt-0.5 text-xs font-semibold text-primary tabular-nums">
+                                  <span className="mt-0.5 text-xs font-semibold text-violet-600 dark:text-violet-300 tabular-nums">
                                     N° FCE : {num}
                                   </span>
                                 )}
                               </span>
                             </span>
                             {actif && (
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#8b2cf5] to-[#4f46e5] text-white">
                                 <CheckIcon size={14} />
                               </span>
                             )}
@@ -562,10 +566,10 @@ export default function Reserver() {
                   </div>
 
                   {modeActif ? (
-                    <div className="rounded-2xl border border-slate-900/10 dark:border-white/12 bg-white/70 dark:bg-white/5 p-4 space-y-2.5">
+                    <div className="rounded-xl border border-slate-900/10 dark:border-white/[0.09] bg-white/70 dark:bg-white/[0.03] p-4 space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1.5 text-sm font-bold text-foreground">
-                          <InfoIcon size={15} className="text-primary" />
+                          <InfoIcon size={15} className="text-violet-500 dark:text-violet-400" />
                           <span>Instructions de transfert {modeActif.label} ({modeActif.operateur})</span>
                         </span>
                         <div className="flex flex-wrap gap-2 text-xs font-mono text-muted-foreground">
@@ -576,7 +580,7 @@ export default function Reserver() {
                         </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-sm">
-                        <PhoneIcon size={14} className="text-primary" />
+                        <PhoneIcon size={14} className="text-violet-500 dark:text-violet-400" />
                         <span className="text-muted-foreground">Numéro {modeActif.label} FCE à créditer :</span>
                         <span className="font-mono font-extrabold text-foreground">
                           {numeroActif || "Non configuré"}
@@ -725,17 +729,17 @@ export default function Reserver() {
             </form>
 
             {suiviErr && (
-              <div className="flex items-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-300">
+              <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-300">
                 <AlertIcon size={16} />
                 <span>{suiviErr}</span>
               </div>
             )}
 
             {suiviRes && (
-              <Card className="bg-white/50 dark:bg-white/[0.04] p-5 space-y-4">
+              <Card className="bg-white/55 dark:bg-white/[0.03] p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <strong className="inline-flex items-center gap-2 text-base font-bold text-foreground">
-                    <TicketIcon size={16} className="text-primary" /> {suiviRes.reference}
+                    <TicketIcon size={16} className="text-violet-500 dark:text-violet-400" /> {suiviRes.reference}
                   </strong>
                   <Badge variant={STATUT_INFO[suiviRes.statut]?.variant || "secondary"}>
                     {STATUT_INFO[suiviRes.statut]?.label || suiviRes.statut}
@@ -751,7 +755,7 @@ export default function Reserver() {
                   <div>
                     <strong>Paiement :</strong> {libelleModePaiement(suiviRes.mode_paiement)}
                     {suiviRes.reference_paiement ? (
-                      <> · Réf. <span className="font-mono font-bold text-primary">{suiviRes.reference_paiement}</span></>
+                      <> · Réf. <span className="font-mono font-bold text-violet-600 dark:text-violet-300">{suiviRes.reference_paiement}</span></>
                     ) : null}
                   </div>
                   <div className="flex items-center gap-1.5">

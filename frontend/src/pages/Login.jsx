@@ -5,7 +5,6 @@ import { useToast } from "../ToastContext";
 import api, { messageErreur } from "../api";
 import ThemeSwitch from "../components/ThemeSwitch";
 import AuroraBackground from "@/components/AuroraBackground";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -66,12 +65,14 @@ export default function Login() {
     <div className="relative flex min-h-screen items-center justify-center p-4 sm:p-6">
       <AuroraBackground />
 
-      <Card className="relative z-10 w-full max-w-[440px] overflow-hidden p-0 shadow-2xl">
-        <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500" />
-        <CardContent className="p-6 sm:p-8 space-y-5">
+      <div className="glass-bento-frame relative z-10 w-full max-w-[440px]">
+        <div className="halftone-dots-cobalt pointer-events-none absolute inset-0 opacity-25 dark:opacity-70" aria-hidden="true" />
+        <div className="halftone-dots-copper pointer-events-none absolute inset-0 opacity-25 dark:opacity-65" aria-hidden="true" />
+
+        <div className="relative z-10 p-6 sm:p-8 space-y-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-md ring-1 ring-slate-900/10">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-md ring-1 ring-slate-900/10">
                 <img
                   src="/logo-fce.png"
                   alt="Logo officiel FCE"
@@ -79,7 +80,7 @@ export default function Login() {
                 />
               </div>
               <div className="min-w-0">
-                <h1 className="text-lg font-extrabold tracking-tight text-foreground leading-tight">
+                <h1 className="text-lg font-bold tracking-tight text-foreground leading-tight">
                   Gare FCE Fianarantsoa
                 </h1>
                 <p className="text-xs text-muted-foreground mt-0.5">
@@ -91,7 +92,7 @@ export default function Login() {
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm font-medium text-red-600 dark:text-red-300">
+            <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm font-medium text-red-600 dark:text-red-300">
               <AlertIcon size={16} className="shrink-0" />
               <span>{error}</span>
             </div>
@@ -150,7 +151,7 @@ export default function Login() {
           <div className="text-center">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-600 dark:text-violet-300 hover:underline"
             >
               <ArrowLeftIcon size={14} /> Retour à la page d'accueil
             </Link>
@@ -158,11 +159,11 @@ export default function Login() {
 
           <Separator />
 
-          <div className="rounded-2xl border border-dashed border-slate-900/15 dark:border-white/15 bg-white/40 dark:bg-white/[0.03] px-3.5 py-2.5 text-[11px] leading-relaxed text-muted-foreground text-center">
+          <div className="rounded-xl border border-dashed border-slate-900/15 dark:border-white/12 bg-white/45 dark:bg-white/[0.02] px-3.5 py-2.5 text-[11px] leading-relaxed text-muted-foreground text-center">
             Démo — caissier / caissier123 · marchandise / marchandise123 · admin / admin123
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

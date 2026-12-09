@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const Table = React.forwardRef(({ className, wrapperClassName, ...props }, ref) => (
-  <div className={cn("relative w-full overflow-x-auto rounded-2xl border border-slate-900/8 dark:border-white/10 bg-white/40 dark:bg-white/[0.02]", wrapperClassName)}>
+  <div className={cn("relative w-full overflow-x-auto rounded-2xl border border-slate-900/10 dark:border-white/[0.09] bg-white/50 dark:bg-[#090814]/45 backdrop-blur-xl", wrapperClassName)}>
     <table
       ref={ref}
       data-slot="table"
@@ -17,7 +17,7 @@ const TableHeader = React.forwardRef(({ className, ...props }, ref) => (
   <thead
     ref={ref}
     data-slot="table-header"
-    className={cn("bg-slate-900/[0.03] dark:bg-white/[0.04] [&_tr]:border-b [&_tr]:border-slate-900/10 dark:[&_tr]:border-white/10", className)}
+    className={cn("bg-slate-900/[0.03] dark:bg-white/[0.035] [&_tr]:border-b [&_tr]:border-slate-900/10 dark:[&_tr]:border-white/[0.09]", className)}
     {...props}
   />
 ));
@@ -37,7 +37,7 @@ const TableFooter = React.forwardRef(({ className, ...props }, ref) => (
   <tfoot
     ref={ref}
     data-slot="table-footer"
-    className={cn("border-t border-slate-900/10 dark:border-white/10 bg-slate-900/[0.04] dark:bg-white/[0.05] font-semibold [&>tr]:last:border-b-0", className)}
+    className={cn("border-t border-slate-900/10 dark:border-white/[0.09] bg-slate-900/[0.04] dark:bg-white/[0.04] font-semibold [&>tr]:last:border-b-0", className)}
     {...props}
   />
 ));
@@ -48,7 +48,7 @@ const TableRow = React.forwardRef(({ className, ...props }, ref) => (
     ref={ref}
     data-slot="table-row"
     className={cn(
-      "border-b border-slate-900/8 dark:border-white/8 transition-colors hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.04] data-[state=selected]:bg-primary/10",
+      "border-b border-slate-900/8 dark:border-white/[0.07] transition-colors hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.04] data-[state=selected]:bg-violet-500/10",
       className
     )}
     {...props}
@@ -61,7 +61,7 @@ const TableHead = React.forwardRef(({ className, ...props }, ref) => (
     ref={ref}
     data-slot="table-head"
     className={cn(
-      "h-10 px-3.5 text-left align-middle text-xs font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap",
+      "h-10 px-3.5 text-left align-middle text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap",
       className
     )}
     {...props}

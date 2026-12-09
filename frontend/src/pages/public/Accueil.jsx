@@ -4,7 +4,6 @@ import api from "../../api";
 import { aujourdhui, formatDateFR, formatNombre } from "../../utils/dates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import {
   TicketIcon,
   ArrowRightIcon,
@@ -12,9 +11,30 @@ import {
   ClockIcon,
   TrainIcon,
   PackageIcon,
-  CompassIcon,
   SearchIcon,
 } from "../../components/Icons";
+
+const EQUALIZER_BARS = [
+  [38, 72, 54, 88, 42, 66, 95, 50, 78, 60, 84],
+  [52, 85, 44, 70, 92, 58, 46, 80, 65, 90, 55],
+  [45, 62, 88, 52, 74, 94, 48, 70, 82, 56, 68],
+  [65, 48, 76, 90, 55, 72, 84, 42, 68, 92, 58],
+];
+
+function MiniEqualizer({ pattern = 0 }) {
+  const heights = EQUALIZER_BARS[pattern % EQUALIZER_BARS.length];
+  return (
+    <div className="flex h-6 items-end gap-[3px] opacity-55" aria-hidden="true">
+      {heights.map((h, i) => (
+        <span
+          key={i}
+          className="w-[2.5px] rounded-full bg-slate-500/50 dark:bg-white/35"
+          style={{ height: `${h}%` }}
+        />
+      ))}
+    </div>
+  );
+}
 
 export default function Accueil() {
   const [infos, setInfos] = useState({ gares: [], zones: [], tarifs: [] });
@@ -35,142 +55,162 @@ export default function Accueil() {
   const heureDepart = dispo?.depart?.heure ? dispo.depart.heure.slice(0, 5) : "07:00";
   const categoriesCount = new Set((infos.tarifs || []).map((t) => t.categorie)).size;
 
+  const metricRows = [
+    {
+      label: `DÉPART · ${formatDateFR(dateJour)}`,
+      value: heureDepart,
+      barGradient: "from-fuchsia-500 via-violet-500 to-purple-600",
+      pattern: 0,
+    },
+    {
+      label: "PLACES DISPONIBLES",
+      value: totalRestantes !== null ? `${formatNombre(totalRestantes)}/${formatNombre(totalCapacite)}` : "—",
+      barGradient: "from-amber-400 via-orange-500 to-amber-700",
+      pattern: 1,
+    },
+    {
+      label: "GARES ACTIVES",
+      value: infos.gares.length > 0 ? `${formatNombre(infos.gares.length)}` : "—",
+      barGradient: "from-sky-400 via-blue-500 to-indigo-600",
+      pattern: 2,
+    },
+    {
+      label: "CATÉGORIES & DISTANCE",
+      value: categoriesCount > 0 ? `${formatNombre(categoriesCount)} · 163 km` : "163 km",
+      barGradient: "from-violet-400 via-indigo-500 to-blue-600",
+      pattern: 3,
+    },
+  ];
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12 space-y-10">
-      {/* Bento Hero Section */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
-        <Card className="lg:col-span-6 flex flex-col justify-between p-7 sm:p-9">
-          <div className="space-y-5">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
-              <TrainIcon size={15} />
-              <span>Ligne Fianarantsoa – Côte Est · Depuis 1936</span>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10 space-y-10">
+      {/* Cadre Glassmorphisme Architectural unifié (fidèle au design de référence) */}
+      <section className="glass-bento-frame">
+        {/* Trame halftone interne coin supérieur droit & inférieur gauche */}
+        <div className="halftone-dots-cobalt pointer-events-none absolute inset-0 opacity-30 dark:opacity-75" aria-hidden="true" />
+        <div className="halftone-dots-copper pointer-events-none absolute inset-0 opacity-30 dark:opacity-70" aria-hidden="true" />
+
+        {/* Partie supérieure : Hero Split asymétrique */}
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12">
+          {/* Colonne gauche : Grand titre + actions pilules */}
+          <div className="lg:col-span-7 flex flex-col justify-between p-7 sm:p-11 lg:p-14">
+            <div className="space-y-5 max-w-xl">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-violet-600 dark:text-violet-300">
+                <TrainIcon size={14} />
+                <span>Ligne Fianarantsoa – Côte Est · Depuis 1936</span>
+              </div>
+
+              <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem] leading-[1.06]">
+                Voyagez au cœur des Hautes Terres jusqu'à l'océan Indien.
+              </h1>
+
+              <p className="text-sm sm:text-base leading-relaxed text-muted-foreground max-w-md">
+                Consultez les disponibilités du jour à la Gare FCE Fianarantsoa, réservez
+                votre place en ligne et suivez votre dossier jusqu'au retrait au guichet.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <Button asChild size="lg">
+                  <Link to="/reserver">
+                    <span>Réserver une place</span>
+                    <ArrowRightIcon size={16} />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="lg">
+                  <Link to="/a-propos">
+                    <span>À propos de la FCE</span>
+                  </Link>
+                </Button>
+              </div>
             </div>
 
-            <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl xl:text-[2.65rem] leading-[1.12]">
-              Voyagez au cœur des Hautes Terres jusqu'à l'océan Indien.
-            </h1>
-
-            <p className="text-base leading-relaxed text-muted-foreground">
-              Bienvenue à la Gare FCE Fianarantsoa. Consultez les disponibilités du jour,
-              préparez votre demande de réservation en ligne et retirez votre billet
-              directement au guichet.
-            </p>
-          </div>
-
-          <div className="mt-8 space-y-5">
-            <div className="flex flex-wrap items-center gap-3">
-              <Button asChild size="lg">
-                <Link to="/reserver">
-                  <TicketIcon size={17} />
-                  <span>Réserver une place</span>
-                  <ArrowRightIcon size={16} />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link to="/a-propos">
-                  <CompassIcon size={17} />
-                  <span>À propos de la FCE</span>
-                </Link>
-              </Button>
-            </div>
-
-            <Separator />
-
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
-              <MapPinIcon size={14} className="text-primary" />
-              <span>Fianarantsoa → Manakara · 163 km de liaison ferroviaire</span>
+            <div className="mt-8 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPinIcon size={13} className="text-violet-500 dark:text-violet-400" />
+                Fianarantsoa → Manakara · 163 km
+              </span>
               <span>·</span>
-              <Link to="/reserver?onglet=suivi" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
-                <SearchIcon size={13} /> Suivre un dossier
+              <Link to="/reserver?onglet=suivi" className="inline-flex items-center gap-1 font-semibold text-violet-600 dark:text-violet-300 hover:underline">
+                <SearchIcon size={12} /> Suivre un dossier RES-…
               </Link>
             </div>
           </div>
-        </Card>
 
-        <Card className="lg:col-span-6 overflow-hidden p-2.5 flex flex-col justify-between">
-          <div className="relative h-72 sm:h-80 lg:h-[22rem] w-full overflow-hidden rounded-[1.25rem]">
-            <img
-              src="/images/gare-train-quai.jpg"
-              alt="Gare FCE Fianarantsoa et train voyageurs à quai"
-              className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
-            <div className="absolute bottom-4 left-5 right-5 text-white">
-              <div className="text-lg font-bold tracking-tight">Gare FCE Fianarantsoa</div>
-              <div className="text-xs text-slate-200/90">
-                Efa Ela Nitaterana … Sady Mbola Hianteherana
-              </div>
+          {/* Colonne droite : Panneau métriques superposées style référence */}
+          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-900/10 dark:border-white/[0.08] bg-white/30 dark:bg-white/[0.015] backdrop-blur-xl flex flex-col justify-between">
+            <div className="px-6 py-4 border-b border-slate-900/10 dark:border-white/[0.08] flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                DISPONIBILITÉ EN DIRECT
+              </span>
+              <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+                FCE · 1936
+              </span>
+            </div>
+
+            <div className="divide-y divide-slate-900/10 dark:divide-white/[0.08] flex-1 flex flex-col justify-center">
+              {metricRows.map((row) => (
+                <div
+                  key={row.label}
+                  className="relative flex items-center justify-between gap-4 px-6 py-5 sm:py-6 transition-colors hover:bg-slate-900/[0.02] dark:hover:bg-white/[0.02]"
+                >
+                  {/* Fin trait lumineux vertical 2px sur le bord gauche */}
+                  <span
+                    className={`absolute left-0 top-0 bottom-0 w-[2px] bg-gradient-to-b ${row.barGradient}`}
+                    aria-hidden="true"
+                  />
+
+                  <div className="min-w-0 space-y-2.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                      {row.label}
+                    </div>
+                    <MiniEqualizer pattern={row.pattern} />
+                  </div>
+
+                  <div className="text-right font-light tracking-tight text-2xl sm:text-3xl xl:text-[2.15rem] text-foreground tabular-nums whitespace-nowrap">
+                    {row.value}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
+        </div>
 
-          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <div className="rounded-2xl border border-slate-900/10 dark:border-white/10 bg-white/60 dark:bg-white/5 px-4 py-3 backdrop-blur-md">
-              <div className="text-[11px] font-medium text-muted-foreground">
-                Départ du jour ({formatDateFR(dateJour)})
-              </div>
-              <div className="mt-1 text-lg font-extrabold text-foreground tabular-nums">
-                {heureDepart}
-              </div>
-            </div>
-            <div className="rounded-2xl border border-slate-900/10 dark:border-white/10 bg-white/60 dark:bg-white/5 px-4 py-3 backdrop-blur-md">
-              <div className="text-[11px] font-medium text-muted-foreground">
-                Places disponibles
-              </div>
-              <div className="mt-1 text-lg font-extrabold text-primary tabular-nums">
-                {totalRestantes !== null
-                  ? `${formatNombre(totalRestantes)} / ${formatNombre(totalCapacite)}`
-                  : "Chargement..."}
-              </div>
-            </div>
-            <div className="rounded-2xl border border-slate-900/10 dark:border-white/10 bg-white/60 dark:bg-white/5 px-4 py-3 backdrop-blur-md">
-              <div className="text-[11px] font-medium text-muted-foreground">
-                Gares desservies
-              </div>
-              <div className="mt-1 text-lg font-extrabold text-foreground tabular-nums">
-                {infos.gares.length ? `${infos.gares.length} gares actives` : "Réseau FCE"}
-              </div>
-            </div>
+        {/* Partie inférieure du cadre unifié : Grille 3 colonnes séparée par des hairlines 1px */}
+        <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 border-t border-slate-900/10 dark:border-white/[0.08] divide-y md:divide-y-0 md:divide-x divide-slate-900/10 dark:divide-white/[0.08]">
+          <div className="p-7 sm:p-9 space-y-2.5 bg-gradient-to-tr from-orange-500/10 via-transparent to-transparent dark:from-orange-600/18">
+            <h2 className="text-lg font-bold tracking-tight text-foreground leading-snug">
+              01 · Choix du trajet et calcul tarifaire automatique
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Sélectionnez votre date de départ, vos gares d'origine et de destination ainsi que votre classe pour voir les places restantes en direct.
+            </p>
           </div>
-        </Card>
+
+          <div className="p-7 sm:p-9 space-y-2.5">
+            <h2 className="text-lg font-bold tracking-tight text-foreground leading-snug">
+              02 · Référence RES-… et avance Mobile Money sécurisée
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Validez votre demande avec MVola, Orange Money ou Airtel Money et obtenez immédiatement votre bon de réservation imprimable.
+            </p>
+          </div>
+
+          <div className="p-7 sm:p-9 space-y-2.5 bg-gradient-to-tl from-violet-600/10 via-transparent to-transparent dark:from-violet-600/18">
+            <h2 className="text-lg font-bold tracking-tight text-foreground leading-snug">
+              03 · Suivi du dossier et retrait du billet au guichet
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Suivez la confirmation de votre dossier en ligne à tout moment avant de retirer vos billets officiels à la Gare FCE Fianarantsoa.
+            </p>
+          </div>
+        </div>
       </section>
 
-      {/* Bento Metrics Strip */}
-      <section aria-label="Repères du réseau" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="p-5">
-          <div className="text-3xl font-extrabold tracking-tight text-primary tabular-nums">1936</div>
-          <div className="mt-1.5 text-xs font-medium text-muted-foreground">
-            Année de mise en service de la ligne
-          </div>
-        </Card>
-        <Card className="p-5">
-          <div className="text-3xl font-extrabold tracking-tight text-foreground tabular-nums">163 km</div>
-          <div className="mt-1.5 text-xs font-medium text-muted-foreground">
-            De Fianarantsoa à Manakara
-          </div>
-        </Card>
-        <Card className="p-5">
-          <div className="text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums">
-            {infos.gares.length > 0 ? formatNombre(infos.gares.length) : "—"}
-          </div>
-          <div className="mt-1.5 text-xs font-medium text-muted-foreground">
-            Gares et haltes ouvertes à la billetterie
-          </div>
-        </Card>
-        <Card className="p-5">
-          <div className="text-3xl font-extrabold tracking-tight text-orange-600 dark:text-orange-400 tabular-nums">
-            {categoriesCount > 0 ? formatNombre(categoriesCount) : "—"}
-          </div>
-          <div className="mt-1.5 text-xs font-medium text-muted-foreground">
-            Classes et catégories tarifaires
-          </div>
-        </Card>
-      </section>
-
-      {/* Asymmetric Showcase Bento Grid */}
+      {/* Galerie Bento asymétrique avec photographies officielles de la Gare FCE */}
       <section className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl space-y-1.5">
-            <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Un service ferroviaire complet
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -187,12 +227,19 @@ export default function Accueil() {
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <Card className="lg:col-span-7 overflow-hidden flex flex-col">
-            <div className="h-72 sm:h-96 overflow-hidden">
+            <div className="relative h-72 sm:h-96 overflow-hidden">
               <img
-                src="/images/locomotive-bb247.jpg"
-                alt="Locomotive FCE BB 247 et voitures voyageurs à quai à Fianarantsoa"
+                src="/images/gare-train-quai.jpg"
+                alt="Gare FCE Fianarantsoa et train voyageurs à quai"
                 className="h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#05040d]/85 via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-5 right-5 text-white">
+                <div className="text-base font-bold">Gare FCE Fianarantsoa</div>
+                <div className="text-xs text-slate-200/90">
+                  Efa Ela Nitaterana … Sady Mbola Hianteherana
+                </div>
+              </div>
             </div>
             <CardContent className="flex flex-1 flex-col justify-between p-6 sm:p-7">
               <div className="space-y-2.5">
@@ -207,7 +254,7 @@ export default function Accueil() {
               </div>
               <Link
                 to="/reserver"
-                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-violet-600 dark:text-violet-300 hover:underline"
               >
                 Faire une demande de réservation <ArrowRightIcon size={15} />
               </Link>
@@ -218,8 +265,8 @@ export default function Accueil() {
             <Card className="overflow-hidden flex-1 flex flex-col">
               <div className="h-48 overflow-hidden">
                 <img
-                  src="/images/gare-entree-r4.jpg"
-                  alt="Voyageurs devant les arcades de la Gare FCE Fianarantsoa"
+                  src="/images/locomotive-bb247.jpg"
+                  alt="Locomotive FCE BB 247 et voitures voyageurs à quai à Fianarantsoa"
                   className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
                 />
               </div>
@@ -229,13 +276,13 @@ export default function Accueil() {
                     Accueil en gare & Validation guichet
                   </h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">
-                    Les agents de billetterie confirment votre dossier à Fianarantsoa, enregistrent
-                    les acomptes et éditent les billets officiels dès votre arrivée en gare.
+                    Les agents de billetterie confirment votre dossier à Fianarantsoa, vérifient
+                    les acomptes Mobile Money et éditent vos billets officiels dès votre arrivée.
                   </p>
                 </div>
                 <Link
                   to="/a-propos"
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-violet-600 dark:text-violet-300 hover:underline"
                 >
                   Découvrir les gares et zones <ArrowRightIcon size={15} />
                 </Link>
@@ -253,18 +300,17 @@ export default function Accueil() {
               <CardContent className="flex flex-1 flex-col justify-between p-6">
                 <div className="space-y-2">
                   <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                    <PackageIcon size={18} className="text-orange-500" />
+                    <PackageIcon size={18} className="text-orange-400" />
                     <span>Expéditions & Fret ferroviaire</span>
                   </h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">
                     En parallèle du trafic passagers, la gare assure l'enregistrement des colis,
-                    denrées et marchandises à destination de l'ensemble du corridor FCE, avec
-                    facturation et suivi d'acheminement.
+                    denrées et marchandises vers tout le corridor FCE avec suivi et facturation.
                   </p>
                 </div>
                 <Link
                   to="/a-propos"
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-violet-600 dark:text-violet-300 hover:underline"
                 >
                   En savoir plus sur la ligne <ArrowRightIcon size={15} />
                 </Link>
@@ -274,77 +320,25 @@ export default function Accueil() {
         </div>
       </section>
 
-      {/* 3-Step Bento Grid */}
-      <section className="space-y-6">
-        <div className="space-y-1.5">
-          <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            Comment réserver votre billet
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Un parcours direct en trois étapes, sans inscription préalable.
-          </p>
+      {/* Bandeau rapide de suivi */}
+      <Card className="flex flex-wrap items-center justify-between gap-4 p-5 sm:px-7">
+        <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
+          <ClockIcon size={16} className="text-violet-500 dark:text-violet-400 shrink-0" />
+          <span>Vous avez déjà un code RES-… ? Consultez son statut directement en ligne.</span>
         </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <Card className="p-6 space-y-2.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-primary">
-              01 · Choix du trajet
-            </div>
-            <h3 className="text-lg font-bold text-foreground">
-              Sélectionnez date, gares et classe
-            </h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Vérifiez en direct le nombre de places restantes pour le départ souhaité et
-              consultez le tarif calculé automatiquement selon la zone.
-            </p>
-          </Card>
-
-          <Card className="p-6 space-y-2.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-primary">
-              02 · Bon de réservation
-            </div>
-            <h3 className="text-lg font-bold text-foreground">
-              Obtenez votre référence RES-…
-            </h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Dès l'envoi, vous recevez un code unique et un bon imprimable indiquant le trajet,
-              le nombre de places et le montant à régler.
-            </p>
-          </Card>
-
-          <Card className="p-6 space-y-2.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-primary">
-              03 · Suivi & Guichet
-            </div>
-            <h3 className="text-lg font-bold text-foreground">
-              Retirez votre billet le jour du départ
-            </h3>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Suivez l'avancement de votre dossier à tout moment avec votre référence et votre
-              téléphone avant le retrait au guichet FCE.
-            </p>
-          </Card>
+        <div className="flex flex-wrap gap-2.5">
+          <Button asChild>
+            <Link to="/reserver">
+              <TicketIcon size={15} /> Réserver maintenant
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/reserver?onglet=suivi">
+              <SearchIcon size={15} /> Suivre ma réservation
+            </Link>
+          </Button>
         </div>
-
-        <Card className="flex flex-wrap items-center justify-between gap-4 p-5 sm:px-6">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <ClockIcon size={16} className="text-primary shrink-0" />
-            <span>Vous avez déjà un code RES-… ? Consultez son statut directement en ligne.</span>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            <Button asChild>
-              <Link to="/reserver">
-                <TicketIcon size={15} /> Réserver maintenant
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link to="/reserver?onglet=suivi">
-                <SearchIcon size={15} /> Suivre ma réservation
-              </Link>
-            </Button>
-          </div>
-        </Card>
-      </section>
+      </Card>
     </div>
   );
 }

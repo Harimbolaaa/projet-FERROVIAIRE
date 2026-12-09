@@ -73,7 +73,7 @@ function InfoBulle({ active, payload, dateLong }) {
     </div>
   );
   return (
-    <div className="rounded-2xl border border-slate-900/15 dark:border-white/15 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl p-3 text-xs shadow-2xl max-w-[340px]">
+    <div className="rounded-xl border border-slate-900/12 dark:border-white/[0.11] bg-white/92 dark:bg-[#0b0a18]/92 backdrop-blur-2xl p-3 text-xs shadow-2xl max-w-[340px]">
       <b className="text-foreground">{dateLong(d.name)}</b>
       <div className="mt-0.5 tabular-nums">
         Montant : <b>{formatNombre(d.montant)} Ar</b> · Passagers : <b>{formatNombre(d.passagers)}</b>

@@ -21,10 +21,10 @@ export default function PublicLayout() {
 
   const navLinkCls = ({ isActive }) =>
     cn(
-      "inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-150",
+      "relative inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-3 py-2 text-sm font-medium transition-colors duration-150",
       isActive
-        ? "bg-primary/15 text-primary border border-primary/25 shadow-sm"
-        : "text-muted-foreground hover:text-foreground hover:bg-slate-900/5 dark:hover:bg-white/10 border border-transparent"
+        ? "text-foreground font-semibold after:absolute after:inset-x-3 after:-bottom-[1px] after:h-[2px] after:rounded-full after:bg-gradient-to-r after:from-violet-500 after:to-indigo-500"
+        : "text-muted-foreground hover:text-foreground"
     );
 
   const mobileLinkCls = ({ isActive }) =>
@@ -32,17 +32,17 @@ export default function PublicLayout() {
       "flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors",
       isActive
         ? "bg-primary/15 text-primary border border-primary/25"
-        : "text-foreground hover:bg-slate-900/5 dark:hover:bg-white/10"
+        : "text-foreground hover:bg-slate-900/5 dark:hover:bg-white/[0.06]"
     );
 
   return (
     <div className="relative min-h-screen flex flex-col text-foreground">
       <AuroraBackground />
 
-      <header className="sticky top-0 z-40 border-b border-slate-900/10 dark:border-white/10 bg-white/70 dark:bg-[#050914]/65 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-slate-900/10 dark:border-white/[0.08] bg-white/75 dark:bg-[#070612]/70 backdrop-blur-2xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-3 whitespace-nowrap shrink-0" onClick={fermerMenu}>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-slate-900/10">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-slate-900/10">
               <img
                 src="/logo-fce.png"
                 alt="Logo officiel FCE depuis 1936"
@@ -54,17 +54,17 @@ export default function PublicLayout() {
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1.5" aria-label="Navigation principale">
+          <nav className="hidden md:flex items-center gap-3" aria-label="Navigation principale">
             <NavLink to="/" end className={navLinkCls}>
-              <HomeIcon size={15} />
+              <HomeIcon size={14} />
               <span>Accueil</span>
             </NavLink>
             <NavLink to="/a-propos" className={navLinkCls}>
-              <CompassIcon size={15} />
+              <CompassIcon size={14} />
               <span>À propos</span>
             </NavLink>
             <NavLink to="/reserver" className={navLinkCls}>
-              <TicketIcon size={15} />
+              <TicketIcon size={14} />
               <span>Réservation</span>
             </NavLink>
           </nav>
@@ -73,7 +73,7 @@ export default function PublicLayout() {
             <ThemeSwitch />
             <Button asChild size="sm" className="hidden sm:inline-flex">
               <Link to="/login">
-                <LoginIcon size={15} />
+                <LoginIcon size={14} />
                 <span>Se connecter</span>
               </Link>
             </Button>
@@ -92,7 +92,7 @@ export default function PublicLayout() {
         </div>
 
         {menuOpen && (
-          <div className="md:hidden border-t border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-[#050914]/90 backdrop-blur-xl">
+          <div className="md:hidden border-t border-slate-900/10 dark:border-white/[0.08] bg-white/90 dark:bg-[#070612]/95 backdrop-blur-2xl">
             <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-4 py-3">
               <NavLink to="/" end onClick={fermerMenu} className={mobileLinkCls}>
                 <HomeIcon size={16} /> Accueil
@@ -117,7 +117,7 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="mt-12 border-t border-slate-900/10 dark:border-white/10 bg-white/55 dark:bg-white/[0.03] backdrop-blur-lg">
+      <footer className="mt-12 border-t border-slate-900/10 dark:border-white/[0.08] bg-white/60 dark:bg-[#070612]/55 backdrop-blur-2xl">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-7 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div className="flex items-center gap-3.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-slate-900/10">
@@ -136,10 +136,10 @@ export default function PublicLayout() {
           </div>
 
           <div className="flex flex-wrap items-center gap-5 text-sm font-medium text-muted-foreground">
-            <Link to="/" className="hover:text-primary transition-colors">Accueil</Link>
-            <Link to="/a-propos" className="hover:text-primary transition-colors">À propos</Link>
-            <Link to="/reserver" className="hover:text-primary transition-colors">Réservation</Link>
-            <Link to="/login" className="hover:text-primary transition-colors">Se connecter</Link>
+            <Link to="/" className="hover:text-foreground transition-colors">Accueil</Link>
+            <Link to="/a-propos" className="hover:text-foreground transition-colors">À propos</Link>
+            <Link to="/reserver" className="hover:text-foreground transition-colors">Réservation</Link>
+            <Link to="/login" className="hover:text-foreground transition-colors">Se connecter</Link>
           </div>
 
           <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
