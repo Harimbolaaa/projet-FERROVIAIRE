@@ -2,6 +2,9 @@ import axios from "axios";
 
 const api = axios.create({
   baseURL: "/api",
+  headers: {
+    "Accept-Language": "fr-FR,fr;q=0.9",
+  },
 });
 
 api.interceptors.request.use((config) => {
