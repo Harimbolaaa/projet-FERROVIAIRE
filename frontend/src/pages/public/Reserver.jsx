@@ -13,6 +13,14 @@ import {
   numeroPourOperateur,
 } from "../../utils/paiement";
 import BonReservation from "../../components/BonReservation";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 import {
   PlusIcon,
   SearchIcon,
@@ -34,11 +42,11 @@ import {
 } from "../../components/Icons";
 
 const STATUT_INFO = {
-  en_attente: { label: "En attente de validation au guichet", cls: "en_attente" },
-  confirmee: { label: "Confirmée", cls: "confirmee" },
-  convertie: { label: "Billet émis", cls: "convertie" },
-  annulee: { label: "Annulée", cls: "annulee" },
-  expiree: { label: "Expirée", cls: "expiree" },
+  en_attente: { label: "En attente de validation au guichet", variant: "warning" },
+  confirmee: { label: "Confirmée", variant: "default" },
+  convertie: { label: "Billet émis", variant: "success" },
+  annulee: { label: "Annulée", variant: "destructive" },
+  expiree: { label: "Expirée", variant: "secondary" },
 };
 
 const nouveauForm = () => ({
@@ -224,155 +232,199 @@ export default function Reserver() {
   };
 
   return (
-    <div className="pub-container pub-reserver-wrap">
-      <div className="pub-reserver-banner">
-        <div className="pub-reserver-banner-copy">
-          <div className="pub-eyebrow" style={{ marginBottom: 8 }}>
-            <TicketIcon size={15} />
-            <span>Portail client FCE · Sans création de compte</span>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+      {/* Bento Banner */}
+      <Card className="overflow-hidden p-2.5">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7 p-4 sm:p-6 space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
+              <TicketIcon size={15} />
+              <span>Portail client FCE · Sans création de compte</span>
+            </div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+              Réservation de billets en ligne
+            </h1>
+            <p className="text-sm leading-relaxed text-muted-foreground max-w-2xl">
+              Réservez vos places à l'avance sur la ligne Fianarantsoa – Côte Est, réglez une avance
+              supérieure à 10% via Mobile Money et présentez votre référence pour validation au guichet.
+            </p>
           </div>
-          <h1>Réservation de billets en ligne</h1>
-          <p>
-            Réservez vos places à l'avance sur la ligne Fianarantsoa – Côte Est, réglez une avance
-            supérieure à 10% via Mobile Money et présentez votre référence pour validation au guichet.
-          </p>
-        </div>
-        <div className="pub-reserver-banner-photo">
-          <img
-            src="/images/gare-train-quai.jpg"
-            alt="Train FCE prêt au départ à la Gare FCE Fianarantsoa"
-          />
-        </div>
-      </div>
-
-      <div className="card" style={{ borderRadius: 16, padding: 24, marginBottom: 0 }}>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button
-              type="button"
-              className={onglet === "nouvelle" ? "btn" : "btn secondary"}
-              onClick={() => changerOnglet("nouvelle")}
-            >
-              <PlusIcon size={15} /> Nouvelle réservation
-            </button>
-            <button
-              type="button"
-              className={onglet === "suivi" ? "btn" : "btn secondary"}
-              onClick={() => changerOnglet("suivi")}
-            >
-              <SearchIcon size={15} /> Suivre ma réservation
-            </button>
+          <div className="lg:col-span-5 h-44 sm:h-52 overflow-hidden rounded-[1.25rem]">
+            <img
+              src="/images/gare-train-quai.jpg"
+              alt="Train FCE prêt au départ à la Gare FCE Fianarantsoa"
+              className="h-full w-full object-cover"
+            />
           </div>
-          <button
-            type="button"
-            className="btn secondary"
-            onClick={() =>
-              window.dispatchEvent(
-                new CustomEvent("fce:open-chat", {
-                  detail: { telephone: form.telephone || suiviTel || "" },
-                })
-              )
-            }
-          >
-            <MessageCircleIcon size={15} /> Réclamation / Contacter le caissier
-          </button>
         </div>
+      </Card>
 
-        {onglet === "nouvelle" && (
-          <>
+      {/* Main Glass Form Card */}
+      <Card className="p-5 sm:p-7">
+        <Tabs value={onglet} onValueChange={changerOnglet}>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <TabsList>
+              <TabsTrigger value="nouvelle">
+                <PlusIcon size={15} /> Nouvelle réservation
+              </TabsTrigger>
+              <TabsTrigger value="suivi">
+                <SearchIcon size={15} /> Suivre ma réservation
+              </TabsTrigger>
+            </TabsList>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("fce:open-chat", {
+                    detail: { telephone: form.telephone || suiviTel || "" },
+                  })
+                )
+              }
+            >
+              <MessageCircleIcon size={15} /> Réclamation / Contacter le caissier
+            </Button>
+          </div>
+
+          <TabsContent value="nouvelle" className="mt-0">
             {creee ? (
-              <div className="card" style={{ borderColor: "var(--success)", background: "var(--bg)", marginBottom: 0 }}>
-                <h3 style={{ color: "var(--success)" }}><CheckCircleIcon size={19} /> Demande de réservation enregistrée</h3>
-                <p className="hint" style={{ marginTop: 0 }}>
-                  Conservez précieusement votre référence pour le suivi et la vérification de votre paiement Mobile Money au guichet :
-                </p>
-                <div style={{ fontSize: 22, fontWeight: 800, color: "var(--primary)", marginBottom: 12 }}>
-                  {creee.reference}
-                </div>
-                <div className="grid grid-2" style={{ marginBottom: 14, fontSize: 13 }}>
-                  <div><strong>Client :</strong> {creee.nom_client} ({creee.telephone})</div>
-                  <div><strong>Trajet :</strong> {creee.gare_depart_nom} → {creee.gare_arrivee_nom}</div>
-                  <div><strong>Date de voyage :</strong> {formatDateFR(creee.date_voyage)} à {creee.heure_depart?.slice(0, 5)}</div>
-                  <div><strong>Catégorie / Places :</strong> {creee.tarif_categorie} × {creee.nombre_places}</div>
-                  <div>
-                    <strong>Paiement Mobile Money :</strong> {libelleModePaiement(creee.mode_paiement)} · Réf.{" "}
-                    <span className="pay-ref-code">{creee.reference_paiement}</span>
+              <Card className="border-emerald-500/35 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08]">
+                <CardContent className="p-6 space-y-4">
+                  <h3 className="flex items-center gap-2 text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                    <CheckCircleIcon size={20} /> Demande de réservation enregistrée
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Conservez précieusement votre référence pour le suivi et la vérification de votre paiement Mobile Money au guichet :
+                  </p>
+                  <div className="text-2xl font-extrabold tracking-tight text-primary tabular-nums">
+                    {creee.reference}
                   </div>
-                  <div>
-                    <strong>Total :</strong> {formatNombre(creee.montant_total)} Ar ·{" "}
-                    <strong>Avance déclarée :</strong> {formatNombre(creee.acompte)} Ar ·{" "}
-                    <strong>Reste au guichet :</strong>{" "}
-                    {formatNombre(Math.max(0, Number(creee.montant_total) - Number(creee.acompte)))} Ar
+                  <div className="grid grid-cols-1 gap-2.5 text-sm md:grid-cols-2">
+                    <div><strong>Client :</strong> {creee.nom_client} ({creee.telephone})</div>
+                    <div><strong>Trajet :</strong> {creee.gare_depart_nom} → {creee.gare_arrivee_nom}</div>
+                    <div><strong>Date de voyage :</strong> {formatDateFR(creee.date_voyage)} à {creee.heure_depart?.slice(0, 5)}</div>
+                    <div><strong>Catégorie / Places :</strong> {creee.tarif_categorie} × {creee.nombre_places}</div>
+                    <div>
+                      <strong>Paiement Mobile Money :</strong> {libelleModePaiement(creee.mode_paiement)} · Réf.{" "}
+                      <span className="font-mono font-bold text-primary">{creee.reference_paiement}</span>
+                    </div>
+                    <div className="tabular-nums">
+                      <strong>Total :</strong> {formatNombre(creee.montant_total)} Ar ·{" "}
+                      <strong>Avance déclarée :</strong> {formatNombre(creee.acompte)} Ar ·{" "}
+                      <strong>Reste au guichet :</strong>{" "}
+                      {formatNombre(Math.max(0, Number(creee.montant_total) - Number(creee.acompte)))} Ar
+                    </div>
+                    <div><strong>Statut :</strong> En attente de validation du paiement par le caissier</div>
                   </div>
-                  <div><strong>Statut :</strong> En attente de validation du paiement par le caissier</div>
-                </div>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <button type="button" className="btn" onClick={() => setBon(creee)}><PrintIcon size={15} /> Imprimer le bon de réservation</button>
-                  <button
-                    type="button"
-                    className="btn secondary"
-                    onClick={() => {
-                      setSuiviRef(creee.reference);
-                      setSuiviTel(creee.telephone);
-                      setSuiviRes(creee);
-                      changerOnglet("suivi");
-                    }}
-                  >
-                    <EyeIcon size={15} /> Voir le suivi
-                  </button>
-                  <button type="button" className="btn secondary" onClick={() => setCreee(null)}><PlusIcon size={15} /> Faire une autre demande</button>
-                </div>
-              </div>
+                  <div className="flex flex-wrap gap-2.5 pt-2">
+                    <Button type="button" onClick={() => setBon(creee)}>
+                      <PrintIcon size={15} /> Imprimer le bon de réservation
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setSuiviRef(creee.reference);
+                        setSuiviTel(creee.telephone);
+                        setSuiviRes(creee);
+                        changerOnglet("suivi");
+                      }}
+                    >
+                      <EyeIcon size={15} /> Voir le suivi
+                    </Button>
+                    <Button type="button" variant="outline" onClick={() => setCreee(null)}>
+                      <PlusIcon size={15} /> Faire une autre demande
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             ) : (
-              <form onSubmit={submit}>
-                {erreur && <div className="login-error"><AlertIcon size={16} /><span>{erreur}</span></div>}
-                <div className="grid grid-3">
-                  <div className="form-row">
-                    <label><CalendarIcon size={13} /> Date de voyage *</label>
-                    <input type="date" min={aujourdhui()} value={form.date_voyage} onChange={(e) => setForm({ ...form, date_voyage: e.target.value })} required />
+              <form onSubmit={submit} className="space-y-5">
+                {erreur && (
+                  <div className="flex items-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-300">
+                    <AlertIcon size={16} />
+                    <span>{erreur}</span>
                   </div>
-                  <div className="form-row">
-                    <label><MapPinIcon size={13} /> Gare de départ *</label>
-                    <select value={form.gare_depart_id} onChange={(e) => setForm({ ...form, gare_depart_id: e.target.value })} required>
+                )}
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  <div>
+                    <Label><CalendarIcon size={13} /> Date de voyage *</Label>
+                    <Input
+                      type="date"
+                      min={aujourdhui()}
+                      value={form.date_voyage}
+                      onChange={(e) => setForm({ ...form, date_voyage: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label><MapPinIcon size={13} /> Gare de départ *</Label>
+                    <Select
+                      value={form.gare_depart_id}
+                      onChange={(e) => setForm({ ...form, gare_depart_id: e.target.value })}
+                      required
+                    >
                       <option value="">-- Choisir --</option>
                       {infos.gares.map((g) => (
-                        <option key={g.id} value={g.id} disabled={memeId(g.id, form.gare_arrivee_id)}>{g.nom} ({g.code})</option>
+                        <option key={g.id} value={g.id} disabled={memeId(g.id, form.gare_arrivee_id)}>
+                          {g.nom} ({g.code})
+                        </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
-                  <div className="form-row">
-                    <label><MapPinIcon size={13} /> Gare d'arrivée *</label>
-                    <select value={form.gare_arrivee_id} onChange={(e) => setForm({ ...form, gare_arrivee_id: e.target.value })} required>
+                  <div>
+                    <Label><MapPinIcon size={13} /> Gare d'arrivée *</Label>
+                    <Select
+                      value={form.gare_arrivee_id}
+                      onChange={(e) => setForm({ ...form, gare_arrivee_id: e.target.value })}
+                      required
+                    >
                       <option value="">-- Choisir --</option>
                       {infos.gares.map((g) => (
-                        <option key={g.id} value={g.id} disabled={memeId(g.id, form.gare_depart_id)}>{g.nom} ({g.code})</option>
+                        <option key={g.id} value={g.id} disabled={memeId(g.id, form.gare_depart_id)}>
+                          {g.nom} ({g.code})
+                        </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 </div>
 
-                <div className="grid grid-4">
-                  <div className="form-row">
-                    <label>Catégorie *</label>
-                    <select value={tarif?.id ?? ""} onChange={(e) => setForm({ ...form, tarif_id: e.target.value })} required>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div>
+                    <Label>Catégorie *</Label>
+                    <Select
+                      value={tarif?.id ?? ""}
+                      onChange={(e) => setForm({ ...form, tarif_id: e.target.value })}
+                      required
+                    >
                       <option value="">-- Choisir --</option>
                       {tarifsDispo.map((t) => <option key={t.id} value={t.id}>{t.categorie}</option>)}
-                    </select>
+                    </Select>
                   </div>
-                  <div className="form-row">
-                    <label>Type de billet</label>
-                    <select value={form.billet} onChange={(e) => setForm({ ...form, billet: e.target.value })}>
+                  <div>
+                    <Label>Type de billet</Label>
+                    <Select value={form.billet} onChange={(e) => setForm({ ...form, billet: e.target.value })}>
                       <option value="FIXE">FIXE</option>
                       <option value="PPS">PPS</option>
-                    </select>
+                    </Select>
                   </div>
-                  <div className="form-row">
-                    <label>Nombre de places *</label>
-                    <input type="number" min="1" max={dispo ? Math.max(1, dispo.restantes_classe) : 50} step="1" value={form.nombre_places} onChange={(e) => setForm({ ...form, nombre_places: e.target.value })} required />
+                  <div>
+                    <Label>Nombre de places *</Label>
+                    <Input
+                      type="number"
+                      min="1"
+                      max={dispo ? Math.max(1, dispo.restantes_classe) : 50}
+                      step="1"
+                      value={form.nombre_places}
+                      onChange={(e) => setForm({ ...form, nombre_places: e.target.value })}
+                      required
+                    />
                   </div>
-                  <div className="form-row">
-                    <label>Places disponibles restantes</label>
-                    <input
+                  <div>
+                    <Label>Places disponibles restantes</Label>
+                    <Input
                       type="text"
                       readOnly
                       aria-label="Places disponibles restantes"
@@ -385,16 +437,23 @@ export default function Reserver() {
                               : `${dispo.restantes_classe} / ${dispo.capacite_classe} place(s)`
                             : "Chargement..."
                       }
-                      style={{
-                        fontWeight: 700,
-                        color: departBloque || placesInsuffisantes ? "var(--danger)" : "var(--success)",
-                      }}
+                      className={cn(
+                        "font-bold tabular-nums",
+                        departBloque || placesInsuffisantes
+                          ? "text-red-600 dark:text-red-400"
+                          : "text-emerald-600 dark:text-emerald-400"
+                      )}
                     />
                   </div>
                 </div>
 
                 {dispo && (
-                  <div className={placesInsuffisantes || departBloque ? "hint warning" : "hint"} style={{ marginBottom: 12 }}>
+                  <div
+                    className={cn(
+                      "text-xs font-medium",
+                      placesInsuffisantes || departBloque ? "text-red-600 dark:text-red-400" : "text-muted-foreground"
+                    )}
+                  >
                     {departBloque
                       ? `Départ du ${formatDateFR(form.date_voyage)} indisponible (statut : ${dispo.statut_depart}).`
                       : placesInsuffisantes
@@ -403,41 +462,61 @@ export default function Reserver() {
                   </div>
                 )}
 
-                <div className="grid grid-3">
-                  <div className="form-row">
-                    <label>Nom complet *</label>
-                    <input value={form.nom_client} onChange={(e) => setForm({ ...form, nom_client: e.target.value })} placeholder="Nom et prénom" required />
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                  <div>
+                    <Label>Nom complet *</Label>
+                    <Input
+                      value={form.nom_client}
+                      onChange={(e) => setForm({ ...form, nom_client: e.target.value })}
+                      placeholder="Nom et prénom"
+                      required
+                    />
                   </div>
-                  <div className="form-row">
-                    <label>Téléphone *</label>
-                    <input type="tel" value={form.telephone} onChange={(e) => setForm({ ...form, telephone: e.target.value })} placeholder="Ex: 034 00 000 00" required />
+                  <div>
+                    <Label>Téléphone *</Label>
+                    <Input
+                      type="tel"
+                      value={form.telephone}
+                      onChange={(e) => setForm({ ...form, telephone: e.target.value })}
+                      placeholder="Ex: 034 00 000 00"
+                      required
+                    />
                   </div>
-                  <div className="form-row">
-                    <label>N° CIN / Passeport (optionnel)</label>
-                    <input value={form.numero_cin} onChange={(e) => setForm({ ...form, numero_cin: e.target.value })} placeholder="Pièce d'identité" />
+                  <div>
+                    <Label>N° CIN / Passeport (optionnel)</Label>
+                    <Input
+                      value={form.numero_cin}
+                      onChange={(e) => setForm({ ...form, numero_cin: e.target.value })}
+                      placeholder="Pièce d'identité"
+                    />
                   </div>
                 </div>
 
-                <div className="form-row">
-                  <label>Remarque (optionnel)</label>
-                  <input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Précision utile pour le guichet..." />
+                <div>
+                  <Label>Remarque (optionnel)</Label>
+                  <Input
+                    value={form.notes}
+                    onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                    placeholder="Précision utile pour le guichet..."
+                  />
                 </div>
 
-                <div className="pay-panel">
-                  <div className="pay-panel-head">
-                    <div className="pay-panel-title">
-                      <SmartphoneIcon size={17} />
+                {/* Glassmorphic Mobile Money Bento Panel */}
+                <div className="rounded-3xl border border-slate-900/10 dark:border-white/10 bg-white/50 dark:bg-white/[0.04] backdrop-blur-md p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="inline-flex items-center gap-2 text-sm font-bold text-foreground">
+                      <SmartphoneIcon size={17} className="text-primary" />
                       <span>Paiement de l'avance (Mobile Money)</span>
                     </div>
-                    <span className="pay-panel-rule">
+                    <span className="text-xs font-semibold text-primary tabular-nums">
                       Avance minimale requise : &gt; 10%
                       {montantTotal !== null ? ` (plus de ${formatNombre(dixPourCent)} Ar)` : ""}
                     </span>
                   </div>
 
-                  <div className="form-row">
-                    <label>Type de paiement Mobile Money *</label>
-                    <div className="pay-methods-grid" role="group" aria-label="Type de paiement Mobile Money">
+                  <div>
+                    <Label>Type de paiement Mobile Money *</Label>
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-3" role="group" aria-label="Type de paiement Mobile Money">
                       {MODES_MOBILE_MONEY.map((m) => {
                         const actif = form.mode_paiement === m.id;
                         const num = numeroPourOperateur(m.id, infos.paiement_numeros);
@@ -445,19 +524,37 @@ export default function Reserver() {
                           <button
                             key={m.id}
                             type="button"
-                            className={"pay-method-btn" + (actif ? " active" : "")}
                             aria-pressed={actif}
                             onClick={() => setForm({ ...form, mode_paiement: m.id })}
+                            className={cn(
+                              "flex items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all duration-150 cursor-pointer backdrop-blur-md",
+                              actif
+                                ? "border-primary/60 bg-primary/12 shadow-md shadow-blue-600/15"
+                                : "border-slate-900/10 dark:border-white/10 bg-white/60 dark:bg-white/5 hover:border-primary/40"
+                            )}
                           >
-                            <span className="pay-method-left">
-                              <span className="pay-method-dot" style={{ background: m.couleur }} />
-                              <span>
-                                <span className="pay-method-name">{m.label}</span>
-                                <span className="pay-method-sub">Code {m.ussdMenu} · {m.prefixes}</span>
-                                {num && <span className="pay-method-phone">N° FCE : {num}</span>}
+                            <span className="flex items-start gap-2.5 min-w-0">
+                              <span
+                                className="mt-1 h-3 w-3 rounded-full shrink-0"
+                                style={{ background: m.couleur }}
+                              />
+                              <span className="flex flex-col min-w-0">
+                                <span className="text-sm font-bold text-foreground">{m.label}</span>
+                                <span className="text-[11px] text-muted-foreground">
+                                  Code {m.ussdMenu} · {m.prefixes}
+                                </span>
+                                {num && (
+                                  <span className="mt-0.5 text-xs font-semibold text-primary tabular-nums">
+                                    N° FCE : {num}
+                                  </span>
+                                )}
                               </span>
                             </span>
-                            {actif && <span className="pay-method-check"><CheckIcon size={16} /></span>}
+                            {actif && (
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                                <CheckIcon size={14} />
+                              </span>
+                            )}
                           </button>
                         );
                       })}
@@ -465,34 +562,37 @@ export default function Reserver() {
                   </div>
 
                   {modeActif ? (
-                    <div className="pay-guide-box" style={{ borderLeftColor: modeActif.couleur }}>
-                      <div className="pay-guide-head">
-                        <span className="pay-guide-title">
-                          <InfoIcon size={15} />
+                    <div className="rounded-2xl border border-slate-900/10 dark:border-white/12 bg-white/70 dark:bg-white/5 p-4 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-foreground">
+                          <InfoIcon size={15} className="text-primary" />
                           <span>Instructions de transfert {modeActif.label} ({modeActif.operateur})</span>
                         </span>
-                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                          <span className="pay-ussd-chip">Menu : {modeActif.ussdMenu}</span>
+                        <div className="flex flex-wrap gap-2 text-xs font-mono text-muted-foreground">
+                          <span>Menu : {modeActif.ussdMenu}</span>
                           {modeActif.ussdRaccourci !== modeActif.ussdMenu && (
-                            <span className="pay-ussd-chip">Raccourci : {modeActif.ussdRaccourci}</span>
+                            <span>· Raccourci : {modeActif.ussdRaccourci}</span>
                           )}
                         </div>
                       </div>
-                      <div className="pay-guide-number-row">
-                        <PhoneIcon size={14} />
-                        <span>Numéro {modeActif.label} FCE à créditer :</span>
-                        <span className="pay-guide-number">{numeroActif || "Non configuré"}</span>
+                      <div className="flex flex-wrap items-center gap-2 text-sm">
+                        <PhoneIcon size={14} className="text-primary" />
+                        <span className="text-muted-foreground">Numéro {modeActif.label} FCE à créditer :</span>
+                        <span className="font-mono font-extrabold text-foreground">
+                          {numeroActif || "Non configuré"}
+                        </span>
                         {numeroActif && (
-                          <button
+                          <Button
                             type="button"
-                            className="btn sm secondary"
+                            variant="outline"
+                            size="sm"
                             onClick={() => copierNumero(numeroActif, modeActif.label)}
                           >
                             <CopyIcon size={12} /> Copier
-                          </button>
+                          </Button>
                         )}
                       </div>
-                      <ol className="pay-guide-steps">
+                      <ol className="list-decimal pl-5 space-y-1 text-xs text-muted-foreground">
                         {modeActif.etapes(
                           numeroActif || "numéro FCE configuré",
                           avanceValide
@@ -506,15 +606,15 @@ export default function Reserver() {
                       </ol>
                     </div>
                   ) : (
-                    <div className="hint" style={{ marginBottom: 14 }}>
+                    <div className="text-xs text-muted-foreground">
                       Sélectionnez MVola, Orange Money ou Airtel Money ci-dessus pour afficher le numéro destinataire FCE et les étapes USSD du transfert.
                     </div>
                   )}
 
-                  <div className="grid grid-2">
-                    <div className="form-row" style={{ marginBottom: 0 }}>
-                      <label><WalletIcon size={13} /> Montant d'avance payé (Ar) *</label>
-                      <input
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label><WalletIcon size={13} /> Montant d'avance payé (Ar) *</Label>
+                      <Input
                         type="number"
                         min={montantTotal ? minStrict : 1}
                         max={montantTotal || undefined}
@@ -526,23 +626,23 @@ export default function Reserver() {
                       />
                       {montantTotal !== null && (
                         <>
-                          <div className="pay-preset-row">
-                            <button type="button" className="pay-preset-btn" onClick={() => appliquerPourcentage(20)}>20%</button>
-                            <button type="button" className="pay-preset-btn" onClick={() => appliquerPourcentage(50)}>50%</button>
-                            <button type="button" className="pay-preset-btn" onClick={() => appliquerPourcentage(100)}>100% (Total)</button>
+                          <div className="flex flex-wrap gap-2">
+                            <Button type="button" variant="outline" size="sm" onClick={() => appliquerPourcentage(20)}>20%</Button>
+                            <Button type="button" variant="outline" size="sm" onClick={() => appliquerPourcentage(50)}>50%</Button>
+                            <Button type="button" variant="outline" size="sm" onClick={() => appliquerPourcentage(100)}>100% (Total)</Button>
                           </div>
                           {form.acompte !== "" && !avanceValide ? (
-                            <div className="hint warning" style={{ marginTop: 6 }}>
+                            <div className="text-xs font-medium text-red-600 dark:text-red-400">
                               {avanceSaisie > montantTotal
                                 ? `L'avance ne peut pas dépasser le montant total (${formatNombre(montantTotal)} Ar).`
                                 : `L'avance doit être strictement supérieure à 10% (${formatNombre(dixPourCent)} Ar).`}
                             </div>
                           ) : form.acompte !== "" && avanceValide ? (
-                            <div className="hint" style={{ marginTop: 6, color: "var(--success)" }}>
+                            <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">
                               Avance de {pctAvance}% valide · Reste à payer au guichet : <strong>{formatNombre(resteAPayer)} Ar</strong>
                             </div>
                           ) : (
-                            <div className="hint" style={{ marginTop: 6 }}>
+                            <div className="text-xs text-muted-foreground tabular-nums">
                               Total : {formatNombre(montantTotal)} Ar · Minimum strict (&gt; 10%) : plus de {formatNombre(dixPourCent)} Ar.
                             </div>
                           )}
@@ -550,9 +650,9 @@ export default function Reserver() {
                       )}
                     </div>
 
-                    <div className="form-row" style={{ marginBottom: 0 }}>
-                      <label><TicketIcon size={13} /> Référence de transaction Mobile Money *</label>
-                      <input
+                    <div className="space-y-2">
+                      <Label><TicketIcon size={13} /> Référence de transaction Mobile Money *</Label>
+                      <Input
                         value={form.reference_paiement}
                         onChange={(e) => setForm({ ...form, reference_paiement: e.target.value })}
                         placeholder={
@@ -566,66 +666,82 @@ export default function Reserver() {
                         maxLength={80}
                         required
                       />
-                      <div className="hint" style={{ marginTop: 6 }}>
+                      <div className="text-xs text-muted-foreground">
                         Indiquez l'identifiant reçu par SMS après votre transfert. Il sera vérifié par le caissier pour valider la réservation.
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="form-actions">
-                  <div className="form-hints">
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                  <div className="text-sm text-muted-foreground tabular-nums">
                     {tarif && montantTotal !== null && (
-                      <div className="hint">
-                        {zone ? `Zone ${zone.numero} · ` : ""}{tarif.categorie} : {formatNombre(prixUnit)} Ar × {Number(form.nombre_places) || 0} = <strong>{formatNombre(montantTotal)} Ar</strong>
+                      <span>
+                        {zone ? `Zone ${zone.numero} · ` : ""}{tarif.categorie} : {formatNombre(prixUnit)} Ar × {Number(form.nombre_places) || 0} = <strong className="text-foreground">{formatNombre(montantTotal)} Ar</strong>
                         {avanceValide ? ` · Avance : ${formatNombre(avanceSaisie)} Ar · Reste au guichet : ${formatNombre(resteAPayer)} Ar` : ""}
-                      </div>
+                      </span>
                     )}
                   </div>
-                  <button
+                  <Button
                     type="submit"
-                    className="btn"
+                    size="lg"
                     disabled={envoi || montantTotal === null || (dispo && (dispo.restantes_classe < (Number(form.nombre_places) || 1) || ["annule", "complet", "parti"].includes(dispo.statut_depart)))}
                   >
                     <SendIcon size={15} /> {envoi ? "Envoi..." : "Envoyer ma demande"}
-                  </button>
+                  </Button>
                 </div>
               </form>
             )}
-          </>
-        )}
+          </TabsContent>
 
-        {onglet === "suivi" && (
-          <div>
-            <form onSubmit={rechercherSuivi} style={{ marginBottom: 16 }}>
-              <div className="grid grid-3" style={{ alignItems: "end" }}>
-                <div className="form-row" style={{ marginBottom: 0 }}>
-                  <label>Code de référence *</label>
-                  <input value={suiviRef} onChange={(e) => setSuiviRef(e.target.value)} placeholder="RES-..." required />
-                </div>
-                <div className="form-row" style={{ marginBottom: 0 }}>
-                  <label>Téléphone *</label>
-                  <input type="tel" value={suiviTel} onChange={(e) => setSuiviTel(e.target.value)} placeholder="Téléphone utilisé" required />
+          <TabsContent value="suivi" className="mt-0 space-y-5">
+            <form onSubmit={rechercherSuivi}>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:items-end">
+                <div>
+                  <Label>Code de référence *</Label>
+                  <Input
+                    value={suiviRef}
+                    onChange={(e) => setSuiviRef(e.target.value)}
+                    placeholder="RES-..."
+                    required
+                  />
                 </div>
                 <div>
-                  <button type="submit" className="btn" disabled={suiviBusy} style={{ width: "100%" }}>
+                  <Label>Téléphone *</Label>
+                  <Input
+                    type="tel"
+                    value={suiviTel}
+                    onChange={(e) => setSuiviTel(e.target.value)}
+                    placeholder="Téléphone utilisé"
+                    required
+                  />
+                </div>
+                <div>
+                  <Button type="submit" disabled={suiviBusy} className="w-full">
                     <SearchIcon size={15} /> {suiviBusy ? "Recherche..." : "Vérifier le statut"}
-                  </button>
+                  </Button>
                 </div>
               </div>
             </form>
 
-            {suiviErr && <div className="login-error"><AlertIcon size={16} /><span>{suiviErr}</span></div>}
+            {suiviErr && (
+              <div className="flex items-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-600 dark:text-red-300">
+                <AlertIcon size={16} />
+                <span>{suiviErr}</span>
+              </div>
+            )}
 
             {suiviRes && (
-              <div className="card" style={{ background: "var(--bg)", marginBottom: 0 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-                  <strong className="icon-inline" style={{ fontSize: 16 }}><TicketIcon size={16} /> {suiviRes.reference}</strong>
-                  <span className={"statut " + (STATUT_INFO[suiviRes.statut]?.cls || "")}>
+              <Card className="bg-white/50 dark:bg-white/[0.04] p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong className="inline-flex items-center gap-2 text-base font-bold text-foreground">
+                    <TicketIcon size={16} className="text-primary" /> {suiviRes.reference}
+                  </strong>
+                  <Badge variant={STATUT_INFO[suiviRes.statut]?.variant || "secondary"}>
                     {STATUT_INFO[suiviRes.statut]?.label || suiviRes.statut}
-                  </span>
+                  </Badge>
                 </div>
-                <div className="grid grid-2" style={{ fontSize: 13 }}>
+                <div className="grid grid-cols-1 gap-2.5 text-sm md:grid-cols-2 tabular-nums">
                   <div><strong>Client :</strong> {suiviRes.nom_client} ({suiviRes.telephone})</div>
                   <div><strong>Trajet :</strong> {suiviRes.gare_depart_nom} → {suiviRes.gare_arrivee_nom}</div>
                   <div><strong>Date de voyage :</strong> {formatDateFR(suiviRes.date_voyage)} à {suiviRes.heure_depart?.slice(0, 5)}</div>
@@ -635,24 +751,30 @@ export default function Reserver() {
                   <div>
                     <strong>Paiement :</strong> {libelleModePaiement(suiviRes.mode_paiement)}
                     {suiviRes.reference_paiement ? (
-                      <> · Réf. <span className="pay-ref-code">{suiviRes.reference_paiement}</span></>
+                      <> · Réf. <span className="font-mono font-bold text-primary">{suiviRes.reference_paiement}</span></>
                     ) : null}
                   </div>
-                  <div>
-                    <strong>Validation caissier :</strong>{" "}
-                    {suiviRes.paiement_verifie
-                      ? <span className="pay-badge-ok"><CheckCircleIcon size={13} /> Transaction validée</span>
-                      : <span className="pay-badge-wait">En attente de vérification</span>}
+                  <div className="flex items-center gap-1.5">
+                    <strong>Validation caissier :</strong>
+                    {suiviRes.paiement_verifie ? (
+                      <Badge variant="success">
+                        <CheckCircleIcon size={12} /> Transaction validée
+                      </Badge>
+                    ) : (
+                      <Badge variant="warning">En attente de vérification</Badge>
+                    )}
                   </div>
                 </div>
-                <div style={{ marginTop: 12 }}>
-                  <button type="button" className="btn sm" onClick={() => setBon(suiviRes)}><PrintIcon size={14} /> Imprimer le bon</button>
+                <div>
+                  <Button type="button" size="sm" onClick={() => setBon(suiviRes)}>
+                    <PrintIcon size={14} /> Imprimer le bon
+                  </Button>
                 </div>
-              </div>
+              </Card>
             )}
-          </div>
-        )}
-      </div>
+          </TabsContent>
+        </Tabs>
+      </Card>
 
       {bon && <BonReservation reservation={bon} onClose={() => setBon(null)} />}
     </div>

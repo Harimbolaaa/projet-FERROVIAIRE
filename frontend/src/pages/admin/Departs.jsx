@@ -5,6 +5,13 @@ import { useApi, useStatus } from "../../hooks";
 import { aujourdhui, formatDateFR } from "../../utils/dates";
 import StatusMessage from "../../components/StatusMessage";
 import Pagination from "../../components/Pagination";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   ClockIcon,
   SettingsIcon,
@@ -149,180 +156,233 @@ export default function Departs() {
   const rest2Preview = Math.max(0, (Number(form.capacite_2eme) || 0) - occ2);
 
   return (
-    <div>
+    <div className="space-y-5">
       <div className="topbar">
-        <h1><ClockIcon size={22} /> Configuration Mobile Money, Places & Départs</h1>
+        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
+          <ClockIcon size={22} className="text-primary" /> Configuration Mobile Money, Places &amp; Départs
+        </h1>
       </div>
 
-      <div className="grid grid-2">
-        <div className="card">
-          <h3><SettingsIcon size={17} /> Configuration Mobile Money & Capacités par défaut</h3>
-          <form onSubmit={enregistrerConfig}>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, marginBottom: 8, color: "var(--primary)" }}>
-              <SmartphoneIcon size={15} />
-              <span>Numéros Mobile Money FCE (affichés aux clients sur /reserver)</span>
-            </div>
-            <div className="grid grid-3">
-              <div className="form-row">
-                <label>Numéro MVola *</label>
-                <input
-                  value={cfg.numero_mvola || ""}
-                  onChange={(e) => setCfg({ ...cfg, numero_mvola: e.target.value })}
-                  placeholder="034 00 000 00"
-                  required
-                />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <SettingsIcon size={17} className="text-primary" /> Configuration Mobile Money &amp; Capacités par défaut
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={enregistrerConfig} className="space-y-4">
+              <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
+                <SmartphoneIcon size={15} />
+                <span>Numéros Mobile Money FCE (affichés aux clients sur /reserver)</span>
               </div>
-              <div className="form-row">
-                <label>Numéro Orange Money *</label>
-                <input
-                  value={cfg.numero_orange_money || ""}
-                  onChange={(e) => setCfg({ ...cfg, numero_orange_money: e.target.value })}
-                  placeholder="032 00 000 00"
-                  required
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <Label>Numéro MVola *</Label>
+                  <Input
+                    value={cfg.numero_mvola || ""}
+                    onChange={(e) => setCfg({ ...cfg, numero_mvola: e.target.value })}
+                    placeholder="034 00 000 00"
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Numéro Orange Money *</Label>
+                  <Input
+                    value={cfg.numero_orange_money || ""}
+                    onChange={(e) => setCfg({ ...cfg, numero_orange_money: e.target.value })}
+                    placeholder="032 00 000 00"
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Numéro Airtel Money *</Label>
+                  <Input
+                    value={cfg.numero_airtel_money || ""}
+                    onChange={(e) => setCfg({ ...cfg, numero_airtel_money: e.target.value })}
+                    placeholder="033 00 000 00"
+                    required
+                  />
+                </div>
               </div>
-              <div className="form-row">
-                <label>Numéro Airtel Money *</label>
-                <input
-                  value={cfg.numero_airtel_money || ""}
-                  onChange={(e) => setCfg({ ...cfg, numero_airtel_money: e.target.value })}
-                  placeholder="033 00 000 00"
-                  required
-                />
-              </div>
-            </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, margin: "4px 0 8px", color: "var(--text)" }}>
-              <TrainIcon size={15} />
-              <span>Nombre de places disponibles par défaut</span>
-            </div>
-            <div className="grid grid-3">
-              <div className="form-row">
-                <label>Places 1ère classe *</label>
-                <input type="number" min="1" value={cfg.capacite_1ere_defaut} onChange={(e) => setCfg({ ...cfg, capacite_1ere_defaut: e.target.value })} required />
+              <div className="flex items-center gap-2 text-xs font-bold text-foreground uppercase tracking-wider pt-1">
+                <TrainIcon size={15} className="text-primary" />
+                <span>Nombre de places disponibles par défaut</span>
               </div>
-              <div className="form-row">
-                <label>Places 2ème classe *</label>
-                <input type="number" min="1" value={cfg.capacite_2eme_defaut} onChange={(e) => setCfg({ ...cfg, capacite_2eme_defaut: e.target.value })} required />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <Label>Places 1ère classe *</Label>
+                  <Input type="number" min="1" value={cfg.capacite_1ere_defaut} onChange={(e) => setCfg({ ...cfg, capacite_1ere_defaut: e.target.value })} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Places 2ème classe *</Label>
+                  <Input type="number" min="1" value={cfg.capacite_2eme_defaut} onChange={(e) => setCfg({ ...cfg, capacite_2eme_defaut: e.target.value })} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Expiration auto (heures)</Label>
+                  <Input type="number" min="1" value={cfg.delai_expiration_heures} onChange={(e) => setCfg({ ...cfg, delai_expiration_heures: e.target.value })} required />
+                </div>
               </div>
-              <div className="form-row">
-                <label>Expiration auto (heures)</label>
-                <input type="number" min="1" value={cfg.delai_expiration_heures} onChange={(e) => setCfg({ ...cfg, delai_expiration_heures: e.target.value })} required />
-              </div>
-            </div>
-            <button type="submit" className="btn sm"><SaveIcon size={14} /> Enregistrer la configuration</button>
-          </form>
-        </div>
+              <Button type="submit" size="sm">
+                <SaveIcon size={14} /> Enregistrer la configuration
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
 
-        <div className="card" style={editing ? { border: "2px solid var(--primary)" } : undefined}>
-          <h3>{editing ? <><EditIcon size={17} /> Modifier le départ</> : <><CalendarIcon size={17} /> Ajuster les places d'une date / départ</>}</h3>
-          <form onSubmit={submit}>
-            <div className="grid grid-3">
-              <div className="form-row"><label>Date *</label><input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required /></div>
-              <div className="form-row"><label>Heure</label><input type="time" value={form.heure} onChange={(e) => setForm({ ...form, heure: e.target.value })} required /></div>
-              <div className="form-row">
-                <label>Sens</label>
-                <select value={form.sens} onChange={(e) => setForm({ ...form, sens: e.target.value })}>
-                  <option value="Fianarantsoa → Manakara">Fianarantsoa → Manakara</option>
-                  <option value="Manakara → Fianarantsoa">Manakara → Fianarantsoa</option>
-                </select>
+        <Card className={editing ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              {editing ? <><EditIcon size={17} className="text-primary" /> Modifier le départ</> : <><CalendarIcon size={17} className="text-primary" /> Ajuster les places d&apos;une date / départ</>}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={submit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <Label>Date *</Label>
+                  <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Heure</Label>
+                  <Input type="time" value={form.heure} onChange={(e) => setForm({ ...form, heure: e.target.value })} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Sens</Label>
+                  <Select value={form.sens} onChange={(e) => setForm({ ...form, sens: e.target.value })}>
+                    <option value="Fianarantsoa → Manakara">Fianarantsoa → Manakara</option>
+                    <option value="Manakara → Fianarantsoa">Manakara → Fianarantsoa</option>
+                  </Select>
+                </div>
               </div>
-            </div>
-            <div className="grid grid-3">
-              <div className="form-row">
-                <label>Places 1ère / Résa</label>
-                <input type="number" min="1" value={form.capacite_1ere} onChange={(e) => setForm({ ...form, capacite_1ere: e.target.value })} required />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <Label>Places 1ère / Résa</Label>
+                  <Input type="number" min="1" value={form.capacite_1ere} onChange={(e) => setForm({ ...form, capacite_1ere: e.target.value })} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Places 2ème classe</Label>
+                  <Input type="number" min="1" value={form.capacite_2eme} onChange={(e) => setForm({ ...form, capacite_2eme: e.target.value })} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Statut</Label>
+                  <Select value={form.statut} onChange={(e) => setForm({ ...form, statut: e.target.value })}>
+                    {Object.entries(STATUT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  </Select>
+                </div>
               </div>
-              <div className="form-row">
-                <label>Places 2ème classe</label>
-                <input type="number" min="1" value={form.capacite_2eme} onChange={(e) => setForm({ ...form, capacite_2eme: e.target.value })} required />
-              </div>
-              <div className="form-row">
-                <label>Statut</label>
-                <select value={form.statut} onChange={(e) => setForm({ ...form, statut: e.target.value })}>
-                  {Object.entries(STATUT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </select>
-              </div>
-            </div>
-            {dispoForm && (
-              <div className="hint" style={{ marginBottom: 10 }}>
-                Le {formatDateFR(form.date)} — Occupées : 1ère (<strong>{occ1}</strong>), 2ème (<strong>{occ2}</strong>) · Places disponibles restantes résultantes : 1ère (<strong>{rest1Preview}</strong>), 2ème (<strong>{rest2Preview}</strong>).
-              </div>
-            )}
-            <div style={{ display: "flex", gap: 6 }}>
-              <button type="submit" className="btn sm">{editing ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> Ajouter / Appliquer</>}</button>
-              {editing && <button type="button" className="btn sm secondary" onClick={reset}><XIcon size={14} /> Annuler</button>}
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <div className="card">
-        <h3><TrainIcon size={17} /> Départs programmés et remplissage en temps réel ({rows.length})</h3>
-        {departsApi.error && <div className="hint warning">{departsApi.error}</div>}
-        <div style={{ overflowX: "auto" }}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Heure</th>
-                <th>Sens</th>
-                <th>1ère / Résa (Occ. / Cap.)</th>
-                <th>Restantes 1ère</th>
-                <th>2ème classe (Occ. / Cap.)</th>
-                <th>Restantes 2ème</th>
-                <th>Statut</th>
-                <th style={{ textAlign: "right" }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 && (
-                <tr><td colSpan={9} style={{ color: "var(--muted)" }}>{departsApi.loading ? "Chargement..." : "Aucun départ spécifique programmé (les capacités par défaut s'appliquent)."}</td></tr>
+              {dispoForm && (
+                <div className="hint rounded-xl border border-slate-900/10 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.04] px-3.5 py-2.5 text-xs">
+                  Le {formatDateFR(form.date)} — Occupées : 1ère (<strong className="tabular-nums">{occ1}</strong>), 2ème (<strong className="tabular-nums">{occ2}</strong>) · Places disponibles restantes résultantes : 1ère (<strong className="tabular-nums">{rest1Preview}</strong>), 2ème (<strong className="tabular-nums">{rest2Preview}</strong>).
+                </div>
               )}
-              {pageRows.map((d) => (
-                <tr key={d.id} style={editing === d.id ? { background: "var(--primary-soft)" } : undefined}>
-                  <td><strong>{formatDateFR(d.date)}</strong></td>
-                  <td>{d.heure?.slice(0, 5)}</td>
-                  <td>{d.sens}</td>
-                  <td>{d.occupees_1ere} / {d.capacite_1ere} <span className="hint">({d.reservees_1ere} rés. + {d.vendues_1ere} bil.)</span></td>
-                  <td><strong>{d.restantes_1ere}</strong></td>
-                  <td>{d.occupees_2eme} / {d.capacite_2eme} <span className="hint">({d.reservees_2eme} rés. + {d.vendues_2eme} bil.)</span></td>
-                  <td><strong>{d.restantes_2eme}</strong></td>
-                  <td>
-                    <select className="statut" value={d.statut} onChange={(e) => changerStatut(d, e.target.value)}>
-                      {Object.entries(STATUT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                    </select>
-                  </td>
-                  <td className="actions">
-                    <button
-                      type="button"
-                      className="btn sm"
-                      onClick={() => {
-                        setEditing(d.id);
-                        setForm({
-                          date: d.date,
-                          heure: d.heure?.slice(0, 5) || "07:00",
-                          sens: d.sens,
-                          capacite_1ere: d.capacite_1ere,
-                          capacite_2eme: d.capacite_2eme,
-                          statut: d.statut,
-                          notes: d.notes || "",
-                        });
-                      }}
-                    >
-                      <EditIcon size={13} /> Modifier
-                    </button>
-                    {isAdmin && (
-                      <button type="button" className="btn sm danger" onClick={() => supprimer(d)}><TrashIcon size={13} /> Suppr</button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <Pagination page={safePage} limit={LIMIT} total={rows.length} onChange={setPage} />
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" size="sm">
+                  {editing ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> Ajouter / Appliquer</>}
+                </Button>
+                {editing && (
+                  <Button type="button" variant="outline" size="sm" onClick={reset}>
+                    <XIcon size={14} /> Annuler
+                  </Button>
+                )}
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <TrainIcon size={17} className="text-primary" /> Départs programmés et remplissage en temps réel
+          </CardTitle>
+          <Badge variant="outline" className="tabular-nums">{rows.length}</Badge>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {departsApi.error && <div className="hint warning">{departsApi.error}</div>}
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Heure</TableHead>
+                  <TableHead>Sens</TableHead>
+                  <TableHead>1ère / Résa (Occ. / Cap.)</TableHead>
+                  <TableHead>Restantes 1ère</TableHead>
+                  <TableHead>2ème classe (Occ. / Cap.)</TableHead>
+                  <TableHead>Restantes 2ème</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={9} className="text-muted-foreground">
+                      {departsApi.loading ? "Chargement..." : "Aucun départ spécifique programmé (les capacités par défaut s'appliquent)."}
+                    </TableCell>
+                  </TableRow>
+                )}
+                {pageRows.map((d) => (
+                  <TableRow key={d.id} className={editing === d.id ? "bg-primary/10" : undefined}>
+                    <TableCell className="font-semibold tabular-nums">{formatDateFR(d.date)}</TableCell>
+                    <TableCell className="tabular-nums">{d.heure?.slice(0, 5)}</TableCell>
+                    <TableCell>{d.sens}</TableCell>
+                    <TableCell className="tabular-nums">
+                      {d.occupees_1ere} / {d.capacite_1ere}{" "}
+                      <span className="hint">({d.reservees_1ere} rés. + {d.vendues_1ere} bil.)</span>
+                    </TableCell>
+                    <TableCell className="font-bold tabular-nums">{d.restantes_1ere}</TableCell>
+                    <TableCell className="tabular-nums">
+                      {d.occupees_2eme} / {d.capacite_2eme}{" "}
+                      <span className="hint">({d.reservees_2eme} rés. + {d.vendues_2eme} bil.)</span>
+                    </TableCell>
+                    <TableCell className="font-bold tabular-nums">{d.restantes_2eme}</TableCell>
+                    <TableCell>
+                      <Select
+                        className="h-8 text-xs w-auto min-w-[110px]"
+                        value={d.statut}
+                        onChange={(e) => changerStatut(d, e.target.value)}
+                      >
+                        {Object.entries(STATUT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                      </Select>
+                    </TableCell>
+                    <TableCell className="text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
+                        <Button
+                          type="button"
+                          size="xs"
+                          onClick={() => {
+                            setEditing(d.id);
+                            setForm({
+                              date: d.date,
+                              heure: d.heure?.slice(0, 5) || "07:00",
+                              sens: d.sens,
+                              capacite_1ere: d.capacite_1ere,
+                              capacite_2eme: d.capacite_2eme,
+                              statut: d.statut,
+                              notes: d.notes || "",
+                            });
+                          }}
+                        >
+                          <EditIcon size={13} /> Modifier
+                        </Button>
+                        {isAdmin && (
+                          <Button type="button" size="xs" variant="destructive" onClick={() => supprimer(d)}>
+                            <TrashIcon size={13} /> Suppr
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <Pagination page={safePage} limit={LIMIT} total={rows.length} onChange={setPage} />
+        </CardContent>
+      </Card>
 
       <StatusMessage status={status} onClose={fermer} />
     </div>

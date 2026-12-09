@@ -3,6 +3,11 @@ import api from "../../api";
 import { useApi, useDebounce } from "../../hooks";
 import { formatNombre } from "../../utils/dates";
 import Pagination from "../../components/Pagination";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { HistoryIcon, SearchIcon, TicketIcon, UsersIcon, WalletIcon } from "../../components/Icons";
 
 const LIMIT = 15;
@@ -16,7 +21,6 @@ export default function Historique() {
     api.get("/users/noms").then((r) => setCaissiers(r.data)).catch(() => {});
   }, []);
 
-  // Les filtres s'appliquent dès la saisie, comme sur la page d'ajout.
   const changer = (patch) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
   const nom = useDebounce(filters.nom);
   const params = useMemo(() => {
@@ -28,82 +32,121 @@ export default function Historique() {
     return p;
   }, [filters.from, filters.to, filters.caissier, nom, page]);
 
-  // Le serveur renvoie une page de lignes et les totaux de toute la sélection.
   const { data, loading, error } = useApi("/passagers", params);
   const rows = data?.rows || [];
   const total = data?.total || 0;
 
   return (
-    <div>
-      <div className="topbar"><h1><HistoryIcon size={22} /> Historique des billets</h1></div>
-      <div className="card">
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
-          <div className="form-row"><label>Du</label><input type="date" value={filters.from} max={filters.to || undefined} onChange={(e) => changer({ from: e.target.value })} /></div>
-          <div className="form-row"><label>Au</label><input type="date" value={filters.to} min={filters.from || undefined} onChange={(e) => changer({ to: e.target.value })} /></div>
-          <div className="form-row" style={{ minWidth: 220 }}>
-            <label>Nom du passager ou téléphone</label>
-            <div className="input-icon-wrap">
-              <SearchIcon size={15} />
-              <input value={filters.nom} onChange={(e) => changer({ nom: e.target.value })} placeholder="Rechercher..." />
-            </div>
-          </div>
-          <div className="form-row" style={{ minWidth: 160 }}>
-            <label>Caissier</label>
-            <select value={filters.caissier} onChange={(e) => changer({ caissier: e.target.value })}>
-              <option value="">Tous</option>
-              {caissiers.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
-            </select>
-          </div>
-        </div>
-        {error && <div className="hint warning">{error}</div>}
-        <div className="grid grid-3" style={{ marginBottom: 12 }}>
-          <div className="card">
-            <div className="stat-head">
-              <div><div className="stat">{total.toLocaleString("fr-FR")}</div><div className="stat-label">Billets</div></div>
-              <div className="stat-badge"><TicketIcon size={18} /></div>
-            </div>
-          </div>
-          <div className="card">
-            <div className="stat-head">
-              <div><div className="stat">{formatNombre(data?.totalPassagers)}</div><div className="stat-label">Total passagers</div></div>
-              <div className="stat-badge success"><UsersIcon size={18} /></div>
-            </div>
-          </div>
-          <div className="card">
-            <div className="stat-head">
-              <div><div className="stat">{formatNombre(data?.totalMontant)}</div><div className="stat-label">Bilan (montant total)</div></div>
-              <div className="stat-badge orange"><WalletIcon size={18} /></div>
-            </div>
-          </div>
-        </div>
-        <div style={{ overflowX: "auto" }}>
-          <table className="table">
-            <thead>
-              <tr><th>Date</th><th>Heure</th><th>Nom passager</th><th>Départ</th><th>Arrivée</th><th>Zone</th><th>Tarif</th><th>Nombre</th><th>Montant</th><th>Caissier</th></tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 && (
-                <tr><td colSpan={10} style={{ color: "var(--muted)" }}>{loading ? "Chargement..." : "Aucune réservation pour ces critères."}</td></tr>
-              )}
-              {rows.map(r => (
-                <tr key={r.id}>
-                  <td>{r.date?.slice(0, 10)}</td>
-                  <td>{r.heure || "-"}</td>
-                  <td>{r.nom_passager || "-"}</td>
-                  <td>{r.gare_depart_nom || "-"}</td>
-                  <td>{r.gare_arrivee_nom || "-"}</td>
-                  <td>{r.zone_numero ? "Zone " + r.zone_numero : "-"}</td>
-                  <td>{r.tarif_categorie || "-"}</td>
-                  <td>{r.nombre}</td>
-                  <td>{formatNombre(r.montant)}</td>
-                  <td>{r.caissier_nom || "-"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
+    <div className="space-y-5">
+      <div className="topbar">
+        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
+          <HistoryIcon size={22} className="text-primary" /> Historique des billets
+        </h1>
       </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="p-5 flex items-start justify-between gap-3">
+            <div>
+              <div className="text-2xl font-extrabold tabular-nums">{total.toLocaleString("fr-FR")}</div>
+              <div className="stat-label mt-1">Billets</div>
+            </div>
+            <div className="stat-badge"><TicketIcon size={18} /></div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-5 flex items-start justify-between gap-3">
+            <div>
+              <div className="text-2xl font-extrabold tabular-nums">{formatNombre(data?.totalPassagers)}</div>
+              <div className="stat-label mt-1">Total passagers</div>
+            </div>
+            <div className="stat-badge success"><UsersIcon size={18} /></div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-5 flex items-start justify-between gap-3">
+            <div>
+              <div className="text-2xl font-extrabold tabular-nums">{formatNombre(data?.totalMontant)}</div>
+              <div className="stat-label mt-1">Bilan (montant total)</div>
+            </div>
+            <div className="stat-badge orange"><WalletIcon size={18} /></div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardContent className="p-5 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="space-y-1.5">
+              <Label>Du</Label>
+              <Input type="date" value={filters.from} max={filters.to || undefined} onChange={(e) => changer({ from: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Au</Label>
+              <Input type="date" value={filters.to} min={filters.from || undefined} onChange={(e) => changer({ to: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Nom du passager ou téléphone</Label>
+              <div className="relative">
+                <SearchIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                <Input value={filters.nom} onChange={(e) => changer({ nom: e.target.value })} placeholder="Rechercher..." className="pl-9" />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Caissier</Label>
+              <Select value={filters.caissier} onChange={(e) => changer({ caissier: e.target.value })}>
+                <option value="">Tous</option>
+                {caissiers.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
+              </Select>
+            </div>
+          </div>
+
+          {error && <div className="hint warning">{error}</div>}
+
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Heure</TableHead>
+                  <TableHead>Nom passager</TableHead>
+                  <TableHead>Départ</TableHead>
+                  <TableHead>Arrivée</TableHead>
+                  <TableHead>Zone</TableHead>
+                  <TableHead>Tarif</TableHead>
+                  <TableHead>Nombre</TableHead>
+                  <TableHead>Montant</TableHead>
+                  <TableHead>Caissier</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={10} className="text-muted-foreground">
+                      {loading ? "Chargement..." : "Aucune réservation pour ces critères."}
+                    </TableCell>
+                  </TableRow>
+                )}
+                {rows.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="tabular-nums">{r.date?.slice(0, 10)}</TableCell>
+                    <TableCell className="tabular-nums">{r.heure || "-"}</TableCell>
+                    <TableCell className="font-medium">{r.nom_passager || "-"}</TableCell>
+                    <TableCell>{r.gare_depart_nom || "-"}</TableCell>
+                    <TableCell>{r.gare_arrivee_nom || "-"}</TableCell>
+                    <TableCell>{r.zone_numero ? "Zone " + r.zone_numero : "-"}</TableCell>
+                    <TableCell>{r.tarif_categorie || "-"}</TableCell>
+                    <TableCell className="tabular-nums">{r.nombre}</TableCell>
+                    <TableCell className="tabular-nums font-medium">{formatNombre(r.montant)}</TableCell>
+                    <TableCell>{r.caissier_nom || "-"}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -4,6 +4,12 @@ import { useAuth } from "../AuthContext";
 import { useToast } from "../ToastContext";
 import api, { messageErreur } from "../api";
 import ThemeSwitch from "../components/ThemeSwitch";
+import AuroraBackground from "@/components/AuroraBackground";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import {
   UserIcon,
   LockIcon,
@@ -21,7 +27,6 @@ const accueil = (role) => {
   return "/caissier/saisie";
 };
 
-// Message laissé par api.js quand la session a expiré.
 const lireMessageSession = () => sessionStorage.getItem("loginMessage") || "";
 
 // Formulaire de connexion réservé au personnel de la gare.
@@ -37,7 +42,6 @@ export default function Login() {
 
   useEffect(() => { sessionStorage.removeItem("loginMessage"); }, []);
 
-  // Déjà connecté : inutile de repasser par le formulaire.
   if (user) return <Navigate to={accueil(user.role)} replace />;
 
   const submit = async (e) => {
@@ -59,82 +63,106 @@ export default function Login() {
   };
 
   return (
-    <div className="login-wrap">
-      <form className="login-card" onSubmit={submit}>
-        <div className="login-brand" style={{ justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div className="login-logo-box">
-              <img
-                src="/logo-fce.png"
-                alt="Logo officiel FCE"
-              />
-            </div>
-            <div className="login-brand-text">
-              <h1>Gare FCE Fianarantsoa</h1>
-              <p>Espace personnel · Connexion</p>
-            </div>
-          </div>
-          <ThemeSwitch />
-        </div>
+    <div className="relative flex min-h-screen items-center justify-center p-4 sm:p-6">
+      <AuroraBackground />
 
-        {error && <div className="login-error"><AlertIcon size={16} /><span>{error}</span></div>}
-
-        <div className="form-row">
-          <label htmlFor="login-username"><UserIcon size={13} /> Identifiant</label>
-          <div className="input-icon-wrap">
-            <UserIcon size={15} />
-            <input
-              id="login-username"
-              className="login-input"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Nom d'utilisateur"
-              autoComplete="username"
-              autoFocus
-              required
-            />
+      <Card className="relative z-10 w-full max-w-[440px] overflow-hidden p-0 shadow-2xl">
+        <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-cyan-500 to-emerald-500" />
+        <CardContent className="p-6 sm:p-8 space-y-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-md ring-1 ring-slate-900/10">
+                <img
+                  src="/logo-fce.png"
+                  alt="Logo officiel FCE"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-lg font-extrabold tracking-tight text-foreground leading-tight">
+                  Gare FCE Fianarantsoa
+                </h1>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Espace personnel · Connexion
+                </p>
+              </div>
+            </div>
+            <ThemeSwitch />
           </div>
-        </div>
-        <div className="form-row">
-          <label htmlFor="login-password"><LockIcon size={13} /> Mot de passe</label>
-          <div className="input-icon-wrap has-right-btn">
-            <LockIcon size={15} />
-            <input
-              id="login-password"
-              className="login-input"
-              type={showPassword ? "text" : "password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Mot de passe"
-              autoComplete="current-password"
-              required
-            />
-            <button
-              type="button"
-              className="password-toggle-btn"
-              onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-              title={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+
+          {error && (
+            <div className="flex items-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm font-medium text-red-600 dark:text-red-300">
+              <AlertIcon size={16} className="shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={submit} className="space-y-4">
+            <div>
+              <Label htmlFor="login-username"><UserIcon size={13} /> Identifiant</Label>
+              <div className="relative flex items-center">
+                <UserIcon size={15} className="pointer-events-none absolute left-3.5 text-muted-foreground" />
+                <Input
+                  id="login-username"
+                  className="pl-10"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Nom d'utilisateur"
+                  autoComplete="username"
+                  autoFocus
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="login-password"><LockIcon size={13} /> Mot de passe</Label>
+              <div className="relative flex items-center">
+                <LockIcon size={15} className="pointer-events-none absolute left-3.5 text-muted-foreground" />
+                <Input
+                  id="login-password"
+                  className="pl-10 pr-10"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Mot de passe"
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  title={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  className="absolute right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-slate-900/10 dark:hover:bg-white/10 hover:text-primary transition-colors cursor-pointer"
+                >
+                  {showPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
+                </button>
+              </div>
+            </div>
+
+            <Button type="submit" size="lg" className="w-full" disabled={loading}>
+              <LoginIcon size={16} />
+              {loading ? "Connexion..." : "Se connecter"}
+            </Button>
+          </form>
+
+          <div className="text-center">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
             >
-              {showPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
-            </button>
+              <ArrowLeftIcon size={14} /> Retour à la page d'accueil
+            </Link>
           </div>
-        </div>
-        <button className="btn login-submit" type="submit" disabled={loading}>
-          <LoginIcon size={16} />
-          {loading ? "Connexion..." : "Se connecter"}
-        </button>
 
-        <div style={{ marginTop: 14, textAlign: "center", fontSize: 13 }}>
-          <Link to="/" className="icon-inline">
-            <ArrowLeftIcon size={14} /> Retour à la page d'accueil
-          </Link>
-        </div>
+          <Separator />
 
-        <div className="login-demo">
-          Démo — caissier / caissier123 · marchandise / marchandise123 · admin / admin123
-        </div>
-      </form>
+          <div className="rounded-2xl border border-dashed border-slate-900/15 dark:border-white/15 bg-white/40 dark:bg-white/[0.03] px-3.5 py-2.5 text-[11px] leading-relaxed text-muted-foreground text-center">
+            Démo — caissier / caissier123 · marchandise / marchandise123 · admin / admin123
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

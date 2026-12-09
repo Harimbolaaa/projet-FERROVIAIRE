@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Button } from "@/components/ui/button";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -284,15 +285,16 @@ export default function TypeDesignationPicker({
 
                   {!exactExists && cleanSearch && (
                     <div className="tdp-add-zone">
-                      <button
+                      <Button
                         type="button"
-                        className="btn sm tdp-add-btn"
+                        size="xs"
+                        className="w-full"
                         disabled={adding}
                         onClick={handleAdd}
                       >
                         <PlusIcon size={14} />
                         {adding ? "Ajout..." : `Ajouter « ${cleanSearch} »`}
-                      </button>
+                      </Button>
                     </div>
                   )}
 
@@ -310,7 +312,7 @@ export default function TypeDesignationPicker({
                   </div>
                 </>
               ) : (
-                <div className="tdp-empty" style={{ padding: 16 }}>
+                <div className="tdp-empty p-4">
                   Survolez un type à gauche pour voir ses désignations.
                 </div>
               )}

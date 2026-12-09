@@ -7,12 +7,13 @@ import ExpeditionsTable from "../../components/ExpeditionsTable";
 import FiltresDate from "../../components/FiltresDate";
 import Pagination from "../../components/Pagination";
 import StatusMessage from "../../components/StatusMessage";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { HistoryIcon, TrashIcon, PackageIcon, ScaleIcon, WalletIcon } from "../../components/Icons";
 
 const LIMIT = 15;
 
 // Liste en consultation seule de toutes les expéditions, filtrable par date, mois et année.
-// purge : affiche le bouton « Supprimer » qui efface tout l'historique d'un seul coup.
 export default function Liste({ titre, purge = false }) {
   const [filters, setFilters] = useState({ date: "", mois: "", annee: "" });
   const [page, setPage] = useState(1);
@@ -24,7 +25,6 @@ export default function Liste({ titre, purge = false }) {
   const rows = data?.rows || [];
   const total = data?.total || 0;
 
-  // Purge globale : confirmation Oui/Non dynamique avec mot-clé SUPPRIMER.
   const purger = async () => {
     const ok = await confirmer({
       titre: "Purger tout l'historique",
@@ -48,37 +48,57 @@ export default function Liste({ titre, purge = false }) {
   };
 
   return (
-    <div>
+    <div className="space-y-5">
       <div className="topbar">
-        <h1><HistoryIcon size={22} /> {titre}</h1>
-        {purge && <button className="btn sm danger" onClick={purger} disabled={total === 0}><TrashIcon size={14} /> Supprimer</button>}
+        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
+          <HistoryIcon size={22} className="text-primary" /> {titre}
+        </h1>
+        {purge && (
+          <Button size="sm" variant="destructive" onClick={purger} disabled={total === 0}>
+            <TrashIcon size={14} /> Supprimer
+          </Button>
+        )}
       </div>
+
       <FiltresDate filters={filters} onChange={changer} />
-      <div className="card">
-        {error && <div className="hint warning">{error}</div>}
-        <div className="grid grid-3" style={{ marginBottom: 12 }}>
-          <div className="card">
-            <div className="stat-head">
-              <div><div className="stat">{total.toLocaleString("fr-FR")}</div><div className="stat-label">Expéditions</div></div>
-              <div className="stat-badge"><PackageIcon size={18} /></div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="p-5 flex items-start justify-between gap-3">
+            <div>
+              <div className="text-2xl font-extrabold tabular-nums">{total.toLocaleString("fr-FR")}</div>
+              <div className="stat-label mt-1">Expéditions</div>
             </div>
-          </div>
-          <div className="card">
-            <div className="stat-head">
-              <div><div className="stat">{formatNombre(data?.totalPoids)}</div><div className="stat-label">Poids total (kg)</div></div>
-              <div className="stat-badge success"><ScaleIcon size={18} /></div>
+            <div className="stat-badge"><PackageIcon size={18} /></div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-5 flex items-start justify-between gap-3">
+            <div>
+              <div className="text-2xl font-extrabold tabular-nums">{formatNombre(data?.totalPoids)}</div>
+              <div className="stat-label mt-1">Poids total (kg)</div>
             </div>
-          </div>
-          <div className="card">
-            <div className="stat-head">
-              <div><div className="stat">{formatNombre(data?.totalMontant)}</div><div className="stat-label">Montant total (Ar)</div></div>
-              <div className="stat-badge orange"><WalletIcon size={18} /></div>
+            <div className="stat-badge success"><ScaleIcon size={18} /></div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-5 flex items-start justify-between gap-3">
+            <div>
+              <div className="text-2xl font-extrabold tabular-nums">{formatNombre(data?.totalMontant)}</div>
+              <div className="stat-label mt-1">Montant total (Ar)</div>
             </div>
-          </div>
-        </div>
-        <ExpeditionsTable rows={rows} loading={loading} />
-        <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
+            <div className="stat-badge orange"><WalletIcon size={18} /></div>
+          </CardContent>
+        </Card>
       </div>
+
+      <Card>
+        <CardContent className="p-5 space-y-4">
+          {error && <div className="hint warning">{error}</div>}
+          <ExpeditionsTable rows={rows} loading={loading} />
+          <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
+        </CardContent>
+      </Card>
       <StatusMessage status={status} onClose={fermer} />
     </div>
   );

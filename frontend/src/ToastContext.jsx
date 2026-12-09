@@ -1,5 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AlertIcon, CheckCircleIcon, CheckIcon, InfoIcon, XIcon } from "./components/Icons";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const ToastContext = createContext(null);
 
@@ -65,12 +68,12 @@ function ToastItem({ toast, onDismiss, onResolve }) {
   const keywordRequired = Boolean(toast.motCle);
   const keywordOk = !keywordRequired || keyword.trim() === toast.motCle;
 
-  const ouiBtnClass =
+  const ouiVariant =
     toast.type === "danger" || toast.type === "error"
-      ? "btn sm danger"
+      ? "destructive"
       : toast.type === "success"
-        ? "btn sm success"
-        : "btn sm";
+        ? "success"
+        : "default";
 
   return (
     <div
@@ -90,10 +93,10 @@ function ToastItem({ toast, onDismiss, onResolve }) {
 
           {isConfirm && keywordRequired && (
             <div className="toast-confirm-keyword">
-              <label htmlFor={`toast-kw-${toast.id}`}>
+              <Label htmlFor={`toast-kw-${toast.id}`}>
                 Tapez « {toast.motCle} » pour confirmer
-              </label>
-              <input
+              </Label>
+              <Input
                 id={`toast-kw-${toast.id}`}
                 type="text"
                 autoFocus
@@ -112,21 +115,23 @@ function ToastItem({ toast, onDismiss, onResolve }) {
 
           {isConfirm && (
             <div className="toast-confirm-actions">
-              <button
+              <Button
                 type="button"
-                className="btn sm secondary"
+                variant="outline"
+                size="sm"
                 onClick={() => onResolve(toast.id, false)}
               >
                 <XIcon size={13} /> {toast.nonLabel || "Non"}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className={ouiBtnClass}
+                variant={ouiVariant}
+                size="sm"
                 disabled={!keywordOk}
                 onClick={() => onResolve(toast.id, true)}
               >
                 <CheckIcon size={13} /> {toast.ouiLabel || "Oui"}
-              </button>
+              </Button>
             </div>
           )}
         </div>

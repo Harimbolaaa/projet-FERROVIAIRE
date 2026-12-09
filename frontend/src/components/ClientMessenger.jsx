@@ -3,6 +3,9 @@ import api, { messageErreur } from "../api";
 import { useToast } from "../ToastContext";
 import { connectWs } from "../utils/realtime";
 import EmojiPicker, { SUJETS_CLIENT } from "./EmojiPicker";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   MessageCircleIcon,
   XIcon,
@@ -30,7 +33,7 @@ export default function ClientMessenger() {
   const [open, setOpen] = useState(false);
   const [telephone, setTelephone] = useState("");
   const [clientNom, setClientNom] = useState("");
-  const [session, setSession] = useState(null); // { chatToken, conversation }
+  const [session, setSession] = useState(null);
   const [messages, setMessages] = useState([]);
   const [unreadClient, setUnreadClient] = useState(0);
   const [sujet, setSujet] = useState("");
@@ -99,7 +102,6 @@ export default function ClientMessenger() {
     [marquerLu, scrollToBottom]
   );
 
-  // Événement global pour ouvrir la messagerie depuis n'importe quelle page publique (ex. /reserver)
   useEffect(() => {
     const handler = (e) => {
       const detail = e.detail || {};
@@ -116,7 +118,6 @@ export default function ClientMessenger() {
     return () => window.removeEventListener("fce:open-chat", handler);
   }, [demarrerSession, session]);
 
-  // Connexion WebSocket temps réel pour le client externe
   useEffect(() => {
     if (!session?.chatToken) return undefined;
     return connectWs({
@@ -248,22 +249,22 @@ export default function ClientMessenger() {
 
           {!session ? (
             <form
-              className="cm-login-box"
+              className="cm-login-box space-y-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 demarrerSession(telephone, clientNom);
               }}
             >
               <div className="cm-welcome-card">
-                <strong>Besoin d'aide ou d'une réclamation ?</strong>
+                <strong>Besoin d&apos;aide ou d&apos;une réclamation ?</strong>
                 <p>
                   Signalez une annulation inattendue, consultez le règlement intérieur ou posez vos questions directement au caissier FCE.
                 </p>
               </div>
-              {err && <div className="hint warning" style={{ marginBottom: 8 }}>{err}</div>}
-              <div className="form-row">
-                <label><PhoneIcon size={13} /> Votre numéro de téléphone *</label>
-                <input
+              {err && <div className="hint warning">{err}</div>}
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5"><PhoneIcon size={13} /> Votre numéro de téléphone *</Label>
+                <Input
                   type="tel"
                   value={telephone}
                   onChange={(e) => setTelephone(e.target.value)}
@@ -271,17 +272,17 @@ export default function ClientMessenger() {
                   required
                 />
               </div>
-              <div className="form-row">
-                <label><UserIcon size={13} /> Nom (optionnel)</label>
-                <input
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5"><UserIcon size={13} /> Nom (optionnel)</Label>
+                <Input
                   value={clientNom}
                   onChange={(e) => setClientNom(e.target.value)}
                   placeholder="Votre nom"
                 />
               </div>
-              <button type="submit" className="btn" style={{ width: "100%" }} disabled={busy}>
+              <Button type="submit" className="w-full" disabled={busy}>
                 <MessageCircleIcon size={15} /> {busy ? "Connexion..." : "Ouvrir la discussion"}
-              </button>
+              </Button>
             </form>
           ) : (
             <>
@@ -339,7 +340,7 @@ export default function ClientMessenger() {
                 )}
               </div>
 
-              {err && <div className="hint warning" style={{ margin: "0 12px 6px" }}>{err}</div>}
+              {err && <div className="hint warning mx-3 mb-1.5">{err}</div>}
 
               <form className="cm-composer" onSubmit={envoyerMessage}>
                 <div className="cm-composer-emoji-wrap">
@@ -354,12 +355,13 @@ export default function ClientMessenger() {
                   </button>
                   <EmojiPicker open={emojiOpen} onSelect={insererEmoji} onClose={() => setEmojiOpen(false)} />
                 </div>
-                <input
+                <Input
                   ref={inputRef}
                   value={texte}
                   onChange={(e) => setTexte(e.target.value)}
                   placeholder={sujet ? `[${sujet}] Votre message...` : "Écrire au caissier..."}
                   maxLength={2000}
+                  className="flex-1"
                 />
                 <button type="submit" className="cm-send-btn" disabled={sending || !texte.trim()} aria-label="Envoyer">
                   <SendIcon size={16} />

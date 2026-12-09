@@ -10,6 +10,14 @@ import Recu from "../../components/Recu";
 import BonReservation from "../../components/BonReservation";
 import Pagination from "../../components/Pagination";
 import StatusMessage from "../../components/StatusMessage";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import {
   CalendarIcon,
   ClockIcon,
@@ -33,12 +41,12 @@ import {
 
 const BILLETS = ["FIXE", "PPS"];
 const LIMIT = 15;
-const STATUT_LABELS = {
-  en_attente: "En attente",
-  confirmee: "Confirmée",
-  convertie: "Billet émis",
-  annulee: "Annulée",
-  expiree: "Expirée",
+const STATUT_META = {
+  en_attente: { label: "En attente", variant: "warning" },
+  confirmee: { label: "Confirmée", variant: "default" },
+  convertie: { label: "Billet émis", variant: "success" },
+  annulee: { label: "Annulée", variant: "destructive" },
+  expiree: { label: "Expirée", variant: "secondary" },
 };
 
 const nouveauForm = () => ({
@@ -322,149 +330,158 @@ export default function Reservations() {
     }
   };
 
-  const inputStyle = { minWidth: 80, padding: 6, fontSize: 13 };
-  const selectStyle = { minWidth: 100, padding: 6, fontSize: 13 };
+  const cellInputCls = "h-8 min-w-[88px] px-2.5 text-xs rounded-lg";
+  const cellSelectCls = "h-8 min-w-[105px] pl-2.5 pr-7 text-xs rounded-lg";
 
   return (
-    <div>
+    <div className="space-y-5">
       <div className="topbar">
         <h1><CalendarIcon size={22} /> Gestion des réservations clients</h1>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link className="btn secondary sm" to={configPath}>
-            <SettingsIcon size={14} /> Configurer Mobile Money & Places
-          </Link>
-          <button type="button" className="btn secondary sm" onClick={expirerEchues}>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link to={configPath}>
+              <SettingsIcon size={14} /> Configurer Mobile Money & Places
+            </Link>
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={expirerEchues}>
             <RefreshIcon size={14} /> Expirer les échues
-          </button>
+          </Button>
         </div>
       </div>
 
       {configApi.data && (
-        <div className="card" style={{ padding: "10px 16px", marginBottom: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, fontSize: 13 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-              <strong className="icon-inline"><SmartphoneIcon size={15} /> Paiement FCE actif :</strong>
-              <span>MVola : <strong>{config.numero_mvola || "-"}</strong></span>
+        <Card className="px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+            <div className="flex flex-wrap items-center gap-2.5 text-muted-foreground">
+              <strong className="inline-flex items-center gap-1.5 text-foreground">
+                <SmartphoneIcon size={15} className="text-primary" /> Paiement FCE actif :
+              </strong>
+              <span>MVola : <strong className="text-foreground tabular-nums">{config.numero_mvola || "-"}</strong></span>
               <span>·</span>
-              <span>Orange Money : <strong>{config.numero_orange_money || "-"}</strong></span>
+              <span>Orange Money : <strong className="text-foreground tabular-nums">{config.numero_orange_money || "-"}</strong></span>
               <span>·</span>
-              <span>Airtel Money : <strong>{config.numero_airtel_money || "-"}</strong></span>
+              <span>Airtel Money : <strong className="text-foreground tabular-nums">{config.numero_airtel_money || "-"}</strong></span>
               <span>·</span>
-              <span>Places défaut : <strong>{config.capacite_1ere_defaut || 32}</strong> (1ère) / <strong>{config.capacite_2eme_defaut || 80}</strong> (2ème)</span>
+              <span>Places défaut : <strong className="text-foreground tabular-nums">{config.capacite_1ere_defaut || 32}</strong> (1ère) / <strong className="text-foreground tabular-nums">{config.capacite_2eme_defaut || 80}</strong> (2ème)</span>
             </div>
-            <Link to={configPath} className="btn sm secondary">
-              <EditIcon size={13} /> Modifier
-            </Link>
+            <Button asChild size="sm" variant="outline">
+              <Link to={configPath}>
+                <EditIcon size={13} /> Modifier
+              </Link>
+            </Button>
           </div>
-        </div>
+        </Card>
       )}
 
-      <div className="grid grid-4" style={{ marginBottom: 16 }}>
-        <div className="card">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="p-5">
           <div className="stat-head">
             <div>
-              <div className="stat">{compteurs.en_attente || 0}</div>
+              <div className="stat tabular-nums">{compteurs.en_attente || 0}</div>
               <div className="stat-label">En attente {compteurs.en_ligne ? `(${compteurs.en_ligne} en ligne)` : ""}</div>
             </div>
             <div className="stat-badge orange"><ClockIcon size={18} /></div>
           </div>
-        </div>
-        <div className="card">
+        </Card>
+        <Card className="p-5">
           <div className="stat-head">
             <div>
-              <div className="stat">{compteurs.confirmee || 0}</div>
+              <div className="stat tabular-nums">{compteurs.confirmee || 0}</div>
               <div className="stat-label">Confirmées</div>
             </div>
             <div className="stat-badge success"><CheckCircleIcon size={18} /></div>
           </div>
-        </div>
-        <div className="card">
+        </Card>
+        <Card className="p-5">
           <div className="stat-head">
             <div>
-              <div className="stat">{formatNombre(liste.data?.totalPlaces)}</div>
+              <div className="stat tabular-nums">{formatNombre(liste.data?.totalPlaces)}</div>
               <div className="stat-label">Places (sélection)</div>
             </div>
             <div className="stat-badge"><UsersIcon size={18} /></div>
           </div>
-        </div>
-        <div className="card">
+        </Card>
+        <Card className="p-5">
           <div className="stat-head">
             <div>
-              <div className="stat">{formatNombre(liste.data?.totalReste)} Ar</div>
+              <div className="stat tabular-nums">{formatNombre(liste.data?.totalReste)} Ar</div>
               <div className="stat-label">Reste à encaisser</div>
             </div>
             <div className="stat-badge purple"><WalletIcon size={18} /></div>
           </div>
-        </div>
+        </Card>
       </div>
 
-      <div className="card" ref={formRef} style={editing ? { border: "2px solid var(--primary)" } : undefined}>
-        <h3>{editing ? <><EditIcon size={17} /> Modifier la réservation</> : <><PlusIcon size={17} /> Nouvelle réservation guichet</>}</h3>
-        <form onSubmit={submit}>
-          <div style={{ overflowX: "auto" }}>
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Téléphone *</th>
-                  <th>Nom client *</th>
-                  <th>N° CIN</th>
-                  <th>Date voyage *</th>
-                  <th>Heure</th>
-                  <th>Départ *</th>
-                  <th>Arrivée *</th>
-                  <th>Zone</th>
-                  <th>Catégorie *</th>
-                  <th>Billet</th>
-                  <th>Places *</th>
-                  <th>Places restantes</th>
-                  <th>Mode paiement</th>
-                  <th>Réf. Mobile Money</th>
-                  <th>Acompte (Ar)</th>
-                  <th>Reste</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><input style={inputStyle} type="tel" value={form.telephone} onChange={(e) => setForm({ ...form, telephone: e.target.value })} onBlur={chercherClient} placeholder="034..." required /></td>
-                  <td><input style={inputStyle} value={form.nom_client} onChange={(e) => setForm({ ...form, nom_client: e.target.value })} placeholder="Nom complet" required /></td>
-                  <td><input style={inputStyle} value={form.numero_cin} onChange={(e) => setForm({ ...form, numero_cin: e.target.value })} placeholder="CIN" /></td>
-                  <td><input style={inputStyle} type="date" value={form.date_voyage} onChange={(e) => setForm({ ...form, date_voyage: e.target.value })} required /></td>
-                  <td><input style={inputStyle} type="time" value={form.heure_depart} onChange={(e) => setForm({ ...form, heure_depart: e.target.value })} /></td>
-                  <td>
-                    <select style={selectStyle} value={form.gare_depart_id} onChange={(e) => setForm({ ...form, gare_depart_id: e.target.value })} required>
+      <Card ref={formRef} className={cn(editing && "border-primary/60 ring-2 ring-primary/20")}>
+        <CardHeader className="pb-3">
+          <CardTitle>
+            {editing ? <><EditIcon size={17} className="text-primary" /> Modifier la réservation</> : <><PlusIcon size={17} className="text-primary" /> Nouvelle réservation guichet</>}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={submit} className="space-y-3">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Téléphone *</TableHead>
+                  <TableHead>Nom client *</TableHead>
+                  <TableHead>N° CIN</TableHead>
+                  <TableHead>Date voyage *</TableHead>
+                  <TableHead>Heure</TableHead>
+                  <TableHead>Départ *</TableHead>
+                  <TableHead>Arrivée *</TableHead>
+                  <TableHead>Zone</TableHead>
+                  <TableHead>Catégorie *</TableHead>
+                  <TableHead>Billet</TableHead>
+                  <TableHead>Places *</TableHead>
+                  <TableHead>Restantes</TableHead>
+                  <TableHead>Mode paiement</TableHead>
+                  <TableHead>Réf. Mobile Money</TableHead>
+                  <TableHead>Acompte (Ar)</TableHead>
+                  <TableHead>Reste</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell><Input className={cellInputCls} type="tel" value={form.telephone} onChange={(e) => setForm({ ...form, telephone: e.target.value })} onBlur={chercherClient} placeholder="034..." required /></TableCell>
+                  <TableCell><Input className={cellInputCls} value={form.nom_client} onChange={(e) => setForm({ ...form, nom_client: e.target.value })} placeholder="Nom complet" required /></TableCell>
+                  <TableCell><Input className={cellInputCls} value={form.numero_cin} onChange={(e) => setForm({ ...form, numero_cin: e.target.value })} placeholder="CIN" /></TableCell>
+                  <TableCell><Input className={cellInputCls} type="date" value={form.date_voyage} onChange={(e) => setForm({ ...form, date_voyage: e.target.value })} required /></TableCell>
+                  <TableCell><Input className={cellInputCls} type="time" value={form.heure_depart} onChange={(e) => setForm({ ...form, heure_depart: e.target.value })} /></TableCell>
+                  <TableCell>
+                    <Select className={cellSelectCls} value={form.gare_depart_id} onChange={(e) => setForm({ ...form, gare_depart_id: e.target.value })} required>
                       <option value="">--</option>
                       {garesDispo.map((g) => <option key={g.id} value={g.id} disabled={memeId(g.id, form.gare_arrivee_id)}>{g.nom} ({g.code})</option>)}
-                    </select>
-                  </td>
-                  <td>
-                    <select style={selectStyle} value={form.gare_arrivee_id} onChange={(e) => setForm({ ...form, gare_arrivee_id: e.target.value })} required>
+                    </Select>
+                  </TableCell>
+                  <TableCell>
+                    <Select className={cellSelectCls} value={form.gare_arrivee_id} onChange={(e) => setForm({ ...form, gare_arrivee_id: e.target.value })} required>
                       <option value="">--</option>
                       {garesDispo.map((g) => <option key={g.id} value={g.id} disabled={memeId(g.id, form.gare_depart_id)}>{g.nom} ({g.code})</option>)}
-                    </select>
-                  </td>
-                  <td><span style={{ fontWeight: 600 }}>{zone ? "Zone " + zone.numero : "-"}</span></td>
-                  <td>
-                    <select style={selectStyle} value={tarif?.id ?? ""} onChange={(e) => setForm({ ...form, tarif_id: e.target.value })} required>
+                    </Select>
+                  </TableCell>
+                  <TableCell><span className="font-semibold whitespace-nowrap">{zone ? "Zone " + zone.numero : "-"}</span></TableCell>
+                  <TableCell>
+                    <Select className={cellSelectCls} value={tarif?.id ?? ""} onChange={(e) => setForm({ ...form, tarif_id: e.target.value })} required>
                       <option value="">--</option>
                       {tarifsDispo.map((t) => <option key={t.id} value={t.id}>{t.categorie}</option>)}
-                    </select>
-                  </td>
-                  <td>
-                    <select style={selectStyle} value={form.billet} onChange={(e) => setForm({ ...form, billet: e.target.value })}>
+                    </Select>
+                  </TableCell>
+                  <TableCell>
+                    <Select className={cellSelectCls} value={form.billet} onChange={(e) => setForm({ ...form, billet: e.target.value })}>
                       {BILLETS.map((b) => <option key={b} value={b}>{b}</option>)}
-                    </select>
-                  </td>
-                  <td><input style={{ ...inputStyle, minWidth: 55 }} type="number" min="1" step="1" value={form.nombre_places} onChange={(e) => setForm({ ...form, nombre_places: e.target.value })} required /></td>
-                  <td>
-                    <input
-                      style={{
-                        ...inputStyle,
-                        minWidth: 95,
-                        fontWeight: 700,
-                        color: dispo && (["annule", "complet", "parti"].includes(dispo.statut_depart) || dispo.restantes_classe < (Number(form.nombre_places) || 1))
-                          ? "var(--danger)"
-                          : "var(--success)",
-                      }}
+                    </Select>
+                  </TableCell>
+                  <TableCell><Input className={cn(cellInputCls, "min-w-[60px]")} type="number" min="1" step="1" value={form.nombre_places} onChange={(e) => setForm({ ...form, nombre_places: e.target.value })} required /></TableCell>
+                  <TableCell>
+                    <Input
+                      className={cn(
+                        cellInputCls,
+                        "min-w-[95px] font-bold tabular-nums",
+                        dispo && (["annule", "complet", "parti"].includes(dispo.statut_depart) || dispo.restantes_classe < (Number(form.nombre_places) || 1))
+                          ? "text-red-600 dark:text-red-400"
+                          : "text-emerald-600 dark:text-emerald-400"
+                      )}
                       readOnly
                       aria-label="Places disponibles restantes"
                       value={
@@ -477,238 +494,270 @@ export default function Reservations() {
                             : "..."
                       }
                     />
-                  </td>
-                  <td>
-                    <select
-                      style={selectStyle}
+                  </TableCell>
+                  <TableCell>
+                    <Select
+                      className={cellSelectCls}
                       value={form.mode_paiement}
                       onChange={(e) => setForm({ ...form, mode_paiement: e.target.value })}
                     >
                       {MODES_PAIEMENT.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      style={{ ...inputStyle, minWidth: 110 }}
+                    </Select>
+                  </TableCell>
+                  <TableCell>
+                    <Input
+                      className={cn(cellInputCls, "min-w-[115px]")}
                       value={form.reference_paiement}
                       onChange={(e) => setForm({ ...form, reference_paiement: e.target.value })}
                       placeholder={estMobileMoney(form.mode_paiement) ? "Réf. transaction" : "Optionnel"}
                     />
-                  </td>
-                  <td><input style={{ ...inputStyle, minWidth: 80 }} type="number" min="0" step="1" value={form.acompte} onChange={(e) => setForm({ ...form, acompte: e.target.value })} /></td>
-                  <td><input style={inputStyle} value={resteAPayer === null ? "" : formatNombre(resteAPayer)} readOnly placeholder="Auto" /></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  </TableCell>
+                  <TableCell><Input className={cellInputCls} type="number" min="0" step="1" value={form.acompte} onChange={(e) => setForm({ ...form, acompte: e.target.value })} /></TableCell>
+                  <TableCell><Input className={cellInputCls} value={resteAPayer === null ? "" : formatNombre(resteAPayer)} readOnly placeholder="Auto" /></TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
 
-          <div className="form-row" style={{ marginTop: 10 }}>
-            <input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Notes ou remarques (optionnel)..." />
-          </div>
+            <Input
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              placeholder="Notes ou remarques (optionnel)..."
+            />
 
-          <div className="form-actions">
-            <div className="form-hints">
-              {dispo && (
-                <div className={dispo.restantes_classe < (Number(form.nombre_places) || 1) || ["annule", "complet", "parti"].includes(dispo.statut_depart) ? "hint warning" : "hint"}>
-                  {["annule", "complet", "parti"].includes(dispo.statut_depart)
-                    ? `Départ du ${formatDateFR(form.date_voyage)} indisponible (statut : ${dispo.statut_depart}).`
-                    : `Disponibilité le ${formatDateFR(form.date_voyage)} : ${dispo.restantes_classe} / ${dispo.capacite_classe} place(s) restante(s) dans cette classe (${dispo.reservees_1ere + dispo.reservees_2eme} réservée(s), ${dispo.vendues_1ere + dispo.vendues_2eme} billet(s) vendu(s) au total).`}
-                </div>
-              )}
-              {tarif && montantTotal !== null && (
-                <div className="hint">
-                  Total : <strong>{formatNombre(montantTotal)} Ar</strong> ({formatNombre(prixUnit)} Ar × {Number(form.nombre_places) || 0}) · Acompte : {formatNombre(form.acompte)} Ar · Reste : <strong>{formatNombre(resteAPayer)} Ar</strong>
-                </div>
-              )}
-            </div>
-            <div style={{ whiteSpace: "nowrap", display: "flex", gap: 6 }}>
-              {editing && <button className="btn secondary" type="button" onClick={reset}><XIcon size={15} /> Annuler</button>}
-              <button className="btn" type="submit" disabled={envoi || montantTotal === null}>
-                {editing ? <><SaveIcon size={15} /> Enregistrer</> : <><PlusIcon size={15} /> Créer réservation</>}
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
-
-      {confirmerModal && (
-        <div className="card" style={{ border: "2px solid var(--success)" }}>
-          <h3><SmartphoneIcon size={18} /> Valider le paiement & confirmer {confirmerModal.reference}</h3>
-          <p className="hint" style={{ marginTop: 0 }}>
-            Client : <strong>{confirmerModal.nom_client}</strong> · Montant total : <strong>{formatNombre(confirmerModal.montant_total)} Ar</strong>
-          </p>
-          <form onSubmit={validerConfirmation}>
-            <div className="grid grid-3" style={{ alignItems: "end" }}>
-              <div className="form-row">
-                <label>Mode de paiement</label>
-                <select
-                  value={confirmerModal.mode_paiement}
-                  onChange={(e) => setConfirmerModal({ ...confirmerModal, mode_paiement: e.target.value })}
-                >
-                  {MODES_PAIEMENT.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-                </select>
-              </div>
-              <div className="form-row">
-                <label>Avance reçue (Ar) — Max : {formatNombre(confirmerModal.montant_total)} Ar</label>
-                <input
-                  type="number"
-                  min="0"
-                  max={confirmerModal.montant_total}
-                  step="1"
-                  value={confirmerModal.acompte}
-                  onChange={(e) => setConfirmerModal({ ...confirmerModal, acompte: e.target.value })}
-                />
-              </div>
-              <div className="form-row">
-                <label>Référence de transaction Mobile Money {estMobileMoney(confirmerModal.mode_paiement) ? "*" : ""}</label>
-                <input
-                  value={confirmerModal.reference_paiement}
-                  onChange={(e) => setConfirmerModal({ ...confirmerModal, reference_paiement: e.target.value })}
-                  placeholder="Ex: MV-241205-839201"
-                  required={estMobileMoney(confirmerModal.mode_paiement)}
-                />
-              </div>
-            </div>
-
-            {estMobileMoney(confirmerModal.mode_paiement) && (
-              <div className="form-row">
-                {numeroPourOperateur(confirmerModal.mode_paiement, configNums) && (
-                  <div className="hint" style={{ marginBottom: 8 }}>
-                    Numéro {libelleModePaiement(confirmerModal.mode_paiement)} FCE destinataire :{" "}
-                    <strong>{numeroPourOperateur(confirmerModal.mode_paiement, configNums)}</strong>
+            <div className="form-actions">
+              <div className="form-hints">
+                {dispo && (
+                  <div className={dispo.restantes_classe < (Number(form.nombre_places) || 1) || ["annule", "complet", "parti"].includes(dispo.statut_depart) ? "hint warning" : "hint"}>
+                    {["annule", "complet", "parti"].includes(dispo.statut_depart)
+                      ? `Départ du ${formatDateFR(form.date_voyage)} indisponible (statut : ${dispo.statut_depart}).`
+                      : `Disponibilité le ${formatDateFR(form.date_voyage)} : ${dispo.restantes_classe} / ${dispo.capacite_classe} place(s) restante(s) dans cette classe (${dispo.reservees_1ere + dispo.reservees_2eme} réservée(s), ${dispo.vendues_1ere + dispo.vendues_2eme} billet(s) vendu(s) au total).`}
                   </div>
                 )}
-                <label className="pay-check-row">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(confirmerModal.paiement_verifie)}
-                    onChange={(e) => setConfirmerModal({ ...confirmerModal, paiement_verifie: e.target.checked })}
-                  />
-                  <span>
-                    Référence de transaction Mobile Money ({libelleModePaiement(confirmerModal.mode_paiement)}) vérifiée et montant conforme
-                  </span>
-                </label>
+                {tarif && montantTotal !== null && (
+                  <div className="hint tabular-nums">
+                    Total : <strong>{formatNombre(montantTotal)} Ar</strong> ({formatNombre(prixUnit)} Ar × {Number(form.nombre_places) || 0}) · Acompte : {formatNombre(form.acompte)} Ar · Reste : <strong>{formatNombre(resteAPayer)} Ar</strong>
+                  </div>
+                )}
               </div>
-            )}
-
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button type="submit" className="btn success"><CheckIcon size={15} /> Valider et confirmer</button>
-              <button type="button" className="btn secondary" onClick={() => setConfirmerModal(null)}><XIcon size={15} /> Fermer</button>
+              <div className="flex items-center gap-2 shrink-0">
+                {editing && <Button variant="outline" type="button" onClick={reset}><XIcon size={15} /> Annuler</Button>}
+                <Button type="submit" disabled={envoi || montantTotal === null}>
+                  {editing ? <><SaveIcon size={15} /> Enregistrer</> : <><PlusIcon size={15} /> Créer réservation</>}
+                </Button>
+              </div>
             </div>
           </form>
-        </div>
+        </CardContent>
+      </Card>
+
+      {confirmerModal && (
+        <Card className="border-emerald-500/50 ring-2 ring-emerald-500/20">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-emerald-600 dark:text-emerald-400">
+              <SmartphoneIcon size={18} /> Valider le paiement & confirmer {confirmerModal.reference}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Client : <strong className="text-foreground">{confirmerModal.nom_client}</strong> · Montant total : <strong className="text-foreground tabular-nums">{formatNombre(confirmerModal.montant_total)} Ar</strong>
+            </p>
+            <form onSubmit={validerConfirmation} className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:items-end">
+                <div>
+                  <Label>Mode de paiement</Label>
+                  <Select
+                    value={confirmerModal.mode_paiement}
+                    onChange={(e) => setConfirmerModal({ ...confirmerModal, mode_paiement: e.target.value })}
+                  >
+                    {MODES_PAIEMENT.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+                  </Select>
+                </div>
+                <div>
+                  <Label>Avance reçue (Ar) — Max : {formatNombre(confirmerModal.montant_total)} Ar</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    max={confirmerModal.montant_total}
+                    step="1"
+                    value={confirmerModal.acompte}
+                    onChange={(e) => setConfirmerModal({ ...confirmerModal, acompte: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Référence de transaction Mobile Money {estMobileMoney(confirmerModal.mode_paiement) ? "*" : ""}</Label>
+                  <Input
+                    value={confirmerModal.reference_paiement}
+                    onChange={(e) => setConfirmerModal({ ...confirmerModal, reference_paiement: e.target.value })}
+                    placeholder="Ex: MV-241205-839201"
+                    required={estMobileMoney(confirmerModal.mode_paiement)}
+                  />
+                </div>
+              </div>
+
+              {estMobileMoney(confirmerModal.mode_paiement) && (
+                <div className="space-y-2">
+                  {numeroPourOperateur(confirmerModal.mode_paiement, configNums) && (
+                    <div className="text-xs text-muted-foreground">
+                      Numéro {libelleModePaiement(confirmerModal.mode_paiement)} FCE destinataire :{" "}
+                      <strong className="text-foreground">{numeroPourOperateur(confirmerModal.mode_paiement, configNums)}</strong>
+                    </div>
+                  )}
+                  <label className="pay-check-row">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(confirmerModal.paiement_verifie)}
+                      onChange={(e) => setConfirmerModal({ ...confirmerModal, paiement_verifie: e.target.checked })}
+                    />
+                    <span>
+                      Référence de transaction Mobile Money ({libelleModePaiement(confirmerModal.mode_paiement)}) vérifiée et montant conforme
+                    </span>
+                  </label>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" variant="success"><CheckIcon size={15} /> Valider et confirmer</Button>
+                <Button type="button" variant="outline" onClick={() => setConfirmerModal(null)}><XIcon size={15} /> Fermer</Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       )}
 
-      <div className="card">
-        <h3><FilterIcon size={17} /> Filtres</h3>
-        <div className="grid grid-4">
-          <div className="form-row"><label>Date de voyage</label><input type="date" value={filters.date} onChange={(e) => changerFiltre({ date: e.target.value })} /></div>
-          <div className="form-row">
-            <label>Statut</label>
-            <select value={filters.statut} onChange={(e) => changerFiltre({ statut: e.target.value })}>
-              <option value="">Tous</option>
-              {Object.entries(STATUT_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </div>
-          <div className="form-row">
-            <label>Origine</label>
-            <select value={filters.source} onChange={(e) => changerFiltre({ source: e.target.value })}>
-              <option value="">Toutes</option>
-              <option value="guichet">Guichet</option>
-              <option value="en_ligne">Portail client (en ligne)</option>
-            </select>
-          </div>
-          <div className="form-row">
-            <label>Nom, tél, réf. ou transaction</label>
-            <div className="input-icon-wrap">
-              <SearchIcon size={15} />
-              <input value={filters.nom} onChange={(e) => changerFiltre({ nom: e.target.value })} placeholder="RES-... / Réf. transaction / Nom" />
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle><FilterIcon size={17} className="text-primary" /> Filtres</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <Label>Date de voyage</Label>
+              <Input type="date" value={filters.date} onChange={(e) => changerFiltre({ date: e.target.value })} />
+            </div>
+            <div>
+              <Label>Statut</Label>
+              <Select value={filters.statut} onChange={(e) => changerFiltre({ statut: e.target.value })}>
+                <option value="">Tous</option>
+                {Object.entries(STATUT_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+              </Select>
+            </div>
+            <div>
+              <Label>Origine</Label>
+              <Select value={filters.source} onChange={(e) => changerFiltre({ source: e.target.value })}>
+                <option value="">Toutes</option>
+                <option value="guichet">Guichet</option>
+                <option value="en_ligne">Portail client (en ligne)</option>
+              </Select>
+            </div>
+            <div>
+              <Label>Nom, tél, réf. ou transaction</Label>
+              <div className="relative flex items-center">
+                <SearchIcon size={15} className="pointer-events-none absolute left-3.5 text-muted-foreground" />
+                <Input className="pl-10" value={filters.nom} onChange={(e) => changerFiltre({ nom: e.target.value })} placeholder="RES-... / Réf. transaction / Nom" />
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
-      <div className="card">
-        <h3><ClipboardListIcon size={17} /> Réservations ({total.toLocaleString("fr-FR")})</h3>
-        {liste.error && <div className="hint warning">{liste.error}</div>}
-        <div style={{ overflowX: "auto" }}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Référence</th>
-                <th>Origine</th>
-                <th>Client</th>
-                <th>Téléphone</th>
-                <th>Voyage</th>
-                <th>Trajet</th>
-                <th>Catégorie</th>
-                <th>Places</th>
-                <th>Total (Ar)</th>
-                <th>Paiement / Réf.</th>
-                <th>Avance</th>
-                <th>Reste</th>
-                <th>Statut</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle><ClipboardListIcon size={17} className="text-primary" /> Réservations ({total.toLocaleString("fr-FR")})</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {liste.error && <div className="hint warning mb-3">{liste.error}</div>}
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Référence</TableHead>
+                <TableHead>Origine</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>Téléphone</TableHead>
+                <TableHead>Voyage</TableHead>
+                <TableHead>Trajet</TableHead>
+                <TableHead>Catégorie</TableHead>
+                <TableHead>Places</TableHead>
+                <TableHead>Total (Ar)</TableHead>
+                <TableHead>Paiement / Réf.</TableHead>
+                <TableHead>Avance</TableHead>
+                <TableHead>Reste</TableHead>
+                <TableHead>Statut</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.length === 0 && (
-                <tr><td colSpan={14} style={{ color: "var(--muted)" }}>{liste.loading ? "Chargement..." : "Aucune réservation."}</td></tr>
+                <TableRow>
+                  <TableCell colSpan={14} className="text-muted-foreground">{liste.loading ? "Chargement..." : "Aucune réservation."}</TableCell>
+                </TableRow>
               )}
               {rows.map((r) => {
                 const reste = Math.max(0, Number(r.montant_total) - Number(r.acompte));
                 const active = r.statut === "en_attente" || r.statut === "confirmee";
                 const mobile = estMobileMoney(r.mode_paiement);
+                const stMeta = STATUT_META[r.statut] || { label: r.statut, variant: "secondary" };
                 return (
-                  <tr key={r.id} style={editing === r.id ? { background: "var(--primary-soft)" } : undefined}>
-                    <td><strong>{r.reference}</strong></td>
-                    <td><span className="tag" style={{ marginLeft: 0 }}>{r.source === "en_ligne" ? "En ligne" : "Guichet"}</span></td>
-                    <td>{r.nom_client}</td>
-                    <td>{r.telephone}</td>
-                    <td>{formatDateFR(r.date_voyage)} {r.heure_depart?.slice(0, 5)}</td>
-                    <td>{r.gare_depart_nom} → {r.gare_arrivee_nom}</td>
-                    <td>{r.tarif_categorie}</td>
-                    <td>{r.nombre_places}</td>
-                    <td>{formatNombre(r.montant_total)}</td>
-                    <td>
-                      <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                        <span style={{ fontWeight: 600, fontSize: 12 }}>{libelleModePaiement(r.mode_paiement)}</span>
-                        {r.reference_paiement && <span className="pay-ref-code">{r.reference_paiement}</span>}
+                  <TableRow key={r.id} data-state={editing === r.id ? "selected" : undefined}>
+                    <TableCell className="font-bold whitespace-nowrap">{r.reference}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                      {r.source === "en_ligne" ? "En ligne" : "Guichet"}
+                    </TableCell>
+                    <TableCell>{r.nom_client}</TableCell>
+                    <TableCell className="whitespace-nowrap">{r.telephone}</TableCell>
+                    <TableCell className="whitespace-nowrap">{formatDateFR(r.date_voyage)} {r.heure_depart?.slice(0, 5)}</TableCell>
+                    <TableCell className="whitespace-nowrap">{r.gare_depart_nom} → {r.gare_arrivee_nom}</TableCell>
+                    <TableCell>{r.tarif_categorie}</TableCell>
+                    <TableCell>{r.nombre_places}</TableCell>
+                    <TableCell>{formatNombre(r.montant_total)}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-col gap-1">
+                        <span className="font-semibold text-xs">{libelleModePaiement(r.mode_paiement)}</span>
+                        {r.reference_paiement && <span className="font-mono text-xs text-primary">{r.reference_paiement}</span>}
                         {mobile && (
                           r.paiement_verifie
-                            ? <span className="pay-badge-ok"><CheckCircleIcon size={11} /> Vérifiée</span>
-                            : <span className="pay-badge-wait">À vérifier</span>
+                            ? <Badge variant="success" className="w-fit text-[10px]"><CheckCircleIcon size={10} /> Vérifiée</Badge>
+                            : <Badge variant="warning" className="w-fit text-[10px]">À vérifier</Badge>
                         )}
                       </div>
-                    </td>
-                    <td>{formatNombre(r.acompte)}</td>
-                    <td><strong>{formatNombre(reste)}</strong></td>
-                    <td><span className={"statut " + r.statut}>{STATUT_LABELS[r.statut] || r.statut}</span></td>
-                    <td style={{ whiteSpace: "nowrap" }}>
-                      <button type="button" className="btn sm secondary" onClick={() => setBon(r)}><ReceiptIcon size={13} /> Bon</button>{" "}
-                      {r.statut === "en_attente" && (
-                        <>
-                          <button type="button" className="btn sm success" onClick={() => ouvrirConfirmation(r)}>
+                    </TableCell>
+                    <TableCell>{formatNombre(r.acompte)}</TableCell>
+                    <TableCell className="font-bold">{formatNombre(reste)}</TableCell>
+                    <TableCell>
+                      <Badge variant={stMeta.variant}>{stMeta.label}</Badge>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      <div className="flex items-center gap-1.5">
+                        <Button type="button" variant="outline" size="sm" onClick={() => setBon(r)}>
+                          <ReceiptIcon size={13} /> Bon
+                        </Button>
+                        {r.statut === "en_attente" && (
+                          <Button type="button" variant="success" size="sm" onClick={() => ouvrirConfirmation(r)}>
                             <CheckIcon size={13} /> {mobile ? "Valider paiement" : "Confirmer"}
-                          </button>{" "}
-                        </>
-                      )}
-                      {active && (
-                        <>
-                          <button type="button" className="btn sm" onClick={() => convertirBillet(r)}><TicketIcon size={13} /> Encaisser / Billet</button>{" "}
-                          <button type="button" className="btn sm secondary" onClick={() => editRow(r)}><EditIcon size={13} /> Modifier</button>{" "}
-                          <button type="button" className="btn sm danger" onClick={() => annulerRes(r)}><XIcon size={13} /> Annuler</button>
-                        </>
-                      )}
-                    </td>
-                  </tr>
+                          </Button>
+                        )}
+                        {active && (
+                          <>
+                            <Button type="button" size="sm" onClick={() => convertirBillet(r)}>
+                              <TicketIcon size={13} /> Encaisser / Billet
+                            </Button>
+                            <Button type="button" variant="outline" size="sm" onClick={() => editRow(r)}>
+                              <EditIcon size={13} /> Modifier
+                            </Button>
+                            <Button type="button" variant="destructive" size="sm" onClick={() => annulerRes(r)}>
+                              <XIcon size={13} /> Annuler
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
-        </div>
-        <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
-      </div>
+            </TableBody>
+          </Table>
+          <Pagination page={page} limit={LIMIT} total={total} onChange={setPage} />
+        </CardContent>
+      </Card>
 
       {recu && <Recu recu={recu} onClose={() => setRecu(null)} />}
       {bon && <BonReservation reservation={bon} onClose={() => setBon(null)} />}

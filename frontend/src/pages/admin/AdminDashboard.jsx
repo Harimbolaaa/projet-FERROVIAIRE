@@ -4,6 +4,10 @@ import { useApi } from "../../hooks";
 import { calculerPeriode, paramsPeriode, formatDateFR } from "../../utils/dates";
 import PeriodPicker from "../../components/PeriodPicker";
 import Pagination from "../../components/Pagination";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
@@ -22,7 +26,6 @@ import {
 const LIMIT = 15;
 const fmt = (n) => Number(n || 0).toLocaleString("fr-FR");
 const EMPTY_GROUP = () => ({ nombre: 0, montant: 0 });
-// Toutes les périodes sauf "Toutes les dates" : le rapport porte toujours sur une période précise.
 const MODES = ["jour", "mois", "semestre", "annee", "plage"];
 
 export default function AdminDashboard() {
@@ -39,7 +42,6 @@ export default function AdminDashboard() {
     api.get("/users/noms").then((r) => setCaissiers(r.data)).catch(() => {});
   }, []);
 
-  // Le serveur renvoie les lignes déjà regroupées (date, trajet, billet, catégorie).
   const params = useMemo(() => {
     if (periode.incomplet) return null;
     const p = paramsPeriode(periode);
@@ -49,9 +51,6 @@ export default function AdminDashboard() {
   const { data, loading, error: loadError } = useApi("/stats/tableau", params);
   const error = exportError || loadError;
 
-  // Colonnes = les catégories en vente, plus celles présentes dans les données
-  // (catégorie désactivée, vente sans catégorie). Aucune vente ne reste hors colonnes :
-  // la somme des colonnes est toujours égale au total.
   const categories = useMemo(() => {
     if (!data) return [];
     const liste = [...data.categories];
@@ -59,7 +58,6 @@ export default function AdminDashboard() {
     return liste;
   }, [data]);
 
-  // Un seul grand tableau : une ligne par date + gare de départ + gare d'arrivée + billet
   const tableRows = useMemo(() => {
     if (!data) return [];
     const map = new Map();
@@ -202,63 +200,73 @@ export default function AdminDashboard() {
   const exportImpossible = !data || tableRows.length === 0;
 
   return (
-    <div>
+    <div className="space-y-5">
       <div className="topbar no-print">
         <h1><FileTextIcon size={22} /> Statistiques Voyageurs — Administration</h1>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn secondary" onClick={printReport} disabled={exportImpossible}><PrintIcon size={15} /> Imprimer</button>
-          <button className="btn" onClick={exportPdf} disabled={busy === "pdf" || exportImpossible}>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={printReport} disabled={exportImpossible}>
+            <PrintIcon size={15} /> Imprimer
+          </Button>
+          <Button onClick={exportPdf} disabled={busy === "pdf" || exportImpossible}>
             <DownloadIcon size={15} /> {busy === "pdf" ? "PDF..." : "Télécharger en PDF"}
-          </button>
-          <button className="btn success" onClick={exportExcel} disabled={exportImpossible}><FileSpreadsheetIcon size={15} /> Exporter en Excel</button>
+          </Button>
+          <Button variant="success" onClick={exportExcel} disabled={exportImpossible}>
+            <FileSpreadsheetIcon size={15} /> Exporter en Excel
+          </Button>
         </div>
       </div>
 
-      <div className="card no-print">
-        <h3><CalendarIcon size={17} /> Période (obligatoire)</h3>
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-          <PeriodPicker value={periode} onChange={(p) => { setPeriode(p); setPage(1); }} modes={MODES} />
-          <div className="form-row" style={{ marginBottom: 0, minWidth: 150 }}>
-            <label>Caissier</label>
-            <select value={caissier} onChange={(e) => { setCaissier(e.target.value); setPage(1); }}>
-              <option value="">Tous</option>
-              {caissiers.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
-            </select>
-          </div>
-          <div style={{ fontSize: 13, color: "var(--muted)", paddingBottom: 8 }}>
-            {periode.erreur || (periode.incomplet ? "Choisissez la période." : loading ? "Chargement..." : `${tableRows.length} ligne(s) — ${periodLabel}`)}
-          </div>
-        </div>
-        {error && <div style={{ marginTop: 10, color: "var(--danger)", fontSize: 13 }}>{error}</div>}
-        <div className="grid grid-4" style={{ marginTop: 16 }}>
-          <div className="card">
-            <div className="stat-head">
-              <div><div className="stat">{totals.nombre.toLocaleString("fr-FR")}</div><div className="stat-label">Voyageurs</div></div>
-              <div className="stat-badge"><UsersIcon size={18} /></div>
+      <Card className="no-print">
+        <CardHeader className="pb-3">
+          <CardTitle><CalendarIcon size={17} /> Période (obligatoire)</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap items-end gap-3">
+            <PeriodPicker value={periode} onChange={(p) => { setPeriode(p); setPage(1); }} modes={MODES} />
+            <div className="min-w-[150px]">
+              <Label>Caissier</Label>
+              <Select value={caissier} onChange={(e) => { setCaissier(e.target.value); setPage(1); }}>
+                <option value="">Tous</option>
+                {caissiers.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
+              </Select>
+            </div>
+            <div className="pb-2 text-xs font-medium text-muted-foreground">
+              {periode.erreur || (periode.incomplet ? "Choisissez la période." : loading ? "Chargement..." : `${tableRows.length} ligne(s) — ${periodLabel}`)}
             </div>
           </div>
-          <div className="card">
-            <div className="stat-head">
-              <div><div className="stat">{fmt(totals.montant)}</div><div className="stat-label">Montant total (Ar)</div></div>
-              <div className="stat-badge orange"><WalletIcon size={18} /></div>
-            </div>
-          </div>
-          <div className="card">
-            <div className="stat-head">
-              <div><div className="stat">{data?.enregistrements ?? 0}</div><div className="stat-label">Enregistrements</div></div>
-              <div className="stat-badge success"><ClipboardListIcon size={18} /></div>
-            </div>
-          </div>
-          <div className="card">
-            <div className="stat-head">
-              <div><div className="stat">{data?.gares ?? 0}</div><div className="stat-label">Gares de départ</div></div>
-              <div className="stat-badge purple"><MapPinIcon size={18} /></div>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <div className="stats-report" ref={reportRef}>
+          {error && <div className="text-sm font-medium text-red-600 dark:text-red-400">{error}</div>}
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Card className="p-5">
+              <div className="stat-head">
+                <div><div className="stat tabular-nums">{totals.nombre.toLocaleString("fr-FR")}</div><div className="stat-label">Voyageurs</div></div>
+                <div className="stat-badge"><UsersIcon size={18} /></div>
+              </div>
+            </Card>
+            <Card className="p-5">
+              <div className="stat-head">
+                <div><div className="stat tabular-nums">{fmt(totals.montant)}</div><div className="stat-label">Montant total (Ar)</div></div>
+                <div className="stat-badge orange"><WalletIcon size={18} /></div>
+              </div>
+            </Card>
+            <Card className="p-5">
+              <div className="stat-head">
+                <div><div className="stat tabular-nums">{data?.enregistrements ?? 0}</div><div className="stat-label">Enregistrements</div></div>
+                <div className="stat-badge success"><ClipboardListIcon size={18} /></div>
+              </div>
+            </Card>
+            <Card className="p-5">
+              <div className="stat-head">
+                <div><div className="stat tabular-nums">{data?.gares ?? 0}</div><div className="stat-label">Gares de départ</div></div>
+                <div className="stat-badge purple"><MapPinIcon size={18} /></div>
+              </div>
+            </Card>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="stats-report rounded-3xl shadow-xl" ref={reportRef}>
         <div className="print-report-header">
           <img className="print-report-logo" src="/logo-fce.png" alt="Logo FCE" />
           <div>

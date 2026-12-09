@@ -4,6 +4,11 @@ import api, { messageErreur } from "../../api";
 import { useAuth } from "../../AuthContext";
 import { useToast } from "../../ToastContext";
 import EmojiPicker, { MODELES_CAISSIER, SUJETS_CLIENT } from "../../components/EmojiPicker";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import {
   MessageCircleIcon,
   SearchIcon,
@@ -222,246 +227,252 @@ export default function Messages() {
   const totalNonLus = conversations.reduce((s, c) => s + (Number(c.unread_caissier) || 0), 0);
 
   return (
-    <div>
+    <div className="space-y-4">
       <div className="topbar">
-        <h1><MessageCircleIcon size={22} /> Messagerie clients</h1>
+        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
+          <MessageCircleIcon size={22} className="text-primary" /> Messagerie clients
+        </h1>
         <div className="msg-cashier-profile">
           <UserIcon size={15} />
           <span>Profil actif : <strong>{user?.nom || user?.username}</strong></span>
         </div>
       </div>
 
-      <div className="messenger-shell">
-        <aside className="messenger-sidebar">
-          <div className="messenger-side-head">
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <strong>Discussions</strong>
-              {totalNonLus > 0 && <span className="nav-badge">{totalNonLus}</span>}
+      <Card className="p-0 overflow-hidden">
+        <div className="messenger-shell border-0 shadow-none bg-transparent">
+          <aside className="messenger-sidebar">
+            <div className="messenger-side-head">
+              <div className="flex items-center gap-2">
+                <strong>Discussions</strong>
+                {totalNonLus > 0 && <Badge variant="default" className="tabular-nums">{totalNonLus}</Badge>}
+              </div>
+              <Button
+                type="button"
+                size="xs"
+                onClick={() => setNewOpen((o) => !o)}
+                title="Contacter un client par son numéro"
+              >
+                {newOpen ? <XIcon size={13} /> : <PlusIcon size={13} />} Nouveau
+              </Button>
             </div>
-            <button
-              type="button"
-              className="btn sm"
-              onClick={() => setNewOpen((o) => !o)}
-              title="Contacter un client par son numéro"
-            >
-              {newOpen ? <XIcon size={13} /> : <PlusIcon size={13} />} Nouveau
-            </button>
-          </div>
 
-          {newOpen && (
-            <form className="messenger-new-form" onSubmit={creerConversation}>
-              <input
-                type="tel"
-                value={newTel}
-                onChange={(e) => setNewTel(e.target.value)}
-                placeholder="N° téléphone (ex: 034...)"
-                required
-              />
-              <input
-                value={newNom}
-                onChange={(e) => setNewNom(e.target.value)}
-                placeholder="Nom client (optionnel)"
-              />
-              <button type="submit" className="btn sm" style={{ width: "100%" }}>
-                Ouvrir le fil
-              </button>
-            </form>
-          )}
+            {newOpen && (
+              <form className="messenger-new-form space-y-2" onSubmit={creerConversation}>
+                <Input
+                  type="tel"
+                  value={newTel}
+                  onChange={(e) => setNewTel(e.target.value)}
+                  placeholder="N° téléphone (ex: 034...)"
+                  required
+                />
+                <Input
+                  value={newNom}
+                  onChange={(e) => setNewNom(e.target.value)}
+                  placeholder="Nom client (optionnel)"
+                />
+                <Button type="submit" size="sm" className="w-full">
+                  Ouvrir le fil
+                </Button>
+              </form>
+            )}
 
-          <div className="messenger-search">
-            <div className="input-icon-wrap">
-              <SearchIcon size={15} />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Rechercher par téléphone..."
-              />
+            <div className="messenger-search">
+              <div className="relative">
+                <SearchIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Rechercher par téléphone..."
+                  className="pl-9"
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="messenger-conv-list">
-            {loadingList ? (
-              <div className="messenger-empty-list">Chargement des conversations...</div>
-            ) : conversations.length === 0 ? (
-              <div className="messenger-empty-list">
-                Aucune conversation pour le moment. Les messages des clients externes apparaîtront ici.
+            <div className="messenger-conv-list">
+              {loadingList ? (
+                <div className="messenger-empty-list">Chargement des conversations...</div>
+              ) : conversations.length === 0 ? (
+                <div className="messenger-empty-list">
+                  Aucune conversation pour le moment. Les messages des clients externes apparaîtront ici.
+                </div>
+              ) : (
+                conversations.map((c) => {
+                  const actif = Number(c.id) === Number(activeId);
+                  const nonLu = Number(c.unread_caissier) || 0;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      className={"messenger-conv-item" + (actif ? " active" : "") + (nonLu > 0 ? " unread" : "")}
+                      onClick={() => ouvrirConversation(c.id)}
+                    >
+                      <div className="messenger-conv-avatar">
+                        <PhoneIcon size={16} />
+                      </div>
+                      <div className="messenger-conv-meta">
+                        <div className="messenger-conv-top">
+                          <span className="messenger-conv-phone">{c.telephone}</span>
+                          <span className="messenger-conv-time">
+                            {formatDateHeure(c.last_message_at || c.updated_at)}
+                          </span>
+                        </div>
+                        <div className="messenger-conv-bottom">
+                          <span className="messenger-conv-preview">
+                            {c.client_nom ? `${c.client_nom} · ` : ""}
+                            {c.last_message
+                              ? `${c.last_sender_type === "caissier" ? `${c.last_sender_name}: ` : ""}${c.last_message}`
+                              : "Aucun message"}
+                          </span>
+                          {nonLu > 0 && <Badge variant="default" className="tabular-nums">{nonLu}</Badge>}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </aside>
+
+          <section className="messenger-main">
+            {!activeConv ? (
+              <div className="messenger-placeholder">
+                <div className="messenger-placeholder-icon">
+                  <MessageCircleIcon size={34} />
+                </div>
+                <h3>Messagerie FCE</h3>
+                <p>
+                  Sélectionnez une conversation client (identifiée par son numéro de téléphone) pour répondre à une réclamation, expliquer une annulation inattendue ou rappeler le règlement intérieur.
+                </p>
               </div>
             ) : (
-              conversations.map((c) => {
-                const actif = Number(c.id) === Number(activeId);
-                const nonLu = Number(c.unread_caissier) || 0;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className={"messenger-conv-item" + (actif ? " active" : "") + (nonLu > 0 ? " unread" : "")}
-                    onClick={() => ouvrirConversation(c.id)}
-                  >
+              <>
+                <header className="messenger-thread-head">
+                  <div className="messenger-thread-peer">
                     <div className="messenger-conv-avatar">
-                      <PhoneIcon size={16} />
+                      <PhoneIcon size={17} />
                     </div>
-                    <div className="messenger-conv-meta">
-                      <div className="messenger-conv-top">
-                        <span className="messenger-conv-phone">{c.telephone}</span>
-                        <span className="messenger-conv-time">
-                          {formatDateHeure(c.last_message_at || c.updated_at)}
-                        </span>
-                      </div>
-                      <div className="messenger-conv-bottom">
-                        <span className="messenger-conv-preview">
-                          {c.client_nom ? `${c.client_nom} · ` : ""}
-                          {c.last_message
-                            ? `${c.last_sender_type === "caissier" ? `${c.last_sender_name}: ` : ""}${c.last_message}`
-                            : "Aucun message"}
-                        </span>
-                        {nonLu > 0 && <span className="nav-badge">{nonLu}</span>}
+                    <div>
+                      <div className="messenger-thread-phone">{activeConv.telephone}</div>
+                      <div className="messenger-thread-sub">
+                        {activeConv.client_nom ? `Client : ${activeConv.client_nom}` : "Client externe"} · {messages.length} message(s)
                       </div>
                     </div>
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </aside>
-
-        <section className="messenger-main">
-          {!activeConv ? (
-            <div className="messenger-placeholder">
-              <div className="messenger-placeholder-icon">
-                <MessageCircleIcon size={34} />
-              </div>
-              <h3>Messagerie FCE</h3>
-              <p>
-                Sélectionnez une conversation client (identifiée par son numéro de téléphone) pour répondre à une réclamation, expliquer une annulation inattendue ou rappeler le règlement intérieur.
-              </p>
-            </div>
-          ) : (
-            <>
-              <header className="messenger-thread-head">
-                <div className="messenger-thread-peer">
-                  <div className="messenger-conv-avatar">
-                    <PhoneIcon size={17} />
                   </div>
-                  <div>
-                    <div className="messenger-thread-phone">{activeConv.telephone}</div>
-                    <div className="messenger-thread-sub">
-                      {activeConv.client_nom ? `Client : ${activeConv.client_nom}` : "Client externe"} · {messages.length} message(s)
+                  <div className="msg-cashier-chip">
+                    <UserIcon size={13} />
+                    <span>Réponse en tant que <strong>{user?.nom || user?.username}</strong></span>
+                  </div>
+                </header>
+
+                <div className="messenger-feed" ref={feedRef}>
+                  {loadingThread ? (
+                    <div className="messenger-empty-list">Chargement des messages...</div>
+                  ) : messages.length === 0 ? (
+                    <div className="messenger-empty-list">
+                      Aucun message dans cette discussion. Envoyez le premier message ci-dessous.
                     </div>
-                  </div>
-                </div>
-                <div className="msg-cashier-chip">
-                  <UserIcon size={13} />
-                  <span>Réponse en tant que <strong>{user?.nom || user?.username}</strong></span>
-                </div>
-              </header>
-
-              <div className="messenger-feed" ref={feedRef}>
-                {loadingThread ? (
-                  <div className="messenger-empty-list">Chargement des messages...</div>
-                ) : messages.length === 0 ? (
-                  <div className="messenger-empty-list">
-                    Aucun message dans cette discussion. Envoyez le premier message ci-dessous.
-                  </div>
-                ) : (
-                  messages.map((m) => {
-                    const estCaissier = m.sender_type === "caissier";
-                    return (
-                      <div key={m.id} className={"messenger-msg " + (estCaissier ? "mine" : "theirs")}>
-                        <div className="messenger-msg-sender">
-                          {estCaissier ? m.sender_name : `Client · ${m.sender_name}`}
-                        </div>
-                        <div className="messenger-msg-row">
-                          <div className={"messenger-bubble " + (estCaissier ? "mine" : "theirs")}>
-                            {m.sujet && <div className="messenger-bubble-tag">{m.sujet}</div>}
-                            <div className="messenger-bubble-text">{m.contenu}</div>
-                            <div className="messenger-bubble-meta">
-                              <span>{formatDateHeure(m.created_at)}</span>
-                              {estCaissier && (
-                                <span className="messenger-read-flag" title={m.lu_par_client ? "Lu par le client" : "Envoyé"}>
-                                  <CheckCheckIcon size={12} /> {m.lu_par_client ? "Lu" : "Envoyé"}
-                                </span>
-                              )}
-                            </div>
+                  ) : (
+                    messages.map((m) => {
+                      const estCaissier = m.sender_type === "caissier";
+                      return (
+                        <div key={m.id} className={"messenger-msg " + (estCaissier ? "mine" : "theirs")}>
+                          <div className="messenger-msg-sender">
+                            {estCaissier ? m.sender_name : `Client · ${m.sender_name}`}
                           </div>
-                          <button
-                            type="button"
-                            className="messenger-del-btn"
-                            title="Supprimer ce message"
-                            aria-label="Supprimer ce message"
-                            onClick={() => supprimerMsg(m)}
-                          >
-                            <TrashIcon size={14} />
-                          </button>
+                          <div className="messenger-msg-row">
+                            <div className={"messenger-bubble " + (estCaissier ? "mine" : "theirs")}>
+                              {m.sujet && <div className="messenger-bubble-tag">{m.sujet}</div>}
+                              <div className="messenger-bubble-text">{m.contenu}</div>
+                              <div className="messenger-bubble-meta">
+                                <span>{formatDateHeure(m.created_at)}</span>
+                                {estCaissier && (
+                                  <span className="messenger-read-flag" title={m.lu_par_client ? "Lu par le client" : "Envoyé"}>
+                                    <CheckCheckIcon size={12} /> {m.lu_par_client ? "Lu" : "Envoyé"}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              className="messenger-del-btn"
+                              title="Supprimer ce message"
+                              aria-label="Supprimer ce message"
+                              onClick={() => supprimerMsg(m)}
+                            >
+                              <TrashIcon size={14} />
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-
-              <div className="messenger-templates">
-                <span className="messenger-templates-label">Réponses rapides :</span>
-                {MODELES_CAISSIER.map((tpl) => (
-                  <button
-                    key={tpl.label}
-                    type="button"
-                    className="cm-sujet-chip"
-                    onClick={() => appliquerModele(tpl)}
-                  >
-                    {tpl.label}
-                  </button>
-                ))}
-              </div>
-
-              <form className="messenger-composer" onSubmit={envoyer}>
-                <div className="cm-composer-emoji-wrap">
-                  <button
-                    type="button"
-                    className="cm-tool-btn"
-                    title="Ajouter un emoji"
-                    aria-label="Ajouter un emoji"
-                    onClick={() => setEmojiOpen((o) => !o)}
-                  >
-                    <SmileIcon size={19} />
-                  </button>
-                  <EmojiPicker
-                    open={emojiOpen}
-                    onSelect={(em) => {
-                      setTexte((t) => t + em);
-                      inputRef.current?.focus();
-                    }}
-                    onClose={() => setEmojiOpen(false)}
-                  />
+                      );
+                    })
+                  )}
                 </div>
 
-                <select
-                  className="messenger-sujet-select"
-                  value={sujet}
-                  onChange={(e) => setSujet(e.target.value)}
-                  aria-label="Sujet du message"
-                >
-                  <option value="">Sujet (optionnel)</option>
-                  {SUJETS_CLIENT.map((s) => (
-                    <option key={s} value={s}>{s}</option>
+                <div className="messenger-templates">
+                  <span className="messenger-templates-label">Réponses rapides :</span>
+                  {MODELES_CAISSIER.map((tpl) => (
+                    <button
+                      key={tpl.label}
+                      type="button"
+                      className="cm-sujet-chip"
+                      onClick={() => appliquerModele(tpl)}
+                    >
+                      {tpl.label}
+                    </button>
                   ))}
-                  <option value="Confirmation">Confirmation</option>
-                </select>
+                </div>
 
-                <input
-                  ref={inputRef}
-                  value={texte}
-                  onChange={(e) => setTexte(e.target.value)}
-                  placeholder={`Répondre à ${activeConv.telephone} en tant que ${user?.nom || user?.username}...`}
-                  maxLength={2000}
-                />
-                <button type="submit" className="btn" disabled={sending || !texte.trim()}>
-                  <SendIcon size={15} /> Envoyer
-                </button>
-              </form>
-            </>
-          )}
-        </section>
-      </div>
+                <form className="messenger-composer" onSubmit={envoyer}>
+                  <div className="cm-composer-emoji-wrap">
+                    <button
+                      type="button"
+                      className="cm-tool-btn"
+                      title="Ajouter un emoji"
+                      aria-label="Ajouter un emoji"
+                      onClick={() => setEmojiOpen((o) => !o)}
+                    >
+                      <SmileIcon size={19} />
+                    </button>
+                    <EmojiPicker
+                      open={emojiOpen}
+                      onSelect={(em) => {
+                        setTexte((t) => t + em);
+                        inputRef.current?.focus();
+                      }}
+                      onClose={() => setEmojiOpen(false)}
+                    />
+                  </div>
+
+                  <Select
+                    className="w-auto min-w-[150px] shrink-0"
+                    value={sujet}
+                    onChange={(e) => setSujet(e.target.value)}
+                    aria-label="Sujet du message"
+                  >
+                    <option value="">Sujet (optionnel)</option>
+                    {SUJETS_CLIENT.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                    <option value="Confirmation">Confirmation</option>
+                  </Select>
+
+                  <Input
+                    ref={inputRef}
+                    value={texte}
+                    onChange={(e) => setTexte(e.target.value)}
+                    placeholder={`Répondre à ${activeConv.telephone} en tant que ${user?.nom || user?.username}...`}
+                    maxLength={2000}
+                    className="flex-1"
+                  />
+                  <Button type="submit" disabled={sending || !texte.trim()}>
+                    <SendIcon size={15} /> Envoyer
+                  </Button>
+                </form>
+              </>
+            )}
+          </section>
+        </div>
+      </Card>
     </div>
   );
 }
