@@ -78,9 +78,8 @@ export default function Accueil() {
           <div className="pub-hero-media">
             <div className="pub-hero-photo-wrap">
               <img
-                src="/assets/aistudio/WhatsApp_Image_2026-12-06_at_08.10.27_578db7c1.jpeg"
-                alt="Façade principale et horloge historique de la Gare FCE Fianarantsoa"
-                referrerPolicy="no-referrer"
+                src="/images/gare-train-quai.jpg"
+                alt="Gare FCE Fianarantsoa et train voyageurs à quai"
               />
               <div className="pub-photo-scrim">
                 <strong>Gare FCE Fianarantsoa</strong>
@@ -155,9 +154,9 @@ export default function Accueil() {
             <article className="pub-feature-card">
               <div className="pub-card-photo tall">
                 <img
-                  src="/assets/aistudio/WhatsApp_Image_2026-12-06_at_08.10.28_c07caeaf.jpeg"
+                  className="pos-loco"
+                  src="/images/locomotive-bb247.jpg"
                   alt="Locomotive FCE BB 247 et voitures voyageurs à quai à Fianarantsoa"
-                  referrerPolicy="no-referrer"
                 />
               </div>
               <div className="pub-card-body">
@@ -177,9 +176,8 @@ export default function Accueil() {
               <article className="pub-feature-card">
                 <div className="pub-card-photo">
                   <img
-                    src="/assets/aistudio/WhatsApp_Image_2026-12-06_at_08.10.28__1__1694d594.jpeg"
+                    src="/images/gare-entree-r4.jpg"
                     alt="Voyageurs devant les arcades de la Gare FCE Fianarantsoa"
-                    referrerPolicy="no-referrer"
                   />
                 </div>
                 <div className="pub-card-body">
@@ -195,6 +193,12 @@ export default function Accueil() {
               </article>
 
               <article className="pub-feature-card">
+                <div className="pub-card-photo">
+                  <img
+                    src="/images/gare-facade.jpg"
+                    alt="Façade principale et horloge historique de la Gare FCE Fianarantsoa"
+                  />
+                </div>
                 <div className="pub-card-body">
                   <h3 className="icon-inline">
                     <PackageIcon size={18} /> Expéditions & Fret ferroviaire

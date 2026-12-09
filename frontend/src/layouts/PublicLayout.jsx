@@ -24,9 +24,8 @@ export default function PublicLayout() {
           <Link to="/" className="pub-brand" onClick={fermerMenu}>
             <span className="pub-logo-chip">
               <img
-                src="/assets/aistudio/logo_fce_7d432e60.png"
+                src="/logo-fce.png"
                 alt="Logo officiel FCE depuis 1936"
-                referrerPolicy="no-referrer"
               />
             </span>
             <span className="pub-brand-name">Gare FCE</span>
@@ -94,9 +93,8 @@ export default function PublicLayout() {
           <div className="pub-footer-brand">
             <span className="pub-logo-chip sm">
               <img
-                src="/assets/aistudio/logo_fce_7d432e60.png"
+                src="/logo-fce.png"
                 alt="Logo FCE"
-                referrerPolicy="no-referrer"
               />
             </span>
             <div>

@@ -260,15 +260,21 @@ export default function AdminDashboard() {
 
       <div className="stats-report" ref={reportRef}>
         <div className="print-report-header">
-          <div className="print-report-title">Gare FCE Fianarantsoa</div>
-          <div className="print-report-subtitle">
-            Statistiques des voyageurs - {periodLabel}
+          <img className="print-report-logo" src="/logo-fce.png" alt="Logo FCE" />
+          <div>
+            <div className="print-report-title">Gare FCE Fianarantsoa</div>
+            <div className="print-report-subtitle">
+              Statistiques des voyageurs - {periodLabel}
+            </div>
           </div>
         </div>
 
         <div className="report-header">
-          <h2>Gare FCE Fianarantsoa</h2>
-          <h3>Statistiques des voyageurs — {periodLabel}</h3>
+          <img className="report-header-logo" src="/logo-fce.png" alt="Logo FCE" />
+          <div>
+            <h2>Gare FCE Fianarantsoa</h2>
+            <h3>Statistiques des voyageurs — {periodLabel}</h3>
+          </div>
         </div>
 
         <div className="report-table-block">

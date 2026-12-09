@@ -65,9 +65,8 @@ export default function Login() {
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div className="login-logo-box">
               <img
-                src="/assets/aistudio/logo_fce_7d432e60.png"
+                src="/logo-fce.png"
                 alt="Logo officiel FCE"
-                referrerPolicy="no-referrer"
               />
             </div>
             <div className="login-brand-text">

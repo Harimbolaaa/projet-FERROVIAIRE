@@ -458,7 +458,10 @@ label { display: flex; align-items: center; gap: 5px; font-size: 13px; margin-bo
 .stats-report h2 { font-size: 22px; }
 .stats-report h3 { font-size: 17px; }
 .stats-report h4 { font-size: 14px; margin: 0 0 8px; }
-.report-header { border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 18px; }
+.report-header { border-bottom: 2px solid #111827; padding-bottom: 12px; margin-bottom: 18px; display: flex; align-items: center; gap: 14px; }
+.report-header-logo { width: 54px; height: 44px; object-fit: contain; flex: 0 0 auto; }
+.report-header h2, .report-header h3 { margin: 0; }
+.report-header h3 { margin-top: 2px; font-weight: 600; color: #374151; }
 .report-header p { margin: 6px 0 0; font-size: 12px; color: #4b5563; }
 .report-table-block { margin-bottom: 22px; }
 .report-scroll { overflow-x: auto; }
@@ -470,6 +473,7 @@ label { display: flex; align-items: center; gap: 5px; font-size: 13px; margin-bo
 .report-table tfoot td { background: #f3f4f6; font-weight: 700; }
 .report-table tfoot td:nth-child(n+2) { text-align: right; }
 .print-report-header { display: none; }
+.print-report-logo { width: 46px; height: 38px; object-fit: contain; flex: 0 0 auto; }
 .stats-report.pdf-export { width: 1350px; max-width: none; }
 .stats-report.pdf-export .report-scroll { overflow: visible; }
 
@@ -480,7 +484,7 @@ label { display: flex; align-items: center; gap: 5px; font-size: 13px; margin-bo
   .main { padding: 0 !important; overflow: visible !important; }
   .stats-report { border: none; border-radius: 0; padding: 8mm; }
   .report-header { display: none !important; }
-  .print-report-header { display: block; margin-bottom: 14px; }
+  .print-report-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; border-bottom: 2px solid #111827; padding-bottom: 8px; }
   .print-report-title { font-size: 18px; font-weight: 700; color: #111827; }
   .print-report-subtitle { font-size: 13px; margin-top: 4px; color: #111827; }
   .report-scroll { overflow: visible !important; }
@@ -598,16 +602,17 @@ select.statut { padding: 4px 8px; cursor: pointer; font-family: inherit; backgro
   display: block;
 }
 .sidebar-logo-chip {
-  width: 38px;
-  height: 32px;
-  border-radius: 8px;
+  width: 44px;
+  height: 36px;
+  border-radius: 9px;
   background: #ffffff;
   border: 1px solid var(--border);
-  padding: 3px 4px;
+  padding: 3px 5px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
 }
 .sidebar-logo-chip img {
   max-width: 100%;
@@ -851,7 +856,9 @@ select.statut { padding: 4px 8px; cursor: pointer; font-family: inherit; backgro
 .pub-hero-photo-wrap {
   position: relative;
   flex: 1;
+  aspect-ratio: 4 / 3;
   min-height: 290px;
+  max-height: 410px;
   background: #1e293b;
   overflow: hidden;
 }
@@ -859,6 +866,7 @@ select.statut { padding: 4px 8px; cursor: pointer; font-family: inherit; backgro
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 48%;
   display: block;
 }
 .pub-photo-scrim {
@@ -989,18 +997,24 @@ select.statut { padding: 4px 8px; cursor: pointer; font-family: inherit; backgro
   background: var(--bg);
 }
 .pub-card-photo {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   background: #1e293b;
   overflow: hidden;
 }
 .pub-card-photo.tall {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
+  max-height: 460px;
 }
 .pub-card-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
+}
+.pub-card-photo img.pos-loco,
+.pub-gallery-photo img.pos-loco {
+  object-position: center 42%;
 }
 .pub-card-body {
   padding: 20px;
@@ -1088,9 +1102,10 @@ select.statut { padding: 4px 8px; cursor: pointer; font-family: inherit; backgro
   box-shadow: var(--shadow);
 }
 .pub-emblem-panel img {
-  max-width: 240px;
+  max-width: 260px;
   width: 100%;
   height: auto;
+  border-radius: 10px;
   display: block;
   margin: 0 auto 12px;
 }
@@ -1101,25 +1116,36 @@ select.statut { padding: 4px 8px; cursor: pointer; font-family: inherit; backgro
 }
 .pub-gallery-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 18px;
 }
 .pub-gallery-card {
+  grid-column: span 2;
   margin: 0;
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: 14px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+}
+.pub-gallery-card.featured {
+  grid-column: span 3;
 }
 .pub-gallery-photo {
   aspect-ratio: 4 / 3;
   background: #1e293b;
   overflow: hidden;
 }
+.pub-gallery-card.featured .pub-gallery-photo {
+  aspect-ratio: 16 / 10;
+}
 .pub-gallery-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
 }
 .pub-gallery-card figcaption {
@@ -1204,7 +1230,8 @@ select.statut { padding: 4px 8px; cursor: pointer; font-family: inherit; backgro
   line-height: 1.6;
 }
 .pub-reserver-banner-photo {
-  min-height: 160px;
+  min-height: 170px;
+  max-height: 220px;
   background: #1e293b;
   overflow: hidden;
 }
@@ -1212,6 +1239,7 @@ select.statut { padding: 4px 8px; cursor: pointer; font-family: inherit; backgro
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 48%;
   display: block;
 }
 
@@ -1280,6 +1308,14 @@ select.statut { padding: 4px 8px; cursor: pointer; font-family: inherit; backgro
   .pub-steps-grid,
   .pub-gallery-grid {
     grid-template-columns: 1fr;
+  }
+  .pub-gallery-card,
+  .pub-gallery-card.featured {
+    grid-column: span 1;
+  }
+  .pub-card-photo.tall {
+    aspect-ratio: 4 / 3;
+    max-height: 360px;
   }
 }
 @media (max-width: 780px) {

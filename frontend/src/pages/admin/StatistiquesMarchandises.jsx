@@ -241,13 +241,19 @@ export default function StatistiquesMarchandises() {
 
       <div className="stats-report" ref={reportRef}>
         <div className="print-report-header">
-          <div className="print-report-title">Gare FCE Fianarantsoa</div>
-          <div className="print-report-subtitle">Statistiques des marchandises - {periodLabel}</div>
+          <img className="print-report-logo" src="/logo-fce.png" alt="Logo FCE" />
+          <div>
+            <div className="print-report-title">Gare FCE Fianarantsoa</div>
+            <div className="print-report-subtitle">Statistiques des marchandises - {periodLabel}</div>
+          </div>
         </div>
 
         <div className="report-header">
-          <h2>Gare FCE Fianarantsoa</h2>
-          <h3>Statistiques des marchandises — {periodLabel}</h3>
+          <img className="report-header-logo" src="/logo-fce.png" alt="Logo FCE" />
+          <div>
+            <h2>Gare FCE Fianarantsoa</h2>
+            <h3>Statistiques des marchandises — {periodLabel}</h3>
+          </div>
         </div>
 
         <div className="report-table-block">

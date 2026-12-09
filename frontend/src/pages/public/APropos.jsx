@@ -59,9 +59,8 @@ export default function APropos() {
 
           <div className="pub-emblem-panel">
             <img
-              src="/assets/aistudio/logo_fce_7d432e60.png"
+              src="/images/logo-fce-slogan.jpg"
               alt="Logo officiel FCE — Depuis 1936, Efa Ela Nitaterana ... Sady Mbola Hianteherana"
-              referrerPolicy="no-referrer"
             />
             <div className="pub-emblem-caption">
               Emblème officiel FCE · Depuis 1936
@@ -83,12 +82,24 @@ export default function APropos() {
           </div>
 
           <div className="pub-gallery-grid">
-            <figure className="pub-gallery-card">
+            <figure className="pub-gallery-card featured">
               <div className="pub-gallery-photo">
                 <img
-                  src="/assets/aistudio/WhatsApp_Image_2026-12-06_at_08.10.27_578db7c1.jpeg"
+                  src="/images/gare-train-quai.jpg"
+                  alt="Gare FCE Fianarantsoa avec la locomotive BB 1502 et les voitures voyageurs à quai"
+                />
+              </div>
+              <figcaption>
+                <strong>Gare et rame voyageurs à quai</strong>
+                La locomotive et les voitures FCE stationnées le long du quai principal de Fianarantsoa.
+              </figcaption>
+            </figure>
+
+            <figure className="pub-gallery-card featured">
+              <div className="pub-gallery-photo">
+                <img
+                  src="/images/gare-facade.jpg"
                   alt="Façade architecturale et horloge centrale de la Gare FCE Fianarantsoa"
-                  referrerPolicy="no-referrer"
                 />
               </div>
               <figcaption>
@@ -100,9 +111,8 @@ export default function APropos() {
             <figure className="pub-gallery-card">
               <div className="pub-gallery-photo">
                 <img
-                  src="/assets/aistudio/WhatsApp_Image_2026-12-06_at_08.10.28__1__1694d594.jpeg"
+                  src="/images/gare-entree-r4.jpg"
                   alt="Voyageurs réunis sous les arcades devant les guichets de la Gare FCE"
-                  referrerPolicy="no-referrer"
                 />
               </div>
               <figcaption>
@@ -114,14 +124,27 @@ export default function APropos() {
             <figure className="pub-gallery-card">
               <div className="pub-gallery-photo">
                 <img
-                  src="/assets/aistudio/WhatsApp_Image_2026-12-06_at_08.10.28_c07caeaf.jpeg"
+                  className="pos-loco"
+                  src="/images/locomotive-bb247.jpg"
                   alt="Locomotive BB 247 attelée aux voitures voyageurs à quai"
-                  referrerPolicy="no-referrer"
                 />
               </div>
               <figcaption>
                 <strong>Matériel de traction FCE</strong>
                 La locomotive BB 247 prête au départ en tête des voitures voyageurs et fourgons.
+              </figcaption>
+            </figure>
+
+            <figure className="pub-gallery-card">
+              <div className="pub-gallery-photo">
+                <img
+                  src="/images/gare-barriere.jpg"
+                  alt="Parvis et barrière d'accès de la Gare FCE Fianarantsoa"
+                />
+              </div>
+              <figcaption>
+                <strong>Parvis de la gare</strong>
+                L'accès principal à la gare historique de Fianarantsoa, point de départ vers Manakara.
               </figcaption>
             </figure>
           </div>

@@ -239,9 +239,8 @@ export default function Reserver() {
         </div>
         <div className="pub-reserver-banner-photo">
           <img
-            src="/assets/aistudio/WhatsApp_Image_2026-12-06_at_08.10.28_c07caeaf.jpeg"
-            alt="Train FCE BB 247 prêt au départ à la Gare FCE Fianarantsoa"
-            referrerPolicy="no-referrer"
+            src="/images/gare-train-quai.jpg"
+            alt="Train FCE prêt au départ à la Gare FCE Fianarantsoa"
           />
         </div>
       </div>

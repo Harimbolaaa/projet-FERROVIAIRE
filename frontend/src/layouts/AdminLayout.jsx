@@ -4,7 +4,6 @@ import { useToast } from "../ToastContext";
 import { useStaffRealtime } from "../utils/useStaffRealtime";
 import ThemeSwitch from "../components/ThemeSwitch";
 import {
-  TrainIcon,
   BarChartIcon,
   FileTextIcon,
   CalendarIcon,
@@ -44,7 +43,7 @@ export default function AdminLayout() {
       <aside className="sidebar">
         <div className="sidebar-header">
           <div className="sidebar-brand">
-            <div className="sidebar-brand-badge"><TrainIcon size={18} /></div>
+            <div className="sidebar-logo-chip"><img src="/logo-fce.png" alt="Logo Gare FCE" /></div>
             <h2>Gare FCE</h2>
           </div>
           <ThemeSwitch />
