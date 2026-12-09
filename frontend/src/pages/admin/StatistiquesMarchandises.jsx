@@ -181,66 +181,66 @@ export default function StatistiquesMarchandises() {
   const exportImpossible = !data || tableRows.length === 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div className="topbar no-print">
-        <h1><PackageIcon size={22} /> Statistiques Marchandises — Administration</h1>
+        <h1><PackageIcon size={19} /> Statistiques Marchandises — Administration</h1>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={printReport} disabled={exportImpossible}>
-            <PrintIcon size={15} /> Imprimer
+          <Button variant="outline" size="sm" onClick={printReport} disabled={exportImpossible}>
+            <PrintIcon size={14} /> Imprimer
           </Button>
-          <Button onClick={exportPdf} disabled={busy === "pdf" || exportImpossible}>
-            <DownloadIcon size={15} /> {busy === "pdf" ? "PDF..." : "Télécharger en PDF"}
+          <Button size="sm" onClick={exportPdf} disabled={busy === "pdf" || exportImpossible}>
+            <DownloadIcon size={14} /> {busy === "pdf" ? "PDF..." : "Télécharger en PDF"}
           </Button>
-          <Button variant="success" onClick={exportExcel} disabled={exportImpossible}>
-            <FileSpreadsheetIcon size={15} /> Exporter en Excel
+          <Button variant="success" size="sm" onClick={exportExcel} disabled={exportImpossible}>
+            <FileSpreadsheetIcon size={14} /> Exporter en Excel
           </Button>
         </div>
       </div>
 
       <Card className="no-print">
-        <CardHeader className="pb-3">
-          <CardTitle><CalendarIcon size={17} /> Période (obligatoire)</CardTitle>
+        <CardHeader className="pb-2 pt-3.5 px-4 sm:px-5">
+          <CardTitle className="text-sm"><CalendarIcon size={15} /> Période (obligatoire)</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-end gap-3">
+        <CardContent className="px-4 pb-3.5 sm:px-5 space-y-3">
+          <div className="flex flex-wrap items-end gap-2.5">
             <PeriodPicker value={periode} onChange={(p) => { setPeriode(p); setPage(1); }} modes={MODES} />
-            <div className="min-w-[150px]">
-              <Label>Caissier</Label>
+            <div className="min-w-[140px]">
+              <Label className="text-[11px]">Caissier</Label>
               <Select value={agent} onChange={(e) => { setAgent(e.target.value); setPage(1); }}>
                 <option value="">Tous</option>
                 {agents.map((a) => <option key={a.id} value={a.id}>{a.nom}</option>)}
               </Select>
             </div>
-            <div className="pb-2 text-xs font-medium text-muted-foreground">
+            <div className="pb-2 text-[11.5px] font-medium text-muted-foreground">
               {periode.erreur || (periode.incomplet ? "Choisissez la période." : loading ? "Chargement..." : `${tableRows.length} ligne(s) — ${periodLabel}`)}
             </div>
           </div>
 
-          {error && <div className="text-sm font-medium text-red-600 dark:text-red-400">{error}</div>}
+          {error && <div className="text-xs font-medium text-red-600 dark:text-red-400">{error}</div>}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card className="p-5">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Card className="p-3.5">
               <div className="stat-head">
                 <div><div className="stat tabular-nums">{fmt(totals.total.colis)}</div><div className="stat-label">Colis</div></div>
-                <div className="stat-badge"><PackageIcon size={18} /></div>
+                <div className="stat-badge"><PackageIcon size={15} /></div>
               </div>
             </Card>
-            <Card className="p-5">
+            <Card className="p-3.5">
               <div className="stat-head">
                 <div><div className="stat tabular-nums">{fmt(totals.total.poids)}</div><div className="stat-label">Poids total (kg)</div></div>
-                <div className="stat-badge success"><ScaleIcon size={18} /></div>
+                <div className="stat-badge success"><ScaleIcon size={15} /></div>
               </div>
             </Card>
-            <Card className="p-5">
+            <Card className="p-3.5">
               <div className="stat-head">
                 <div><div className="stat tabular-nums">{fmt(totals.total.montant)}</div><div className="stat-label">Montant total (Ar)</div></div>
-                <div className="stat-badge orange"><WalletIcon size={18} /></div>
+                <div className="stat-badge orange"><WalletIcon size={15} /></div>
               </div>
             </Card>
-            <Card className="p-5">
+            <Card className="p-3.5">
               <div className="stat-head">
                 <div><div className="stat tabular-nums">{data?.enregistrements ?? 0}</div><div className="stat-label">Enregistrements</div></div>
-                <div className="stat-badge purple"><ClipboardListIcon size={18} /></div>
+                <div className="stat-badge purple"><ClipboardListIcon size={15} /></div>
               </div>
             </Card>
           </div>

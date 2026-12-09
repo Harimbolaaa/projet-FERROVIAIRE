@@ -8,15 +8,29 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { BarChartIcon, ClipboardListIcon, PackageIcon, ScaleIcon, WalletIcon } from "../../components/Icons";
+import { CHART_PALETTE, formatAxisCompact } from "../../components/ChartPrimitives";
 import { ComposedChart, BarChart, Bar, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
 
-const COLORS = ["#ea580c", "#2563eb", "#16a34a", "#f59e0b", "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16"];
-const DIMENSIONS = [["depart", "Gare de départ"], ["arrivee", "Gare d'arrivée"], ["zone", "Zone"], ["designation", "Désignation"], ["type", "Type"]];
-const DIMENSIONS_CAISSIER = [["client", "Client"], ["depart", "Gare de départ"], ["arrivee", "Gare d'arrivée"], ["zone", "Zone"], ["type", "Type"], ["designation", "Désignation"]];
+const DIMENSIONS = [
+  ["depart", "Gare de départ"],
+  ["arrivee", "Gare d'arrivée"],
+  ["zone", "Zone"],
+  ["designation", "Désignation"],
+  ["type", "Type"],
+];
+const DIMENSIONS_CAISSIER = [
+  ["client", "Client"],
+  ["depart", "Gare de départ"],
+  ["arrivee", "Gare d'arrivée"],
+  ["zone", "Zone"],
+  ["type", "Type"],
+  ["designation", "Désignation"],
+];
 const FILTRES_VIDES = { client: "", depart: "", arrivee: "", zone: "", type: "", designation: "" };
 const MAX_SERIES = 8;
 const GRANULARITES = [["jour", "Jour"], ["mois", "Mois"], ["annee", "Année"]];
-const libellePeriode = (v, gran, long) => (gran === "annee" ? v : gran === "mois" ? `${v.slice(5, 7)}/${v.slice(0, 4)}` : long ? formatDateFR(v) : formatDateFR(v).slice(0, 5));
+const libellePeriode = (v, gran, long) =>
+  gran === "annee" ? v : gran === "mois" ? `${v.slice(5, 7)}/${v.slice(0, 4)}` : long ? formatDateFR(v) : formatDateFR(v).slice(0, 5);
 
 function Ecart({ actuel, precedent, comparaison }) {
   if (precedent === undefined || precedent === null) return null;
@@ -26,8 +40,8 @@ function Ecart({ actuel, precedent, comparaison }) {
   const pct = ((actuel - precedent) / precedent) * 100;
   const sens = pct > 0 ? "up" : pct < 0 ? "down" : "";
   return (
-    <div className={"stat-delta " + sens} title={`${formatNombre(precedent)} sur ${comparaison}`}>
-      {pct > 0 ? "▲ +" : pct < 0 ? "▼ −" : "= "}{Math.abs(pct).toFixed(1).replace(".", ",")} % par rapport à {comparaison}
+    <div className={"stat-delta tabular-nums " + sens} title={`${formatNombre(precedent)} sur ${comparaison}`}>
+      {pct > 0 ? "▲ +" : pct < 0 ? "▼ −" : "= "}{Math.abs(pct).toFixed(1).replace(".", ",")} % vs {comparaison}
     </div>
   );
 }
@@ -35,23 +49,38 @@ function Ecart({ actuel, precedent, comparaison }) {
 function InfoBulle({ active, payload, dateLong, complet }) {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
-  const liste = (obj, n = 5) => Object.entries(obj).sort((a, b) => b[1].poids - a[1].poids).slice(0, n);
-  const bloc = (titre, obj) => (
-    <div className="mt-1.5">
-      <b>{titre}</b>
-      {liste(obj).map(([nom, v]) => <div key={nom}>{nom} : {formatNombre(v.poids)} kg{complet && <> · {formatNombre(v.montant)} Ar</>}</div>)}
-    </div>
-  );
+  const liste = (obj, n = 4) => Object.entries(obj || {}).sort((a, b) => b[1].poids - a[1].poids).slice(0, n);
+  const bloc = (titre, obj) => {
+    const entries = liste(obj);
+    if (!entries.length) return null;
+    return (
+      <div className="mt-1.5 pt-1 border-t border-slate-900/8 dark:border-white/[0.07]">
+        <div className="font-semibold text-foreground mb-0.5">{titre}</div>
+        {entries.map(([nom, v]) => (
+          <div key={nom} className="text-muted-foreground tabular-nums flex justify-between gap-3">
+            <span className="truncate max-w-[140px]">{nom}</span>
+            <span>
+              {formatNombre(v.poids)} kg
+              {complet && <> · {formatNombre(v.montant)} Ar</>}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  };
   return (
-    <Card className="p-2.5 text-xs max-w-[320px] shadow-xl">
-      <b>{dateLong(d.name)}</b>
-      <div>Poids : <b>{formatNombre(d.poids)} kg</b>{complet && <> · Montant : <b>{formatNombre(d.montant)} Ar</b></>}</div>
+    <div className="rounded-xl border border-slate-900/12 dark:border-white/[0.12] bg-white/95 dark:bg-[#0b0a18]/95 backdrop-blur-2xl p-2.5 text-[11.5px] shadow-[0_14px_34px_rgba(0,0,0,0.45)] min-w-[210px] max-w-[320px]">
+      <div className="font-semibold text-foreground">{dateLong(d.name)}</div>
+      <div className="mt-0.5 tabular-nums text-muted-foreground">
+        Poids : <b className="text-foreground">{formatNombre(d.poids)} kg</b>
+        {complet && <> · Montant : <b className="text-foreground">{formatNombre(d.montant)} Ar</b></>}
+      </div>
       {complet && bloc("Gare de départ", d.depart)}
       {complet && bloc("Gare d'arrivée", d.arrivee)}
       {bloc("Zone", d.zones || d.zone)}
       {bloc("Type", d.types || d.type)}
       {complet && bloc("Désignation", d.designation)}
-    </Card>
+    </div>
   );
 }
 
@@ -59,25 +88,38 @@ function InfoBulleCaissier({ active, payload, dateLong }) {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <Card className="p-2.5 text-xs max-w-[320px] shadow-xl">
-      <b>{dateLong(d.name)}</b>
-      <div>Poids : <b>{formatNombre(d.poids)} kg</b></div>
-      {DIMENSIONS_CAISSIER.map(([dim, label]) => (
-        <div key={dim} className="mt-1.5">
-          <b>{label}</b>
-          {Object.entries(d[dim]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([nom, v]) => <div key={nom}>{nom} : {formatNombre(v)} kg</div>)}
-        </div>
-      ))}
-    </Card>
+    <div className="rounded-xl border border-slate-900/12 dark:border-white/[0.12] bg-white/95 dark:bg-[#0b0a18]/95 backdrop-blur-2xl p-2.5 text-[11.5px] shadow-[0_14px_34px_rgba(0,0,0,0.45)] min-w-[210px] max-w-[320px]">
+      <div className="font-semibold text-foreground">{dateLong(d.name)}</div>
+      <div className="mt-0.5 tabular-nums text-muted-foreground">
+        Poids : <b className="text-foreground">{formatNombre(d.poids)} kg</b>
+      </div>
+      {DIMENSIONS_CAISSIER.map(([dim, label]) => {
+        const entries = Object.entries(d[dim] || {}).sort((a, b) => b[1] - a[1]).slice(0, 4);
+        if (!entries.length) return null;
+        return (
+          <div key={dim} className="mt-1.5 pt-1 border-t border-slate-900/8 dark:border-white/[0.07]">
+            <div className="font-semibold text-foreground mb-0.5">{label}</div>
+            {entries.map(([nom, v]) => (
+              <div key={nom} className="text-muted-foreground tabular-nums flex justify-between gap-3">
+                <span className="truncate max-w-[140px]">{nom}</span>
+                <span>{formatNombre(v)} kg</span>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
 export default function Bilan({ titre = "Bilan des expéditions", parAgent = false, complet = false }) {
   const { resolved } = useTheme();
   const dark = resolved === "dark";
-  const gridColor = dark ? "rgba(255,255,255,0.08)" : "rgba(15,17,32,0.08)";
-  const tickColor = dark ? "#989cb8" : "#525870";
-  const couleurMontant = dark ? "#f3f4ff" : "#0f1120";
+  const gridColor = dark ? "rgba(255,255,255,0.06)" : "rgba(15,17,32,0.07)";
+  const tickColor = dark ? "#8e94b2" : "#525870";
+  const cursorFill = dark ? "rgba(139, 92, 246, 0.08)" : "rgba(124, 58, 237, 0.06)";
+  const couleurMontant = dark ? "#e2e8f0" : "#1e293b";
+
   const [periode, setPeriode] = useState(() => calculerPeriode("tout"));
   const [agent, setAgent] = useState("");
   const [fZone, setFZone] = useState("");
@@ -116,7 +158,16 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
   }), [lignes]);
 
   const filtrees = useMemo(
-    () => lignes.filter((l) => (!fZone || l.zone === fZone) && (!fType || l.type === fType) && (!complet || ((!fDesignation || l.designation === fDesignation) && (!fDepart || l.depart === fDepart) && (!fArrivee || l.arrivee === fArrivee)))),
+    () =>
+      lignes.filter(
+        (l) =>
+          (!fZone || l.zone === fZone) &&
+          (!fType || l.type === fType) &&
+          (!complet ||
+            ((!fDesignation || l.designation === fDesignation) &&
+              (!fDepart || l.depart === fDepart) &&
+              (!fArrivee || l.arrivee === fArrivee)))
+      ),
     [lignes, fZone, fType, fDesignation, fDepart, fArrivee, complet]
   );
   const filtre = Boolean(fZone || fType || (complet && (fDesignation || fDepart || fArrivee)));
@@ -177,7 +228,9 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
       obj[cle].montant += l.montant;
     };
     for (const l of filtrees) {
-      if (!parPeriode.has(l.periode)) parPeriode.set(l.periode, { name: l.periode, poids: 0, montant: 0, depart: {}, arrivee: {}, zone: {}, designation: {}, type: {} });
+      if (!parPeriode.has(l.periode)) {
+        parPeriode.set(l.periode, { name: l.periode, poids: 0, montant: 0, depart: {}, arrivee: {}, zone: {}, designation: {}, type: {} });
+      }
       const g = parPeriode.get(l.periode);
       g.poids += l.poids;
       g.montant += l.montant;
@@ -192,123 +245,112 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
   const prec = filtreCourant ? null : data?.precedent;
   const dateCourte = (v) => libellePeriode(v, data?.granularite);
   const dateLong = (v) => libellePeriode(v, data?.granularite, true);
-  const libelleAxe = { jour: "Jour", mois: "Mois", annee: "Année" }[data?.granularite] || "Date";
   const vide = t && t.expeditions === 0;
   const affiche = filtreCourant ? (complet ? totaux : uniC.totaux) : t;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div className="topbar">
-        <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight">
-          <BarChartIcon size={22} className="text-primary" /> {titre}
-        </h1>
+        <h1><BarChartIcon size={19} /> {titre}</h1>
       </div>
 
-      <Card>
-        <CardContent className="p-5 space-y-4">
-          <div className="flex flex-wrap items-end gap-3">
-            <PeriodPicker value={periode} onChange={setPeriode} />
-            {parAgent && (
-              <div className="space-y-1.5 min-w-[160px]">
-                <Label>Agent</Label>
-                <Select value={agent} onChange={(e) => setAgent(e.target.value)}>
-                  <option value="">Tous</option>
-                  {agents.map((a) => <option key={a.id} value={a.id}>{a.nom}</option>)}
-                </Select>
-              </div>
-            )}
-            <div className="text-xs text-muted-foreground pb-2">
-              {periode.erreur || (periode.incomplet ? "Choisissez la période." : loading ? "Chargement..." : periode.label)}
-            </div>
-          </div>
-
-          {error && <div className="hint warning">{error}</div>}
-
-          {affiche && (
-            <div className={complet ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" : "grid grid-cols-1 md:grid-cols-3 gap-4"}>
-              <Card>
-                <CardContent className="p-4">
-                  <div className="stat-head">
-                    <div>
-                      <div className="text-2xl font-extrabold tabular-nums">{nombre(affiche.expeditions)}</div>
-                      <div className="stat-label mt-1">Expéditions</div>
-                    </div>
-                    <div className="stat-badge"><ClipboardListIcon size={18} /></div>
-                  </div>
-                  <Ecart actuel={affiche.expeditions} precedent={prec?.expeditions} comparaison={periode.comparaison} />
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4">
-                  <div className="stat-head">
-                    <div>
-                      <div className="text-2xl font-extrabold tabular-nums">{nombre(affiche.colis)}</div>
-                      <div className="stat-label mt-1">Colis</div>
-                    </div>
-                    <div className="stat-badge purple"><PackageIcon size={18} /></div>
-                  </div>
-                  <Ecart actuel={affiche.colis} precedent={prec?.colis} comparaison={periode.comparaison} />
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4">
-                  <div className="stat-head">
-                    <div>
-                      <div className="text-2xl font-extrabold tabular-nums">{nombre(affiche.poids)}</div>
-                      <div className="stat-label mt-1">Poids total (kg)</div>
-                    </div>
-                    <div className="stat-badge success"><ScaleIcon size={18} /></div>
-                  </div>
-                  <Ecart actuel={affiche.poids} precedent={prec?.poids} comparaison={periode.comparaison} />
-                </CardContent>
-              </Card>
-              {complet && (
-                <Card>
-                  <CardContent className="p-4">
-                    <div className="stat-head">
-                      <div>
-                        <div className="text-2xl font-extrabold tabular-nums">{nombre(affiche.montant)}</div>
-                        <div className="stat-label mt-1">Montant total (Ar)</div>
-                      </div>
-                      <div className="stat-badge orange"><WalletIcon size={18} /></div>
-                    </div>
-                    <Ecart actuel={affiche.montant} precedent={prec?.montant} comparaison={periode.comparaison} />
-                  </CardContent>
-                </Card>
-              )}
+      <Card className="p-3.5 sm:p-4 space-y-3.5">
+        <div className="flex flex-wrap items-end gap-2.5">
+          <PeriodPicker value={periode} onChange={setPeriode} />
+          {parAgent && (
+            <div className="min-w-[145px]">
+              <Label className="text-[11px]">Agent</Label>
+              <Select value={agent} onChange={(e) => setAgent(e.target.value)}>
+                <option value="">Tous</option>
+                {agents.map((a) => <option key={a.id} value={a.id}>{a.nom}</option>)}
+              </Select>
             </div>
           )}
-        </CardContent>
+          <div className="text-[11.5px] font-medium text-muted-foreground pb-2">
+            {periode.erreur || (periode.incomplet ? "Choisissez la période." : loading ? "Chargement..." : periode.label)}
+          </div>
+        </div>
+
+        {error && <div className="hint warning">{error}</div>}
+
+        {affiche && (
+          <div className={complet ? "grid grid-cols-2 lg:grid-cols-4 gap-3" : "grid grid-cols-1 sm:grid-cols-3 gap-3"}>
+            <Card className="relative overflow-hidden p-3.5">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-500 to-indigo-500 opacity-80" />
+              <div className="stat-head">
+                <div>
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(affiche.expeditions)}</div>
+                  <div className="stat-label mt-0.5">Expéditions</div>
+                </div>
+                <div className="stat-badge"><ClipboardListIcon size={15} /></div>
+              </div>
+              <Ecart actuel={affiche.expeditions} precedent={prec?.expeditions} comparaison={periode.comparaison} />
+            </Card>
+            <Card className="relative overflow-hidden p-3.5">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-500 to-blue-500 opacity-80" />
+              <div className="stat-head">
+                <div>
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(affiche.colis)}</div>
+                  <div className="stat-label mt-0.5">Colis</div>
+                </div>
+                <div className="stat-badge purple"><PackageIcon size={15} /></div>
+              </div>
+              <Ecart actuel={affiche.colis} precedent={prec?.colis} comparaison={periode.comparaison} />
+            </Card>
+            <Card className="relative overflow-hidden p-3.5">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-500 to-teal-400 opacity-80" />
+              <div className="stat-head">
+                <div>
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(affiche.poids)}</div>
+                  <div className="stat-label mt-0.5">Poids total (kg)</div>
+                </div>
+                <div className="stat-badge success"><ScaleIcon size={15} /></div>
+              </div>
+              <Ecart actuel={affiche.poids} precedent={prec?.poids} comparaison={periode.comparaison} />
+            </Card>
+            {complet && (
+              <Card className="relative overflow-hidden p-3.5">
+                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-orange-500 to-amber-400 opacity-80" />
+                <div className="stat-head">
+                  <div>
+                    <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(affiche.montant)}</div>
+                    <div className="stat-label mt-0.5">Montant total (Ar)</div>
+                  </div>
+                  <div className="stat-badge orange"><WalletIcon size={15} /></div>
+                </div>
+                <Ecart actuel={affiche.montant} precedent={prec?.montant} comparaison={periode.comparaison} />
+              </Card>
+            )}
+          </div>
+        )}
       </Card>
 
       {vide && (
-        <Card>
-          <CardContent className="p-5 text-sm text-muted-foreground">Aucune expédition pour cette période.</CardContent>
-        </Card>
+        <Card className="p-4 text-xs text-muted-foreground">Aucune expédition pour cette période.</Card>
       )}
 
       {data && !vide && (
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <BarChartIcon size={17} className="text-primary" />
+          <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
+            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+              <BarChartIcon size={16} className="text-primary" />
               {complet
                 ? `Histogramme dans le temps : poids (kg) par ${DIMENSIONS.find(([k]) => k === groupe)[1].toLowerCase()} et montant (Ar)`
                 : `Histogramme dans le temps : poids (kg) par ${DIMENSIONS_CAISSIER.find(([k]) => k === groupeC)[1].toLowerCase()}`}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="px-4 pb-4 space-y-3">
             {!complet && (
-              <div className="flex flex-wrap gap-3">
-                <div className="space-y-1.5 min-w-[170px]">
-                  <Label>Barres empilées par</Label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
+                <div>
+                  <Label className="text-[11px]">Empilement par</Label>
                   <Select value={groupeC} onChange={(e) => setGroupeC(e.target.value)}>
                     {DIMENSIONS_CAISSIER.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
                   </Select>
                 </div>
                 {DIMENSIONS_CAISSIER.map(([dim, label]) => (
-                  <div className="space-y-1.5 min-w-[145px]" key={dim}>
-                    <Label>Filtre : {label}</Label>
+                  <div key={dim}>
+                    <Label className="text-[11px]">Filtre : {label}</Label>
                     <Select value={fc[dim]} onChange={(e) => setFc({ ...fc, [dim]: e.target.value })}>
                       <option value="">Tous</option>
                       {optionsC[dim].map((x) => <option key={x} value={x}>{x}</option>)}
@@ -319,49 +361,49 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
             )}
 
             {complet && (
-              <div className="flex flex-wrap gap-3">
-                <div className="space-y-1.5 min-w-[130px]">
-                  <Label>Zone</Label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+                <div>
+                  <Label className="text-[11px]">Zone</Label>
                   <Select value={fZone} onChange={(e) => setFZone(e.target.value)}>
                     <option value="">Toutes</option>
                     {options.zones.map((z) => <option key={z} value={z}>{z}</option>)}
                   </Select>
                 </div>
-                <div className="space-y-1.5 min-w-[130px]">
-                  <Label>Type</Label>
+                <div>
+                  <Label className="text-[11px]">Type</Label>
                   <Select value={fType} onChange={(e) => setFType(e.target.value)}>
                     <option value="">Tous</option>
                     {options.types.map((x) => <option key={x} value={x}>{x}</option>)}
                   </Select>
                 </div>
-                <div className="space-y-1.5 min-w-[130px]">
-                  <Label>Évolution par</Label>
+                <div>
+                  <Label className="text-[11px]">Évolution par</Label>
                   <Select value={gran} onChange={(e) => setGran(e.target.value)}>
                     {GRANULARITES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
                   </Select>
                 </div>
-                <div className="space-y-1.5 min-w-[170px]">
-                  <Label>Barres empilées par</Label>
+                <div>
+                  <Label className="text-[11px]">Empilement par</Label>
                   <Select value={groupe} onChange={(e) => setGroupe(e.target.value)}>
                     {DIMENSIONS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
                   </Select>
                 </div>
-                <div className="space-y-1.5 min-w-[150px]">
-                  <Label>Gare de départ</Label>
+                <div>
+                  <Label className="text-[11px]">Gare de départ</Label>
                   <Select value={fDepart} onChange={(e) => setFDepart(e.target.value)}>
                     <option value="">Toutes</option>
                     {options.departs.map((x) => <option key={x} value={x}>{x}</option>)}
                   </Select>
                 </div>
-                <div className="space-y-1.5 min-w-[150px]">
-                  <Label>Gare d&apos;arrivée</Label>
+                <div>
+                  <Label className="text-[11px]">Gare d&apos;arrivée</Label>
                   <Select value={fArrivee} onChange={(e) => setFArrivee(e.target.value)}>
                     <option value="">Toutes</option>
                     {options.arrivees.map((x) => <option key={x} value={x}>{x}</option>)}
                   </Select>
                 </div>
-                <div className="space-y-1.5 min-w-[160px]">
-                  <Label>Désignation</Label>
+                <div>
+                  <Label className="text-[11px]">Désignation</Label>
                   <Select value={fDesignation} onChange={(e) => setFDesignation(e.target.value)}>
                     <option value="">Toutes</option>
                     {options.designations.map((x) => <option key={x} value={x}>{x}</option>)}
@@ -370,40 +412,114 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
               </div>
             )}
 
-            <p className="hint m-0">
+            <p className="hint m-0 text-[11.5px]">
               {complet
-                ? "Chaque barre est une période ; ses couleurs montrent la répartition du poids selon la variable choisie. La courbe noire est le montant (Ar, axe de droite). Survolez une période pour voir le détail par gare de départ, gare d'arrivée, zone, type et désignation."
-                : "Chaque barre est une période ; ses couleurs montrent la répartition du poids selon la variable choisie. Survolez une période pour voir le détail par client, gare de départ, gare d'arrivée, zone, type et désignation."}
+                ? "Répartition du poids (kg) par période et courbe du montant (Ar) sur l'axe de droite. Survolez une barre pour voir le détail."
+                : "Répartition du poids (kg) par période. Survolez une barre pour afficher le détail par client, gare, zone et désignation."}
             </p>
 
             {complet ? (
-              <div style={{ height: 480 }}>
+              <div style={{ height: 310 }} className="w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={uni.serie}>
-                    <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: tickColor }} tickFormatter={dateCourte} label={{ value: libelleAxe, position: "insideBottom", offset: -2, fontSize: 11, fill: tickColor }} height={50} />
-                    <YAxis yAxisId="poids" tick={{ fontSize: 11, fill: tickColor }} tickFormatter={nombre} label={{ value: "Poids (kg)", angle: -90, position: "insideLeft", fontSize: 11, fill: tickColor }} />
-                    <YAxis yAxisId="montant" orientation="right" tick={{ fontSize: 11, fill: tickColor }} tickFormatter={nombre} label={{ value: "Montant (Ar)", angle: 90, position: "insideRight", fontSize: 11, fill: tickColor }} />
-                    <Tooltip content={<InfoBulle dateLong={dateLong} complet />} />
-                    <Legend verticalAlign="top" />
+                  <ComposedChart data={uni.serie} margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
+                    <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                    <XAxis
+                      dataKey="name"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fontSize: 10.5, fill: tickColor }}
+                      tickFormatter={dateCourte}
+                      height={32}
+                    />
+                    <YAxis
+                      yAxisId="poids"
+                      allowDecimals={false}
+                      axisLine={false}
+                      tickLine={false}
+                      width={48}
+                      tick={{ fontSize: 10.5, fill: tickColor }}
+                      tickFormatter={formatAxisCompact}
+                    />
+                    <YAxis
+                      yAxisId="montant"
+                      orientation="right"
+                      allowDecimals={false}
+                      axisLine={false}
+                      tickLine={false}
+                      width={52}
+                      tick={{ fontSize: 10.5, fill: tickColor }}
+                      tickFormatter={formatAxisCompact}
+                    />
+                    <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<InfoBulle dateLong={dateLong} complet />} />
+                    <Legend
+                      verticalAlign="top"
+                      iconType="circle"
+                      iconSize={7}
+                      wrapperStyle={{ fontSize: "11px", paddingBottom: "8px", color: tickColor }}
+                    />
                     {uni.cles.map((c, i) => (
-                      <Bar key={c} yAxisId="poids" stackId="poids" dataKey={"s_" + c} name={`${c} (kg)`} fill={c === "Autres" ? "#9ca3af" : COLORS[i % COLORS.length]} />
+                      <Bar
+                        key={c}
+                        yAxisId="poids"
+                        stackId="poids"
+                        dataKey={"s_" + c}
+                        name={`${c} (kg)`}
+                        fill={c === "Autres" ? "#64748b" : CHART_PALETTE[i % CHART_PALETTE.length]}
+                        maxBarSize={26}
+                        radius={[4, 4, 0, 0]}
+                      />
                     ))}
-                    <Line yAxisId="montant" type="monotone" dataKey="montant" name="Montant (Ar)" stroke={couleurMontant} strokeWidth={3} dot={{ r: 3 }} />
+                    <Line
+                      yAxisId="montant"
+                      type="monotone"
+                      dataKey="montant"
+                      name="Montant (Ar)"
+                      stroke={couleurMontant}
+                      strokeWidth={2.2}
+                      dot={{ r: 3, fill: couleurMontant, strokeWidth: 0 }}
+                      activeDot={{ r: 5, fill: "#8b5cf6", stroke: dark ? "#0b0a18" : "#ffffff", strokeWidth: 2 }}
+                    />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div style={{ height: 460 }}>
+              <div style={{ height: 290 }} className="w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={uniC.serie}>
-                    <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: tickColor }} tickFormatter={dateCourte} label={{ value: libelleAxe, position: "insideBottom", offset: -2, fontSize: 11, fill: tickColor }} height={50} />
-                    <YAxis tick={{ fontSize: 11, fill: tickColor }} tickFormatter={nombre} label={{ value: "Poids (kg)", angle: -90, position: "insideLeft", fontSize: 11, fill: tickColor }} />
-                    <Tooltip content={<InfoBulleCaissier dateLong={dateLong} />} />
-                    <Legend verticalAlign="top" />
+                  <BarChart data={uniC.serie} margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
+                    <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                    <XAxis
+                      dataKey="name"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fontSize: 10.5, fill: tickColor }}
+                      tickFormatter={dateCourte}
+                      height={32}
+                    />
+                    <YAxis
+                      allowDecimals={false}
+                      axisLine={false}
+                      tickLine={false}
+                      width={48}
+                      tick={{ fontSize: 10.5, fill: tickColor }}
+                      tickFormatter={formatAxisCompact}
+                    />
+                    <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<InfoBulleCaissier dateLong={dateLong} />} />
+                    <Legend
+                      verticalAlign="top"
+                      iconType="circle"
+                      iconSize={7}
+                      wrapperStyle={{ fontSize: "11px", paddingBottom: "8px", color: tickColor }}
+                    />
                     {uniC.cles.map((c, i) => (
-                      <Bar key={c} stackId="poids" dataKey={"s_" + c} name={`${c} (kg)`} fill={c === "Autres" ? "#9ca3af" : COLORS[i % COLORS.length]} />
+                      <Bar
+                        key={c}
+                        stackId="poids"
+                        dataKey={"s_" + c}
+                        name={`${c} (kg)`}
+                        fill={c === "Autres" ? "#64748b" : CHART_PALETTE[i % CHART_PALETTE.length]}
+                        maxBarSize={26}
+                        radius={[4, 4, 0, 0]}
+                      />
                     ))}
                   </BarChart>
                 </ResponsiveContainer>

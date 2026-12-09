@@ -9,22 +9,35 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import {
-  BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
+  ChartGradients,
+  GlassChartTooltip,
+  CompactChartCard,
+  CHART_PALETTE,
+  formatAxisCompact,
+} from "../../components/ChartPrimitives";
+import {
+  BarChart, Bar, AreaChart, Area, PieChart, Pie, Cell,
   XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
 } from "recharts";
 
-const DIMENSIONS = [["depart", "Gare de départ"], ["arrivee", "Gare d'arrivée"], ["zone", "Zone"], ["categorie", "Catégorie"]];
+const DIMENSIONS = [
+  ["depart", "Gare de départ"],
+  ["arrivee", "Gare d'arrivée"],
+  ["zone", "Zone"],
+  ["categorie", "Catégorie"],
+];
 const FAMILLES = {
-  depart: ["#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd"],
-  arrivee: ["#15803d", "#16a34a", "#22c55e", "#4ade80", "#86efac"],
-  zone: ["#c2410c", "#ea580c", "#f97316", "#fb923c", "#fdba74"],
-  categorie: ["#6d28d9", "#8b5cf6", "#a78bfa", "#c4b5fd", "#ddd6fe"],
+  depart: ["#2563eb", "#3b82f6", "#60a5fa", "#93c5fd", "#1d4ed8"],
+  arrivee: ["#059669", "#10b981", "#34d399", "#6ee7b7", "#047857"],
+  zone: ["#ea580c", "#f97316", "#fb923c", "#fdba74", "#c2410c"],
+  categorie: ["#7c3aed", "#8b5cf6", "#a78bfa", "#c4b5fd", "#6d28d9"],
 };
 const MAX_TOUTES = 4;
 const MAX_SERIES = 8;
 const GRANULARITES = [["jour", "Jour"], ["mois", "Mois"], ["annee", "Année"]];
-const libellePeriode = (v, gran, long) => (gran === "annee" ? v : gran === "mois" ? `${v.slice(5, 7)}/${v.slice(0, 4)}` : long ? formatDateFR(v) : formatDateFR(v).slice(0, 5));
-const COLORS = ["#2563eb", "#16a34a", "#f59e0b", "#dc2626", "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16"];
+const libellePeriode = (v, gran, long) =>
+  gran === "annee" ? v : gran === "mois" ? `${v.slice(5, 7)}/${v.slice(0, 4)}` : long ? formatDateFR(v) : formatDateFR(v).slice(0, 5);
+
 const MESURES = [
   { key: "passagers", label: "Passagers" },
   { key: "montant", label: "Montant (Ar)" },
@@ -39,44 +52,34 @@ function Ecart({ actuel, precedent, comparaison }) {
   const sens = pct > 0 ? "up" : pct < 0 ? "down" : "";
   return (
     <div className={"stat-delta tabular-nums " + sens} title={`${formatNombre(precedent)} sur ${comparaison}`}>
-      {pct > 0 ? "▲ +" : pct < 0 ? "▼ −" : "= "}{Math.abs(pct).toFixed(1).replace(".", ",")} % par rapport à {comparaison}
+      {pct > 0 ? "▲ +" : pct < 0 ? "▼ −" : "= "}{Math.abs(pct).toFixed(1).replace(".", ",")} % vs {comparaison}
     </div>
-  );
-}
-
-function Graphique({ titre, hauteur = 320, children }) {
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle>{titre}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div style={{ height: hauteur }}>
-          <ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer>
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
 function InfoBulle({ active, payload, dateLong }) {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
-  const bloc = (titre, obj) => (
-    <div className="mt-1.5">
-      <b className="text-foreground">{titre}</b>
-      {Object.entries(obj).sort((a, b) => b[1].montant - a[1].montant).slice(0, 5).map(([nom, v]) => (
-        <div key={nom} className="text-muted-foreground tabular-nums">
-          {nom} : {formatNombre(v.montant)} Ar · {formatNombre(v.passagers)} pass.
-        </div>
-      ))}
-    </div>
-  );
+  const bloc = (titre, obj) => {
+    const entries = Object.entries(obj).sort((a, b) => b[1].montant - a[1].montant).slice(0, 4);
+    if (!entries.length) return null;
+    return (
+      <div className="mt-1.5 pt-1 border-t border-slate-900/8 dark:border-white/[0.07]">
+        <div className="font-semibold text-foreground mb-0.5">{titre}</div>
+        {entries.map(([nom, v]) => (
+          <div key={nom} className="text-muted-foreground tabular-nums flex justify-between gap-3">
+            <span className="truncate max-w-[140px]">{nom}</span>
+            <span>{formatNombre(v.montant)} Ar · {formatNombre(v.passagers)} p.</span>
+          </div>
+        ))}
+      </div>
+    );
+  };
   return (
-    <div className="rounded-xl border border-slate-900/12 dark:border-white/[0.11] bg-white/92 dark:bg-[#0b0a18]/92 backdrop-blur-2xl p-3 text-xs shadow-2xl max-w-[340px]">
-      <b className="text-foreground">{dateLong(d.name)}</b>
-      <div className="mt-0.5 tabular-nums">
-        Montant : <b>{formatNombre(d.montant)} Ar</b> · Passagers : <b>{formatNombre(d.passagers)}</b>
+    <div className="rounded-xl border border-slate-900/12 dark:border-white/[0.12] bg-white/95 dark:bg-[#0b0a18]/95 backdrop-blur-2xl p-2.5 text-[11.5px] shadow-[0_14px_34px_rgba(0,0,0,0.45)] min-w-[210px] max-w-[320px]">
+      <div className="font-semibold text-foreground">{dateLong(d.name)}</div>
+      <div className="mt-0.5 tabular-nums text-muted-foreground">
+        Montant : <b className="text-foreground">{formatNombre(d.montant)} Ar</b> · Passagers : <b className="text-foreground">{formatNombre(d.passagers)}</b>
       </div>
       {bloc("Gare de départ", d.depart)}
       {bloc("Gare d'arrivée", d.arrivee)}
@@ -89,8 +92,10 @@ function InfoBulle({ active, payload, dateLong }) {
 export default function Bilan({ titre = "Bilan graphique", admin = false }) {
   const { resolved } = useTheme();
   const dark = resolved === "dark";
-  const gridColor = dark ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.08)";
-  const tickColor = dark ? "#94a3b8" : "#475569";
+  const gridColor = dark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.07)";
+  const tickColor = dark ? "#8e94b2" : "#525870";
+  const cursorFill = dark ? "rgba(139, 92, 246, 0.08)" : "rgba(124, 58, 237, 0.06)";
+
   const [periode, setPeriode] = useState(() => calculerPeriode("tout"));
   const [caissier, setCaissier] = useState("");
   const [mesureChoisie, setMesure] = useState("passagers");
@@ -115,6 +120,7 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
   const { data, loading, error } = useApi("/stats/bilan", params);
 
   const libelle = MESURES.find((m) => m.key === mesure).label;
+  const unite = mesure === "montant" ? "Ar" : "pass.";
   const nombre = (v) => formatNombre(v);
 
   const vues = useMemo(() => {
@@ -127,10 +133,13 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
       depart: data.parGareDepart.find((d) => d.name === name)?.[mesure] || 0,
       arrivee: data.parGareArrivee.find((d) => d.name === name)?.[mesure] || 0,
     }));
+    const categorie = trier(data.parCategorie).filter((d) => d[mesure] > 0);
+    const totalCategorie = categorie.reduce((s, d) => s + (Number(d[mesure]) || 0), 0);
     return {
       depart: trier(data.parGareDepart),
       arrivee: trier(data.parGareArrivee),
-      categorie: trier(data.parCategorie).filter((d) => d[mesure] > 0),
+      categorie,
+      totalCategorie,
       caissier: trier(data.parCaissier),
       comparaison: comparaison.sort((a, b) =>
         tri === "valeur" ? b.depart + b.arrivee - (a.depart + a.arrivee) : a.name.localeCompare(b.name, "fr")),
@@ -161,9 +170,16 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
       tetes[dim].forEach((v, i) => series.push({
         key: `${dim}|${v}`, stack: toutes ? dim : "montant",
         name: toutes ? `${label} : ${v}` : v,
-        couleur: toutes ? FAMILLES[dim][i % FAMILLES[dim].length] : COLORS[i % COLORS.length],
+        couleur: toutes ? FAMILLES[dim][i % FAMILLES[dim].length] : CHART_PALETTE[i % CHART_PALETTE.length],
       }));
-      if (classees.length > max) series.push({ key: `${dim}|Autres`, stack: toutes ? dim : "montant", name: toutes ? `${label} : Autres` : "Autres", couleur: "#9ca3af" });
+      if (classees.length > max) {
+        series.push({
+          key: `${dim}|Autres`,
+          stack: toutes ? dim : "montant",
+          name: toutes ? `${label} : Autres` : "Autres",
+          couleur: "#64748b",
+        });
+      }
     }
 
     const parPeriode = new Map();
@@ -196,19 +212,36 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
   const prec = admin && filtre ? null : data?.precedent;
   const vide = t && t.reservations === 0;
   const dateCourte = (v) => libellePeriode(v, data?.granularite);
-  const axeGares = { dataKey: "name", tick: { fontSize: 10, fill: tickColor }, interval: 0, angle: -20, textAnchor: "end", height: 60 };
+  const axeGares = {
+    dataKey: "name",
+    tick: { fontSize: 10.5, fill: tickColor },
+    axisLine: false,
+    tickLine: false,
+    interval: 0,
+    angle: -16,
+    textAnchor: "end",
+    height: 46,
+  };
+  const axeY = {
+    allowDecimals: false,
+    axisLine: false,
+    tickLine: false,
+    width: 46,
+    tickFormatter: formatAxisCompact,
+    tick: { fill: tickColor, fontSize: 10.5 },
+  };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       <div className="topbar">
-        <h1><BarChartIcon size={22} /> {titre}</h1>
+        <h1><BarChartIcon size={19} /> {titre}</h1>
       </div>
 
-      <Card className="p-5 sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-end gap-3">
+      <Card className="p-3.5 sm:p-4 space-y-3.5">
+        <div className="flex flex-wrap items-end gap-2.5">
           <PeriodPicker value={periode} onChange={setPeriode} />
-          <div className="min-w-[150px]">
-            <Label>Caissier</Label>
+          <div className="min-w-[140px]">
+            <Label className="text-[11px]">Caissier</Label>
             <Select value={caissier} onChange={(e) => setCaissier(e.target.value)}>
               <option value="">Tous</option>
               {caissiers.map((c) => <option key={c.id} value={c.id}>{c.nom}</option>)}
@@ -216,22 +249,22 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
           </div>
           {!admin && (
             <>
-              <div className="min-w-[140px]">
-                <Label>Mesure affichée</Label>
+              <div className="min-w-[130px]">
+                <Label className="text-[11px]">Mesure affichée</Label>
                 <Select value={mesure} onChange={(e) => setMesure(e.target.value)}>
                   {MESURES.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
                 </Select>
               </div>
-              <div className="min-w-[170px]">
-                <Label>Tri des graphiques</Label>
+              <div className="min-w-[165px]">
+                <Label className="text-[11px]">Tri des graphiques</Label>
                 <Select value={tri} onChange={(e) => setTri(e.target.value)}>
                   <option value="nom">Par nom</option>
-                  <option value="valeur">Du plus grand au plus petit</option>
+                  <option value="valeur">Plus grand au plus petit</option>
                 </Select>
               </div>
             </>
           )}
-          <div className="pb-2 text-xs font-medium text-muted-foreground">
+          <div className="pb-2 text-[11.5px] font-medium text-muted-foreground">
             {periode.erreur || (periode.incomplet ? "Choisissez la période." : loading ? "Chargement..." : periode.label)}
           </div>
         </div>
@@ -239,77 +272,84 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
         {error && <div className="hint warning">{error}</div>}
 
         {t && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card className="p-5">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Card className="relative overflow-hidden p-3.5">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-500 to-indigo-500 opacity-80" />
               <div className="stat-head">
                 <div>
-                  <div className="stat tabular-nums">{nombre(t.reservations)}</div>
-                  <div className="stat-label">Billets</div>
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(t.reservations)}</div>
+                  <div className="stat-label mt-0.5">Billets</div>
                 </div>
-                <div className="stat-badge"><CalendarIcon size={18} /></div>
+                <div className="stat-badge"><CalendarIcon size={15} /></div>
               </div>
               <Ecart actuel={t.reservations} precedent={prec?.reservations} comparaison={periode.comparaison} />
             </Card>
-            <Card className="p-5">
+            <Card className="relative overflow-hidden p-3.5">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-500 to-teal-400 opacity-80" />
               <div className="stat-head">
                 <div>
-                  <div className="stat tabular-nums">{nombre(t.passagers)}</div>
-                  <div className="stat-label">Total passagers</div>
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(t.passagers)}</div>
+                  <div className="stat-label mt-0.5">Total passagers</div>
                 </div>
-                <div className="stat-badge success"><UsersIcon size={18} /></div>
+                <div className="stat-badge success"><UsersIcon size={15} /></div>
               </div>
               <Ecart actuel={t.passagers} precedent={prec?.passagers} comparaison={periode.comparaison} />
             </Card>
-            <Card className="p-5">
+            <Card className="relative overflow-hidden p-3.5">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-orange-500 to-amber-400 opacity-80" />
               <div className="stat-head">
                 <div>
-                  <div className="stat tabular-nums">{nombre(t.montant)}</div>
-                  <div className="stat-label">Montant total (Ar)</div>
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(t.montant)}</div>
+                  <div className="stat-label mt-0.5">Montant total (Ar)</div>
                 </div>
-                <div className="stat-badge orange"><WalletIcon size={18} /></div>
+                <div className="stat-badge orange"><WalletIcon size={15} /></div>
               </div>
               <Ecart actuel={t.montant} precedent={prec?.montant} comparaison={periode.comparaison} />
             </Card>
-            <Card className="p-5">
+            <Card className="relative overflow-hidden p-3.5">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-blue-500 to-violet-500 opacity-80" />
               <div className="stat-head">
                 <div>
-                  <div className="stat tabular-nums">{t.gares}</div>
-                  <div className="stat-label">Gares de départ</div>
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{t.gares}</div>
+                  <div className="stat-label mt-0.5">Gares de départ</div>
                 </div>
-                <div className="stat-badge purple"><MapPinIcon size={18} /></div>
+                <div className="stat-badge purple"><MapPinIcon size={15} /></div>
               </div>
             </Card>
           </div>
         )}
       </Card>
 
-      {vide && <Card className="p-6 text-sm text-muted-foreground">Aucune donnée pour cette période.</Card>}
+      {vide && <Card className="p-4 text-xs text-muted-foreground">Aucune donnée pour cette période.</Card>}
 
       {data && !vide && admin && (
         <Card>
-          <CardHeader>
-            <CardTitle>
-              Histogramme dans le temps : montant (Ar) {groupe === "toutes" ? "par gare de départ, gare d'arrivée, zone et catégorie" : `par ${DIMENSIONS.find(([k]) => k === groupe)[1].toLowerCase()}`}
+          <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
+            <CardTitle className="text-sm font-semibold">
+              Histogramme dans le temps : montant (Ar){" "}
+              {groupe === "toutes"
+                ? "par gare, zone et catégorie"
+                : `par ${DIMENSIONS.find(([k]) => k === groupe)[1].toLowerCase()}`}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex flex-wrap gap-3">
-              <div className="min-w-[130px]">
-                <Label>Évolution par</Label>
+          <CardContent className="px-4 pb-4 space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              <div>
+                <Label className="text-[11px]">Évolution par</Label>
                 <Select value={gran} onChange={(e) => setGran(e.target.value)}>
                   {GRANULARITES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
                 </Select>
               </div>
-              <div className="min-w-[180px]">
-                <Label>Barres</Label>
+              <div>
+                <Label className="text-[11px]">Barres</Label>
                 <Select value={groupe} onChange={(e) => setGroupe(e.target.value)}>
-                  <option value="toutes">Les 4 variables côte à côte</option>
+                  <option value="toutes">4 variables côte à côte</option>
                   {DIMENSIONS.map(([k, label]) => <option key={k} value={k}>{label} seule</option>)}
                 </Select>
               </div>
               {DIMENSIONS.map(([cle, label]) => (
-                <div key={cle} className="min-w-[140px]">
-                  <Label>Filtre : {label}</Label>
+                <div key={cle}>
+                  <Label className="text-[11px]">Filtre : {label}</Label>
                   <Select value={f[cle]} onChange={(e) => setF({ ...f, [cle]: e.target.value })}>
                     <option value="">Tous</option>
                     {options[cle].map((x) => <option key={x} value={x}>{x}</option>)}
@@ -317,20 +357,42 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
                 </div>
               ))}
             </div>
-            <p className="hint" style={{ marginTop: 0 }}>
-              Pour chaque période (axe horizontal), les barres donnent le montant (Ar) : en mode « côte à côte », une barre par variable (bleu = gare de départ, vert = gare d'arrivée, orange = zone, violet = catégorie), chacune découpée par valeur. Survolez une période pour voir le détail.
+            <p className="hint m-0 text-[11.5px]">
+              Survolez une période pour afficher la ventilation détaillée par gare, zone et catégorie.
             </p>
-            <div style={{ height: 480 }}>
+            <div style={{ height: 300 }} className="w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={unifie.serie}>
-                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: tickColor }} tickFormatter={dateCourte} height={50}
-                    label={{ value: { jour: "Jour", mois: "Mois", annee: "Année" }[data.granularite], position: "insideBottom", offset: -2, fontSize: 11, fill: tickColor }} />
-                  <YAxis tick={{ fontSize: 11, fill: tickColor }} tickFormatter={nombre} label={{ value: "Montant (Ar)", angle: -90, position: "insideLeft", fontSize: 11, fill: tickColor }} />
-                  <Tooltip content={<InfoBulle dateLong={(v) => libellePeriode(v, data.granularite, true)} />} />
-                  <Legend verticalAlign="top" />
+                <BarChart data={unifie.serie} barGap={3} margin={{ top: 8, right: 12, left: 4, bottom: 8 }}>
+                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                  <XAxis
+                    dataKey="name"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 10.5, fill: tickColor }}
+                    tickFormatter={dateCourte}
+                    height={36}
+                  />
+                  <YAxis {...axeY} width={54} />
+                  <Tooltip
+                    cursor={{ fill: cursorFill, radius: 6 }}
+                    content={<InfoBulle dateLong={(v) => libellePeriode(v, data.granularite, true)} />}
+                  />
+                  <Legend
+                    verticalAlign="top"
+                    iconType="circle"
+                    iconSize={7}
+                    wrapperStyle={{ fontSize: "11px", paddingBottom: "8px", color: tickColor }}
+                  />
                   {unifie.series.map((sr) => (
-                    <Bar key={sr.key} stackId={sr.stack} dataKey={(d) => d[sr.key] || 0} name={sr.name} fill={sr.couleur} />
+                    <Bar
+                      key={sr.key}
+                      stackId={sr.stack}
+                      dataKey={(d) => d[sr.key] || 0}
+                      name={sr.name}
+                      fill={sr.couleur}
+                      maxBarSize={24}
+                      radius={[4, 4, 0, 0]}
+                    />
                   ))}
                 </BarChart>
               </ResponsiveContainer>
@@ -341,80 +403,202 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
       )}
 
       {vues && !vide && !admin && (
-        <div className="space-y-5">
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <Graphique titre={`${libelle} par gare de départ`}>
-              <BarChart data={vues.depart}>
-                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
-                <XAxis {...axeGares} />
-                <YAxis tickFormatter={nombre} tick={{ fill: tickColor, fontSize: 11 }} />
-                <Tooltip formatter={nombre} />
-                <Bar dataKey={mesure} name={libelle} fill="#2563eb" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </Graphique>
-            <Graphique titre={`${libelle} par catégorie`}>
-              <PieChart>
-                <Pie data={vues.categorie} dataKey={mesure} nameKey="name" cx="50%" cy="50%" outerRadius={100} label={({ value }) => nombre(value)} isAnimationActive={false}>
-                  {vues.categorie.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                </Pie>
-                <Tooltip formatter={nombre} />
-                <Legend />
-              </PieChart>
-            </Graphique>
+        <div className="space-y-3.5">
+          {/* Ligne 1 : 3 graphiques compacts */}
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+            <CompactChartCard
+              titre={`${libelle} par gare de départ`}
+              badge={`${vues.depart.length} gare${vues.depart.length > 1 ? "s" : ""}`}
+              hauteur={210}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={vues.depart} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <ChartGradients />
+                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                  <XAxis {...axeGares} />
+                  <YAxis {...axeY} />
+                  <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
+                  <Bar dataKey={mesure} name={libelle} fill="url(#barCobalt)" maxBarSize={26} radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CompactChartCard>
+
+            <CompactChartCard
+              titre={`${libelle} par catégorie`}
+              badge={`${vues.categorie.length} cat.`}
+              hauteur={210}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={vues.categorie}
+                    dataKey={mesure}
+                    nameKey="name"
+                    cx="50%"
+                    cy="46%"
+                    innerRadius={44}
+                    outerRadius={68}
+                    paddingAngle={vues.categorie.length > 1 ? 3 : 0}
+                    cornerRadius={4}
+                    stroke="none"
+                    isAnimationActive={false}
+                  >
+                    {vues.categorie.map((_, i) => (
+                      <Cell key={i} fill={CHART_PALETTE[i % CHART_PALETTE.length]} />
+                    ))}
+                  </Pie>
+                  <text
+                    x="50%"
+                    y="44%"
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    style={{ fontSize: "15px", fontWeight: 600, fill: dark ? "#f4f4fb" : "#0f1120" }}
+                  >
+                    {formatAxisCompact(vues.totalCategorie)}
+                  </text>
+                  <text
+                    x="50%"
+                    y="53%"
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    style={{ fontSize: "10px", fill: tickColor }}
+                  >
+                    {unite}
+                  </text>
+                  <Tooltip content={<GlassChartTooltip unit={unite} />} />
+                  <Legend
+                    verticalAlign="bottom"
+                    iconType="circle"
+                    iconSize={8}
+                    wrapperStyle={{ fontSize: "11px", color: tickColor }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </CompactChartCard>
+
+            <CompactChartCard
+              titre={`${libelle} par zone`}
+              badge={`${data.parZone.length} zone${data.parZone.length > 1 ? "s" : ""}`}
+              hauteur={210}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={data.parZone} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <ChartGradients />
+                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: tickColor, fontSize: 10.5 }} height={30} />
+                  <YAxis {...axeY} />
+                  <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
+                  <Bar dataKey={mesure} name={libelle} fill="url(#barEmerald)" maxBarSize={26} radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CompactChartCard>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <Graphique titre={`${libelle} par zone`} hauteur={300}>
-              <BarChart data={data.parZone}>
-                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
-                <XAxis dataKey="name" tick={{ fill: tickColor, fontSize: 11 }} />
-                <YAxis tickFormatter={nombre} tick={{ fill: tickColor, fontSize: 11 }} />
-                <Tooltip formatter={nombre} />
-                <Bar dataKey={mesure} name={libelle} fill="#16a34a" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </Graphique>
-            <Graphique titre={`${libelle} par gare d'arrivée`}>
-              <BarChart data={vues.arrivee}>
-                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
-                <XAxis {...axeGares} />
-                <YAxis tickFormatter={nombre} tick={{ fill: tickColor, fontSize: 11 }} />
-                <Tooltip formatter={nombre} />
-                <Bar dataKey={mesure} name={libelle} fill="#f59e0b" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </Graphique>
+          {/* Ligne 2 : Gare d'arrivée & Caissier */}
+          <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+            <CompactChartCard
+              titre={`${libelle} par gare d'arrivée`}
+              badge={`${vues.arrivee.length} gare${vues.arrivee.length > 1 ? "s" : ""}`}
+              hauteur={215}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={vues.arrivee} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <ChartGradients />
+                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                  <XAxis {...axeGares} />
+                  <YAxis {...axeY} />
+                  <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
+                  <Bar dataKey={mesure} name={libelle} fill="url(#barCopper)" maxBarSize={26} radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CompactChartCard>
+
+            <CompactChartCard
+              titre={`${libelle} par caissier`}
+              badge={`${vues.caissier.length} agent${vues.caissier.length > 1 ? "s" : ""}`}
+              hauteur={215}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={vues.caissier} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <ChartGradients />
+                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10.5, fill: tickColor }} height={32} />
+                  <YAxis {...axeY} />
+                  <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
+                  <Bar dataKey={mesure} name={libelle} fill="url(#barViolet)" maxBarSize={26} radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CompactChartCard>
           </div>
 
-          <Graphique titre={`${libelle} par gare : départs et arrivées`} hauteur={380}>
-            <BarChart data={vues.comparaison}>
-              <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
-              <XAxis {...axeGares} tick={{ fontSize: 11, fill: tickColor }} height={70} />
-              <YAxis tickFormatter={nombre} tick={{ fill: tickColor, fontSize: 11 }} />
-              <Tooltip formatter={nombre} />
-              <Legend />
-              <Bar dataKey="depart" name="Au départ" fill="#2563eb" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="arrivee" name="À l'arrivée" fill="#f59e0b" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </Graphique>
+          {/* Ligne 3 : Bento 7 / 5 — Comparaison Départs/Arrivées + Aire d'évolution */}
+          <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+            <CompactChartCard
+              titre={`${libelle} par gare : départs et arrivées`}
+              badge={`${vues.comparaison.length} gares`}
+              hauteur={235}
+              className="lg:col-span-7"
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={vues.comparaison} barGap={4} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <ChartGradients />
+                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                  <XAxis {...axeGares} />
+                  <YAxis {...axeY} />
+                  <Tooltip cursor={{ fill: cursorFill, radius: 6 }} content={<GlassChartTooltip unit={unite} />} />
+                  <Legend
+                    verticalAlign="top"
+                    iconType="circle"
+                    iconSize={8}
+                    wrapperStyle={{ fontSize: "11px", paddingBottom: "4px", color: tickColor }}
+                  />
+                  <Bar dataKey="depart" name="Au départ" fill="url(#barCobalt)" maxBarSize={18} radius={[5, 5, 0, 0]} />
+                  <Bar dataKey="arrivee" name="À l'arrivée" fill="url(#barCopper)" maxBarSize={18} radius={[5, 5, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CompactChartCard>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <Graphique titre={`${libelle} par caissier`} hauteur={300}>
-              <BarChart data={vues.caissier}>
-                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: tickColor }} />
-                <YAxis tickFormatter={nombre} tick={{ fill: tickColor, fontSize: 11 }} />
-                <Tooltip formatter={nombre} />
-                <Bar dataKey={mesure} name={libelle} fill="#8b5cf6" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </Graphique>
-            <Graphique titre={`Évolution dans le temps (par ${data.granularite})`} hauteur={300}>
-              <LineChart data={data.evolution}>
-                <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />
-                <XAxis dataKey="name" tick={{ fontSize: 10, fill: tickColor }} tickFormatter={dateCourte} />
-                <YAxis tickFormatter={nombre} tick={{ fill: tickColor, fontSize: 11 }} />
-                <Tooltip formatter={nombre} labelFormatter={(v) => libellePeriode(v, data.granularite, true)} />
-                <Line type="monotone" dataKey={mesure} stroke="#2563eb" strokeWidth={2.5} name={libelle} />
-              </LineChart>
-            </Graphique>
+            <CompactChartCard
+              titre={`Évolution dans le temps (par ${data.granularite})`}
+              badge={periode.label}
+              hauteur={235}
+              className="lg:col-span-5"
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={data.evolution} margin={{ top: 10, right: 10, left: 0, bottom: 4 }}>
+                  <ChartGradients />
+                  <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
+                  <XAxis
+                    dataKey="name"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 10.5, fill: tickColor }}
+                    tickFormatter={dateCourte}
+                    height={30}
+                  />
+                  <YAxis {...axeY} />
+                  <Tooltip
+                    cursor={{ stroke: "rgba(139, 92, 246, 0.35)", strokeDasharray: "4 4" }}
+                    content={
+                      <GlassChartTooltip
+                        unit={unite}
+                        labelFormatter={(v) => libellePeriode(v, data.granularite, true)}
+                      />
+                    }
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey={mesure}
+                    name={libelle}
+                    stroke="#8b5cf6"
+                    strokeWidth={2.2}
+                    fill="url(#areaViolet)"
+                    dot={{ r: 3, fill: "#8b5cf6", strokeWidth: 0 }}
+                    activeDot={{ r: 5, fill: "#a78bfa", stroke: dark ? "#0b0a18" : "#ffffff", strokeWidth: 2 }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </CompactChartCard>
           </div>
         </div>
       )}
