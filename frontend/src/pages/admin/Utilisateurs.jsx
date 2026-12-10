@@ -194,7 +194,7 @@ export default function Utilisateurs() {
 
         <TabsContent value="liste">
           <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <ShieldIcon size={16} className="text-primary" /> Comptes
           </CardTitle>

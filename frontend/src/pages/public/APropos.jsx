@@ -75,20 +75,20 @@ export default function APropos() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10 space-y-12">
+    <div className="mx-auto max-w-7xl px-3 py-5 sm:px-6 lg:px-8 lg:py-10 space-y-8 sm:space-y-12">
       {/* Cadre Hero Glassmorphisme Architectural */}
       <section className="glass-bento-frame">
         <div className="halftone-dots-cobalt pointer-events-none absolute inset-0 opacity-25 dark:opacity-70" aria-hidden="true" />
         <div className="halftone-dots-copper pointer-events-none absolute inset-0 opacity-25 dark:opacity-65" aria-hidden="true" />
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-7 flex flex-col justify-between p-7 sm:p-10">
+          <div className="lg:col-span-7 flex flex-col justify-between p-5 sm:p-10">
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-violet-600 dark:text-violet-300">
                 <TrainIcon size={14} />
                 <span>À propos · Chemin de fer Fianarantsoa – Côte Est</span>
               </div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl leading-tight">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-4xl leading-tight">
                 Un trait d'union ferroviaire depuis 1936.
               </h1>
               <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
@@ -112,7 +112,7 @@ export default function APropos() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-900/10 dark:border-white/[0.08] bg-white/30 dark:bg-white/[0.015] backdrop-blur-xl flex flex-col items-center justify-center p-8 text-center">
+          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-900/10 dark:border-white/[0.08] bg-white/30 dark:bg-white/[0.015] backdrop-blur-xl flex flex-col items-center justify-center p-5 sm:p-8 text-center">
             <div className="w-full max-w-xs overflow-hidden rounded-2xl bg-white p-4 shadow-lg ring-1 ring-slate-900/10">
               <img
                 src="/images/logo-fce-slogan.jpg"

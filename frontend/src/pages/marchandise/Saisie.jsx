@@ -385,7 +385,7 @@ export default function Saisie() {
                   </Button>
                 )}
               </div>
-              <div className="text-right space-y-0.5 text-xs sm:text-sm tabular-nums">
+              <div className="text-left sm:text-right space-y-0.5 text-xs sm:text-sm tabular-nums">
                 <div>TOTAL HT : <b>{formatNombre(calcul.ht)} Ar</b> · TVA : <b>{formatNombre(calcul.tva)} Ar</b> · Piqûre : <b>{formatNombre(calcul.piqure)} Ar</b></div>
                 <div className="text-base sm:text-lg font-extrabold text-primary">NET À PAYER : {formatNombre(calcul.net)} Ar</div>
               </div>
@@ -397,7 +397,7 @@ export default function Saisie() {
 
         <TabsContent value="liste">
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <FileTextIcon size={16} className="text-primary" /> Factures du jour ({factures.length})
           </CardTitle>

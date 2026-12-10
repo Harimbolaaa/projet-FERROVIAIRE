@@ -376,7 +376,7 @@ export default function Reservations() {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:grid-cols-4">
         <Card className="p-3.5">
           <div className="stat-head">
             <div>
@@ -541,7 +541,7 @@ export default function Reservations() {
                   Reste : {resteAPayer === null ? "-" : `${formatNombre(resteAPayer)} Ar`}
                 </span>
               </div>
-              <div className="flex items-center justify-end gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 {editing && <Button variant="outline" size="sm" type="button" onClick={() => { reset(); setTab("liste"); }}><XIcon size={14} /> Annuler</Button>}
                 <Button type="submit" size="sm" disabled={envoi || montantTotal === null}>
                   {editing ? <><SaveIcon size={14} /> Enregistrer</> : <><PlusIcon size={14} /> Créer réservation</>}

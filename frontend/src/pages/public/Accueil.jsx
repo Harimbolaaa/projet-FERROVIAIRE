@@ -83,7 +83,7 @@ export default function Accueil() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10 space-y-10">
+    <div className="mx-auto max-w-7xl px-3 py-5 sm:px-6 lg:px-8 lg:py-10 space-y-8 sm:space-y-10">
       {/* Cadre Glassmorphisme Architectural unifié (fidèle au design de référence) */}
       <section className="glass-bento-frame">
         {/* Trame halftone interne coin supérieur droit & inférieur gauche */}
@@ -93,14 +93,14 @@ export default function Accueil() {
         {/* Partie supérieure : Hero Split asymétrique */}
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12">
           {/* Colonne gauche : Grand titre + actions pilules */}
-          <div className="lg:col-span-7 flex flex-col justify-between p-7 sm:p-11 lg:p-14">
+          <div className="lg:col-span-7 flex flex-col justify-between p-5 sm:p-10 lg:p-14">
             <div className="space-y-5 max-w-xl">
               <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-violet-600 dark:text-violet-300">
                 <TrainIcon size={14} />
                 <span>Ligne Fianarantsoa – Côte Est · Depuis 1936</span>
               </div>
 
-              <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem] leading-[1.06]">
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[3.35rem] leading-[1.08]">
                 Voyagez au cœur des Hautes Terres jusqu'à l'océan Indien.
               </h1>
 
@@ -138,11 +138,11 @@ export default function Accueil() {
 
           {/* Colonne droite : Panneau métriques superposées style référence */}
           <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-900/10 dark:border-white/[0.08] bg-white/30 dark:bg-white/[0.015] backdrop-blur-xl flex flex-col justify-between">
-            <div className="px-6 py-4 border-b border-slate-900/10 dark:border-white/[0.08] flex items-center justify-between">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-900/10 dark:border-white/[0.08] flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                 DISPONIBILITÉ EN DIRECT
               </span>
-              <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
+              <span className="text-[11px] font-medium text-muted-foreground tabular-nums shrink-0">
                 FCE · 1936
               </span>
             </div>
@@ -151,7 +151,7 @@ export default function Accueil() {
               {metricRows.map((row) => (
                 <div
                   key={row.label}
-                  className="relative flex items-center justify-between gap-4 px-6 py-5 sm:py-6 transition-colors hover:bg-slate-900/[0.02] dark:hover:bg-white/[0.02]"
+                  className="relative flex items-center justify-between gap-3 px-4 sm:px-6 py-4 sm:py-6 transition-colors hover:bg-slate-900/[0.02] dark:hover:bg-white/[0.02]"
                 >
                   {/* Fin trait lumineux vertical 2px sur le bord gauche */}
                   <span
@@ -166,7 +166,7 @@ export default function Accueil() {
                     <MiniEqualizer pattern={row.pattern} />
                   </div>
 
-                  <div className="text-right font-light tracking-tight text-2xl sm:text-3xl xl:text-[2.15rem] text-foreground tabular-nums whitespace-nowrap">
+                  <div className="text-right font-light tracking-tight text-xl sm:text-3xl xl:text-[2.15rem] text-foreground tabular-nums whitespace-nowrap">
                     {row.value}
                   </div>
                 </div>
@@ -177,7 +177,7 @@ export default function Accueil() {
 
         {/* Partie inférieure du cadre unifié : Grille 3 colonnes séparée par des hairlines 1px */}
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 border-t border-slate-900/10 dark:border-white/[0.08] divide-y md:divide-y-0 md:divide-x divide-slate-900/10 dark:divide-white/[0.08]">
-          <div className="p-7 sm:p-9 space-y-2.5 bg-gradient-to-tr from-orange-500/10 via-transparent to-transparent dark:from-orange-600/18">
+          <div className="p-5 sm:p-9 space-y-2.5 bg-gradient-to-tr from-orange-500/10 via-transparent to-transparent dark:from-orange-600/18">
             <h2 className="text-lg font-bold tracking-tight text-foreground leading-snug">
               01 · Choix du trajet et calcul tarifaire automatique
             </h2>
@@ -186,7 +186,7 @@ export default function Accueil() {
             </p>
           </div>
 
-          <div className="p-7 sm:p-9 space-y-2.5">
+          <div className="p-5 sm:p-9 space-y-2.5">
             <h2 className="text-lg font-bold tracking-tight text-foreground leading-snug">
               02 · Référence RES-… et avance Mobile Money sécurisée
             </h2>
@@ -195,7 +195,7 @@ export default function Accueil() {
             </p>
           </div>
 
-          <div className="p-7 sm:p-9 space-y-2.5 bg-gradient-to-tl from-violet-600/10 via-transparent to-transparent dark:from-violet-600/18">
+          <div className="p-5 sm:p-9 space-y-2.5 bg-gradient-to-tl from-violet-600/10 via-transparent to-transparent dark:from-violet-600/18">
             <h2 className="text-lg font-bold tracking-tight text-foreground leading-snug">
               03 · Suivi du dossier et retrait du billet au guichet
             </h2>

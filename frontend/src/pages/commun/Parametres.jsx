@@ -167,7 +167,7 @@ export default function Parametres() {
 
         <TabsContent value="zones">
           <Card className={zEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2">
               <LayersIcon size={16} className="text-primary" /> Zones
             </CardTitle>
@@ -240,7 +240,7 @@ export default function Parametres() {
 
         <TabsContent value="gares">
           <Card className={gEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2">
               <MapPinIcon size={16} className="text-primary" /> Gares
             </CardTitle>
@@ -326,7 +326,7 @@ export default function Parametres() {
 
         <TabsContent value="tarifs">
           <Card className={tEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <TagIcon size={16} className="text-primary" /> Tarifs par catégorie
           </CardTitle>

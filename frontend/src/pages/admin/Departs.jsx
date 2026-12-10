@@ -318,7 +318,7 @@ export default function Departs({ embedded = false }) {
 
         <TabsContent value="departs">
           <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <TrainIcon size={16} className="text-primary" /> Départs programmés et remplissage en temps réel
           </CardTitle>

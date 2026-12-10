@@ -201,7 +201,7 @@ export default function Clients() {
         {dossier && (
           <TabsContent value="dossier">
             <Card className="border-primary/60 ring-2 ring-primary/20">
-              <CardHeader className="flex flex-row items-center justify-between gap-3">
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
                 <CardTitle className="flex items-center gap-2">
                   <EyeIcon size={16} className="text-primary" /> Dossier client : {dossier.client.nom}
                 </CardTitle>

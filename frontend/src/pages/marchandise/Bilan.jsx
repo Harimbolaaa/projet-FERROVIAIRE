@@ -258,7 +258,7 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
         <div className="flex flex-wrap items-end gap-2.5">
           <PeriodPicker value={periode} onChange={setPeriode} />
           {parAgent && (
-            <div className="min-w-[145px]">
+            <div className="w-full sm:w-auto sm:min-w-[145px]">
               <Label className="text-[11px]">Agent</Label>
               <Select value={agent} onChange={(e) => setAgent(e.target.value)}>
                 <option value="">Tous</option>
@@ -274,12 +274,12 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
         {error && <div className="hint warning">{error}</div>}
 
         {affiche && (
-          <div className={complet ? "grid grid-cols-2 lg:grid-cols-4 gap-3" : "grid grid-cols-1 sm:grid-cols-3 gap-3"}>
+          <div className={complet ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" : "grid grid-cols-1 sm:grid-cols-3 gap-3"}>
             <Card className="relative overflow-hidden p-3.5">
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-500 to-indigo-500 opacity-80" />
               <div className="stat-head">
-                <div>
-                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(affiche.expeditions)}</div>
+                <div className="min-w-0">
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground break-words">{nombre(affiche.expeditions)}</div>
                   <div className="stat-label mt-0.5">Expéditions</div>
                 </div>
                 <div className="stat-badge"><ClipboardListIcon size={15} /></div>
@@ -289,8 +289,8 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
             <Card className="relative overflow-hidden p-3.5">
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-500 to-blue-500 opacity-80" />
               <div className="stat-head">
-                <div>
-                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(affiche.colis)}</div>
+                <div className="min-w-0">
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground break-words">{nombre(affiche.colis)}</div>
                   <div className="stat-label mt-0.5">Colis</div>
                 </div>
                 <div className="stat-badge purple"><PackageIcon size={15} /></div>
@@ -300,8 +300,8 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
             <Card className="relative overflow-hidden p-3.5">
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-500 to-teal-400 opacity-80" />
               <div className="stat-head">
-                <div>
-                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(affiche.poids)}</div>
+                <div className="min-w-0">
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground break-words">{nombre(affiche.poids)}</div>
                   <div className="stat-label mt-0.5">Poids total (kg)</div>
                 </div>
                 <div className="stat-badge success"><ScaleIcon size={15} /></div>
@@ -312,8 +312,8 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
               <Card className="relative overflow-hidden p-3.5">
                 <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-orange-500 to-amber-400 opacity-80" />
                 <div className="stat-head">
-                  <div>
-                    <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(affiche.montant)}</div>
+                  <div className="min-w-0">
+                    <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground break-words">{nombre(affiche.montant)}</div>
                     <div className="stat-label mt-0.5">Montant total (Ar)</div>
                   </div>
                   <div className="stat-badge orange"><WalletIcon size={15} /></div>
@@ -341,7 +341,7 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
           </CardHeader>
           <CardContent className="px-4 pb-4 space-y-3">
             {!complet && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-2.5">
                 <div>
                   <Label className="text-[11px]">Empilement par</Label>
                   <Select value={groupeC} onChange={(e) => setGroupeC(e.target.value)}>
@@ -361,7 +361,7 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
             )}
 
             {complet && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
                 <div>
                   <Label className="text-[11px]">Zone</Label>
                   <Select value={fZone} onChange={(e) => setFZone(e.target.value)}>
@@ -419,7 +419,7 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
             </p>
 
             {complet ? (
-              <div style={{ height: 310 }} className="w-full">
+              <div className="w-full h-[250px] sm:h-[310px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={uni.serie} margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
                     <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
@@ -483,7 +483,7 @@ export default function Bilan({ titre = "Bilan des expéditions", parAgent = fal
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div style={{ height: 290 }} className="w-full">
+              <div className="w-full h-[240px] sm:h-[290px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={uniC.serie} margin={{ top: 8, right: 12, left: 4, bottom: 4 }}>
                     <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />

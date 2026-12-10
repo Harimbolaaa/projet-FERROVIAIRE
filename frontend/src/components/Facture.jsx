@@ -45,20 +45,22 @@ function Page({ f, lignes, index, total, debut, sigle }) {
         <div><span>Trajet :</span> {f.gare_depart_nom} → {f.gare_arrivee_nom} (Zone {f.zone})</div>
       </div>
 
-      <table className="fac-table">
-        <thead>
-          <tr><th>N°</th><th>Désignation</th><th>Type</th><th>Colis</th><th>Poids (kg)</th><th>Tarif/kg</th><th>Montant HT</th><th>TVA</th></tr>
-        </thead>
-        <tbody>
-          {lignes.map((l, i) => (
-            <tr key={l.id ?? i}>
-              <td>{debut + i + 1}</td><td className="g">{l.designation}</td><td>{l.type}</td>
-              <td className="d">{formatNombre(l.nombre_colis ?? 1)}</td><td className="d">{formatNombre(l.poids_kg)}</td><td className="d">{formatNombre(l.tarif_kg)}</td><td className="d">{formatNombre(l.montant_ht)}</td>
-              <td className="d">{formatNombre(l.tva_taux ?? 0)}%</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="fac-table-wrap">
+        <table className="fac-table">
+          <thead>
+            <tr><th>N°</th><th>Désignation</th><th>Type</th><th>Colis</th><th>Poids (kg)</th><th>Tarif/kg</th><th>Montant HT</th><th>TVA</th></tr>
+          </thead>
+          <tbody>
+            {lignes.map((l, i) => (
+              <tr key={l.id ?? i}>
+                <td>{debut + i + 1}</td><td className="g">{l.designation}</td><td>{l.type}</td>
+                <td className="d">{formatNombre(l.nombre_colis ?? 1)}</td><td className="d">{formatNombre(l.poids_kg)}</td><td className="d">{formatNombre(l.tarif_kg)}</td><td className="d">{formatNombre(l.montant_ht)}</td>
+                <td className="d">{formatNombre(l.tva_taux ?? 0)}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       {derniere ? (
         <table className="fac-totaux">

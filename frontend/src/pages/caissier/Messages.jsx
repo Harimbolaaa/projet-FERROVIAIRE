@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import {
   MessageCircleIcon,
   SearchIcon,
@@ -20,6 +21,7 @@ import {
   PlusIcon,
   CheckCheckIcon,
   XIcon,
+  ArrowLeftIcon,
 } from "../../components/Icons";
 
 function formatDateHeure(iso) {
@@ -240,7 +242,7 @@ export default function Messages() {
 
       <Card className="p-0 overflow-hidden">
         <div className="messenger-shell border-0 shadow-none bg-transparent">
-          <aside className="messenger-sidebar">
+          <aside className={cn("messenger-sidebar", activeConv && "hidden md:flex")}>
             <div className="messenger-side-head">
               <div className="flex items-center gap-2">
                 <strong>Discussions</strong>
@@ -333,7 +335,7 @@ export default function Messages() {
             </div>
           </aside>
 
-          <section className="messenger-main">
+          <section className={cn("messenger-main", !activeConv && "hidden md:flex")}>
             {!activeConv ? (
               <div className="messenger-placeholder">
                 <div className="messenger-placeholder-icon">
@@ -347,13 +349,23 @@ export default function Messages() {
             ) : (
               <>
                 <header className="messenger-thread-head">
-                  <div className="messenger-thread-peer">
+                  <div className="messenger-thread-peer min-w-0">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      className="md:hidden shrink-0"
+                      onClick={() => { setActiveConv(null); setActiveId(null); }}
+                      aria-label="Retour aux discussions"
+                    >
+                      <ArrowLeftIcon size={14} /> Retour
+                    </Button>
                     <div className="messenger-conv-avatar">
                       <PhoneIcon size={17} />
                     </div>
-                    <div>
-                      <div className="messenger-thread-phone">{activeConv.telephone}</div>
-                      <div className="messenger-thread-sub">
+                    <div className="min-w-0">
+                      <div className="messenger-thread-phone truncate">{activeConv.telephone}</div>
+                      <div className="messenger-thread-sub truncate">
                         {activeConv.client_nom ? `Client : ${activeConv.client_nom}` : "Client externe"} · {messages.length} message(s)
                       </div>
                     </div>
@@ -444,7 +456,7 @@ export default function Messages() {
                   </div>
 
                   <Select
-                    className="h-9 w-auto min-w-[140px] shrink-0"
+                    className="h-9 w-full sm:w-auto sm:min-w-[150px] shrink-0"
                     value={sujet}
                     onChange={(e) => setSujet(e.target.value)}
                     aria-label="Sujet du message"

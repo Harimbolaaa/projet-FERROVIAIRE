@@ -232,13 +232,13 @@ export default function Reserver() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+    <div className="mx-auto max-w-7xl px-3 py-5 sm:px-6 sm:py-8 lg:px-8 space-y-6">
       {/* Bannière Glassmorphisme Architectural */}
       <section className="glass-bento-frame">
         <div className="halftone-dots-cobalt pointer-events-none absolute inset-0 opacity-25 dark:opacity-70" aria-hidden="true" />
         <div className="halftone-dots-copper pointer-events-none absolute inset-0 opacity-25 dark:opacity-65" aria-hidden="true" />
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 lg:items-stretch">
-          <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-3">
+          <div className="lg:col-span-7 p-5 sm:p-8 flex flex-col justify-center space-y-3">
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-violet-600 dark:text-violet-300">
               <TicketIcon size={14} />
               <span>Portail client FCE · Sans création de compte</span>
@@ -264,9 +264,9 @@ export default function Reserver() {
       </section>
 
       {/* Formulaire verre fumé architectural */}
-      <Card className="p-5 sm:p-7">
+      <Card className="p-4 sm:p-7">
         <Tabs value={onglet} onValueChange={changerOnglet}>
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-6">
             <TabsList>
               <TabsTrigger value="nouvelle">
                 <PlusIcon size={15} /> Nouvelle réservation
@@ -279,6 +279,7 @@ export default function Reserver() {
             <Button
               type="button"
               variant="outline"
+              className="w-full sm:w-auto"
               onClick={() =>
                 window.dispatchEvent(
                   new CustomEvent("fce:open-chat", {
@@ -294,7 +295,7 @@ export default function Reserver() {
           <TabsContent value="nouvelle" className="mt-0">
             {creee ? (
               <Card className="border-emerald-500/35 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08]">
-                <CardContent className="p-6 space-y-4">
+                <CardContent className="p-4 sm:p-6 space-y-4">
                   <h3 className="flex items-center gap-2 text-lg font-bold text-emerald-600 dark:text-emerald-400">
                     <CheckCircleIcon size={20} /> Demande de réservation enregistrée
                   </h3>
@@ -506,7 +507,7 @@ export default function Reserver() {
                 </div>
 
                 {/* Panneau Mobile Money verre fumé hairline */}
-                <div className="rounded-2xl border border-slate-900/10 dark:border-white/[0.09] bg-white/60 dark:bg-white/[0.025] backdrop-blur-xl p-5 space-y-4">
+                <div className="rounded-2xl border border-slate-900/10 dark:border-white/[0.09] bg-white/60 dark:bg-white/[0.025] backdrop-blur-xl p-3.5 sm:p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="inline-flex items-center gap-2 text-sm font-bold text-foreground">
                       <SmartphoneIcon size={17} className="text-violet-500 dark:text-violet-400" />
@@ -689,6 +690,7 @@ export default function Reserver() {
                   <Button
                     type="submit"
                     size="lg"
+                    className="w-full sm:w-auto"
                     disabled={envoi || montantTotal === null || (dispo && (dispo.restantes_classe < (Number(form.nombre_places) || 1) || ["annule", "complet", "parti"].includes(dispo.statut_depart)))}
                   >
                     <SendIcon size={15} /> {envoi ? "Envoi..." : "Envoyer ma demande"}

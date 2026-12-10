@@ -184,7 +184,7 @@ export default function StatistiquesMarchandises() {
     <div className="space-y-3.5">
       <div className="topbar no-print">
         <h1><PackageIcon size={19} /> Statistiques Marchandises — Administration</h1>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
           <Button variant="outline" size="sm" onClick={printReport} disabled={exportImpossible}>
             <PrintIcon size={14} /> Imprimer
           </Button>
@@ -204,7 +204,7 @@ export default function StatistiquesMarchandises() {
         <CardContent className="px-4 pb-3.5 sm:px-5 space-y-3">
           <div className="flex flex-wrap items-end gap-2.5">
             <PeriodPicker value={periode} onChange={(p) => { setPeriode(p); setPage(1); }} modes={MODES} />
-            <div className="min-w-[140px]">
+            <div className="w-full sm:w-auto sm:min-w-[140px]">
               <Label className="text-[11px]">Caissier</Label>
               <Select value={agent} onChange={(e) => { setAgent(e.target.value); setPage(1); }}>
                 <option value="">Tous</option>
@@ -218,7 +218,7 @@ export default function StatistiquesMarchandises() {
 
           {error && <div className="text-xs font-medium text-red-600 dark:text-red-400">{error}</div>}
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:grid-cols-4">
             <Card className="p-3.5">
               <div className="stat-head">
                 <div><div className="stat tabular-nums">{fmt(totals.total.colis)}</div><div className="stat-label">Colis</div></div>

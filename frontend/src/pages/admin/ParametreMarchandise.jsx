@@ -77,7 +77,7 @@ function Referentiel({ titre, chemin, ajout, libelle, placeholder, aide, action,
 
   return (
     <Card className={edit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
-      <CardHeader className="flex flex-row items-center justify-between gap-2">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle className="flex items-center gap-2">
           <PackageIcon size={16} className="text-primary" /> {titre}
         </CardTitle>
@@ -297,7 +297,7 @@ export default function ParametreMarchandise() {
         <TabsContent value="gares-zones">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <Card className={zEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2">
               <LayersIcon size={16} className="text-primary" /> Zones
             </CardTitle>
@@ -374,7 +374,7 @@ export default function ParametreMarchandise() {
         </Card>
 
         <Card className={gEdit ? "border-primary/60 ring-2 ring-primary/20" : undefined}>
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2">
               <MapPinIcon size={16} className="text-primary" /> Gares
             </CardTitle>
@@ -476,7 +476,7 @@ export default function ParametreMarchandise() {
         />
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2">
               <TagIcon size={16} className="text-primary" /> Désignations par type
             </CardTitle>
@@ -554,7 +554,7 @@ export default function ParametreMarchandise() {
 
         <TabsContent value="tarifs-piqure" className="space-y-3.5">
           <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2">
             <TagIcon size={16} className="text-primary" /> Tarifs par kg (Ar)
           </CardTitle>
@@ -625,7 +625,7 @@ export default function ParametreMarchandise() {
             }}
             className="flex flex-wrap items-end gap-3"
           >
-            <div className="space-y-1 w-48">
+            <div className="space-y-1 w-full sm:w-48">
               <Label className="text-xs">Piqûre (Ar)</Label>
               <Input className="h-9" type="number" min="0" step="any" value={piqure} onChange={(e) => setPiqure(e.target.value)} required />
             </div>

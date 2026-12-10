@@ -241,7 +241,7 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
       <Card className="p-3.5 sm:p-4 space-y-3.5">
         <div className="flex flex-wrap items-end gap-2.5">
           <PeriodPicker value={periode} onChange={setPeriode} />
-          <div className="min-w-[140px]">
+          <div className="w-full sm:w-auto sm:min-w-[140px]">
             <Label className="text-[11px]">Caissier</Label>
             <Select value={caissier} onChange={(e) => setCaissier(e.target.value)}>
               <option value="">Tous</option>
@@ -250,13 +250,13 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
           </div>
           {!admin && (
             <>
-              <div className="min-w-[130px]">
+              <div className="w-full sm:w-auto sm:min-w-[130px]">
                 <Label className="text-[11px]">Mesure affichée</Label>
                 <Select value={mesure} onChange={(e) => setMesure(e.target.value)}>
                   {MESURES.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
                 </Select>
               </div>
-              <div className="min-w-[165px]">
+              <div className="w-full sm:w-auto sm:min-w-[165px]">
                 <Label className="text-[11px]">Tri des graphiques</Label>
                 <Select value={tri} onChange={(e) => setTri(e.target.value)}>
                   <option value="nom">Par nom</option>
@@ -273,12 +273,12 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
         {error && <div className="hint warning">{error}</div>}
 
         {t && (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:grid-cols-4">
             <Card className="relative overflow-hidden p-3.5">
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-violet-500 to-indigo-500 opacity-80" />
               <div className="stat-head">
-                <div>
-                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(t.reservations)}</div>
+                <div className="min-w-0">
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground break-words">{nombre(t.reservations)}</div>
                   <div className="stat-label mt-0.5">Billets</div>
                 </div>
                 <div className="stat-badge"><CalendarIcon size={15} /></div>
@@ -288,8 +288,8 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
             <Card className="relative overflow-hidden p-3.5">
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-500 to-teal-400 opacity-80" />
               <div className="stat-head">
-                <div>
-                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(t.passagers)}</div>
+                <div className="min-w-0">
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground break-words">{nombre(t.passagers)}</div>
                   <div className="stat-label mt-0.5">Total passagers</div>
                 </div>
                 <div className="stat-badge success"><UsersIcon size={15} /></div>
@@ -299,8 +299,8 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
             <Card className="relative overflow-hidden p-3.5">
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-orange-500 to-amber-400 opacity-80" />
               <div className="stat-head">
-                <div>
-                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{nombre(t.montant)}</div>
+                <div className="min-w-0">
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground break-words">{nombre(t.montant)}</div>
                   <div className="stat-label mt-0.5">Montant total (Ar)</div>
                 </div>
                 <div className="stat-badge orange"><WalletIcon size={15} /></div>
@@ -310,8 +310,8 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
             <Card className="relative overflow-hidden p-3.5">
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-blue-500 to-violet-500 opacity-80" />
               <div className="stat-head">
-                <div>
-                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground">{t.gares}</div>
+                <div className="min-w-0">
+                  <div className="text-xl sm:text-2xl font-normal tracking-tight tabular-nums text-foreground break-words">{t.gares}</div>
                   <div className="stat-label mt-0.5">Gares de départ</div>
                 </div>
                 <div className="stat-badge purple"><MapPinIcon size={15} /></div>
@@ -334,7 +334,7 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
             </CardTitle>
           </CardHeader>
           <CardContent className="px-4 pb-4 space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
               <div>
                 <Label className="text-[11px]">Évolution par</Label>
                 <Select value={gran} onChange={(e) => setGran(e.target.value)}>
@@ -361,7 +361,7 @@ export default function Bilan({ titre = "Bilan graphique", admin = false }) {
             <p className="hint m-0 text-[11.5px]">
               Survolez une période pour afficher la ventilation détaillée par gare, zone et catégorie.
             </p>
-            <div style={{ height: 300 }} className="w-full">
+            <div className="w-full h-[250px] sm:h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={unifie.serie} barGap={3} margin={{ top: 8, right: 12, left: 4, bottom: 8 }}>
                   <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
