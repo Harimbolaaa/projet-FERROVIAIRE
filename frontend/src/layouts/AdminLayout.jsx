@@ -100,39 +100,6 @@ export default function AdminLayout() {
     },
   ];
 
-  const notifications = [
-    {
-      id: "groupe",
-      label: "Groupe : Caissier & Marchandise",
-      description: badges.latest_groupe?.contenu
-        ? `${badges.latest_groupe.sender_name} : ${badges.latest_groupe.contenu}`
-        : "Messages d'équipe",
-      count: groupeUnread,
-      to: "/admin/messages?tab=groupe",
-    },
-    {
-      id: "caissier",
-      label: "Messages Caissier",
-      description: "Discussion directe",
-      count: Number(badges.canaux?.caissier) || 0,
-      to: "/admin/messages?tab=caissier",
-    },
-    {
-      id: "marchandise",
-      label: "Messages Marchandise",
-      description: "Discussion directe",
-      count: Number(badges.canaux?.marchandise) || 0,
-      to: "/admin/messages?tab=marchandise",
-    },
-    {
-      id: "clients",
-      label: "Clients externes",
-      description: "Messages clients",
-      count: Number(badges.messages_non_lus) || 0,
-      to: "/admin/messages?tab=clients",
-    },
-  ];
-
   return (
     <AppShell
       roleLabel="Admin"
@@ -140,7 +107,6 @@ export default function AdminLayout() {
       userName={user?.nom}
       navSections={navSections}
       navLabel="Navigation administration"
-      notifications={notifications}
       onLogout={doLogout}
     >
       <Outlet context={realtime} />

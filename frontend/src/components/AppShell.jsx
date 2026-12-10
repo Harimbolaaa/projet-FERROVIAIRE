@@ -76,7 +76,9 @@ function SidebarNavItem({ item, pathname, search, compact, closeMobile }) {
             compact
               ? "absolute -top-1 -right-1 px-1 min-w-[17px] h-[17px] text-[9.5px] justify-center"
               : "px-1.5 py-0.5 text-[10.5px]",
-            isActive && "bg-white text-violet-700 border-white font-extrabold shadow-sm hover:bg-white"
+            isActive
+              ? "bg-white text-violet-700 border-white font-extrabold shadow-sm hover:bg-white"
+              : "bg-red-600 text-white border-red-600 font-bold shadow-xs"
           )}
         >
           {badgeText}
@@ -148,7 +150,7 @@ function SidebarGroup({ group, pathname, search, compact, closeMobile }) {
         )}
         <span className="flex-1 truncate">{group.label}</span>
         {!open && totalBadge > 0 && (
-          <Badge variant="destructive" className="px-1.5 py-0 text-[10px]">
+          <Badge variant="destructive" className="px-1.5 py-0 text-[10px] bg-red-600 text-white border-red-600 font-bold">
             {totalBadge > 99 ? "99+" : totalBadge}
           </Badge>
         )}

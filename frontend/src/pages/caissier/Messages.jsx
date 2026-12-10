@@ -306,8 +306,10 @@ export default function Messages() {
                     variant={active ? "secondary" : "destructive"}
                     title={`${t.badge} message(s) non lu(s)`}
                     className={cn(
-                      "tabular-nums text-[11px] px-1.5 py-0 leading-tight font-bold",
-                      active && "bg-white text-violet-700 border-white shadow-xs"
+                      "tabular-nums text-[11px] px-1.5 py-0.5 min-w-[20px] justify-center leading-none font-bold shadow-xs",
+                      active
+                        ? "bg-white text-violet-700 border-white"
+                        : "bg-red-600 text-white border-red-600 dark:bg-red-600 dark:text-white dark:border-red-500"
                     )}
                   >
                     {t.badge > 99 ? "99+" : t.badge}
