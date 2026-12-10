@@ -1,9 +1,19 @@
 require("dotenv").config();
 const bcrypt = require("bcryptjs");
-const { pool, initSchema, appliquerGrilleTarifs } = require("./db");
+const { pool, initSchema, appliquerGrilleTarifs, getDbInfo } = require("./db");
 
 async function seed() {
   await initSchema();
+  const dbInfo = getDbInfo();
+  const allowMock = process.argv.includes("--allow-mock");
+  if (!dbInfo.persistent && !allowMock) {
+    console.error(
+      "[Seed] ERREUR : PostgreSQL n'est pas configuré (mode mémoire temporaire actif). " +
+        "Configurez DATABASE_URL (ex. Heroku Postgres) avant d'exécuter le seed, " +
+        "ou passez --allow-mock pour un test local temporaire."
+    );
+    process.exit(1);
+  }
   // zones
   const zonesData = [
     { numero: 1, nom: "Zone 1" },
@@ -79,8 +89,13 @@ async function seed() {
       console.log(`Compte déjà présent, inchangé : ${u.username}`);
     }
   }
-  console.log("Seed done");
+  console.log(`Seed terminé avec succès sur : ${dbInfo.type} (persistant=${dbInfo.persistent})`);
+  await pool.end();
   process.exit(0);
 }
 
-seed().catch(e => { console.error(e); process.exit(1); });
+seed().catch(async (e) => {
+  console.error(e);
+  await pool.end().catch(() => {});
+  process.exit(1);
+});

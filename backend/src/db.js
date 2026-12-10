@@ -8,39 +8,96 @@ require("dotenv").config();
 // en objet Date et la sérialisation JSON décale le jour selon le fuseau horaire.
 types.setTypeParser(1082, (v) => v);
 
+function isLocalDbTarget() {
+  const url = process.env.DATABASE_URL || "";
+  const host = process.env.DB_HOST || "";
+  if (url) {
+    try {
+      const parsed = new URL(url);
+      return parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+    } catch {
+      return false;
+    }
+  }
+  return host === "localhost" || host === "127.0.0.1";
+}
+
+function buildPgSslConfig() {
+  const pgSslMode = (process.env.PGSSLMODE || "").toLowerCase();
+  const dbSsl = (process.env.DB_SSL || "").toLowerCase();
+  if (pgSslMode === "disable" || dbSsl === "false" || dbSsl === "0") {
+    return false;
+  }
+  if (dbSsl === "true" || dbSsl === "1") {
+    return { rejectUnauthorized: false };
+  }
+  if (process.env.DATABASE_URL || process.env.DYNO || process.env.NODE_ENV === "production") {
+    return isLocalDbTarget() ? false : { rejectUnauthorized: false };
+  }
+  return false;
+}
+
 const hasPgConfig = Boolean(process.env.DATABASE_URL || process.env.DB_HOST);
+let usingMockDb = !hasPgConfig;
+
 let activePool = hasPgConfig
   ? new Pool(
       process.env.DATABASE_URL
-        ? { connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 3000 }
+        ? {
+            connectionString: process.env.DATABASE_URL,
+            ssl: buildPgSslConfig(),
+            connectionTimeoutMillis: 10000,
+          }
         : {
             host: process.env.DB_HOST,
-            port: process.env.DB_PORT,
+            port: process.env.DB_PORT ? Number(process.env.DB_PORT) : 5432,
             user: process.env.DB_USER,
             password: process.env.DB_PASSWORD,
             database: process.env.DB_NAME,
-            connectionTimeoutMillis: 3000,
+            ssl: buildPgSslConfig(),
+            connectionTimeoutMillis: 10000,
           }
     )
   : createMockDb();
 
+if (hasPgConfig && typeof activePool.on === "function") {
+  activePool.on("error", (err) => {
+    console.error("[PostgreSQL] Erreur inattendue sur le pool :", err.message);
+  });
+}
+
 const pool = {
   query: (...args) => activePool.query(...args),
   connect: (...args) => activePool.connect(...args),
+  end: (...args) => (typeof activePool.end === "function" ? activePool.end(...args) : Promise.resolve()),
 };
+
+function getDbInfo() {
+  return {
+    type: usingMockDb ? "memory" : "postgres",
+    persistent: !usingMockDb,
+  };
+}
 
 async function initSchema() {
   if (!hasPgConfig) {
-    console.warn("[AI Studio] PostgreSQL non configuré — base en mémoire active.");
+    usingMockDb = true;
+    console.warn("[Base de données] PostgreSQL non configuré (DATABASE_URL/DB_HOST absent) — mode mémoire temporaire actif.");
     return;
   }
   let client;
   try {
     client = await activePool.connect();
   } catch (err) {
-    console.warn("[AI Studio] PostgreSQL inaccessible (" + err.message + ") — bascule sur la base en mémoire.");
-    activePool = createMockDb();
-    return;
+    if (process.env.ALLOW_MOCK_FALLBACK === "true") {
+      console.warn("[Base de données] PostgreSQL inaccessible (" + err.message + ") — bascule sur la base en mémoire.");
+      activePool = createMockDb();
+      usingMockDb = true;
+      return;
+    }
+    console.error("[PostgreSQL] Connexion impossible :", err.message);
+    console.error("[PostgreSQL] Vérifiez DATABASE_URL (et SSL) dans vos variables d'environnement.");
+    throw err;
   }
   try {
     await client.query("BEGIN");
@@ -395,7 +452,7 @@ async function initSchema() {
   } finally {
     client.release();
   }
-  console.log("Schema ready");
+  console.log("[PostgreSQL] Connecté et schéma prêt.");
 }
 
 // Crée, pour chaque catégorie et chaque zone existante, le tarif de la grille FCE s'il manque,
@@ -420,4 +477,4 @@ async function appliquerGrilleTarifs(db) {
   }
 }
 
-module.exports = { pool, initSchema, appliquerGrilleTarifs };
+module.exports = { pool, initSchema, appliquerGrilleTarifs, getDbInfo };

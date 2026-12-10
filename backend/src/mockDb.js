@@ -1372,6 +1372,12 @@ function createMockDb() {
       );
       return { rows: found ? [{ id: found.id }] : [], rowCount: found ? 1 : 0 };
     }
+    if (/^SELECT passager_id FROM reservations WHERE passager_id IS NOT NULL$/i.test(sql)) {
+      const rows = state.reservations
+        .filter((r) => r.passager_id != null)
+        .map((r) => ({ passager_id: r.passager_id }));
+      return { rows, rowCount: rows.length };
+    }
     if (/FROM reservations r LEFT JOIN gares gd/i.test(sql)) {
       const joinRes = (r) => {
         const gd = byId(state.gares, r.gare_depart_id);

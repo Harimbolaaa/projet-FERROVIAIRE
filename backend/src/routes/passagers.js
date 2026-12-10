@@ -64,6 +64,188 @@ router.get("/", authMiddleware, ROLES_CAISSE, wrap(async (req, res) => {
   res.json({ rows: liste.rows, page, limit, total: t.total, totalPassagers: t.passagers, totalMontant: t.montant });
 }));
 
+// Historique unifié pour le caissier :
+// - "ajout"    : billets insérés directement depuis le menu Ajout (passagers sans réservation liée)
+// - "en_ligne" : clients ayant réservé en ligne (table reservations, source='en_ligne')
+// - "guichet"  : clients ayant réservé au guichet (table reservations, source='guichet')
+// - "tous"     : ensemble des trois origines sans doublon sur les réservations converties
+router.get("/historique", authMiddleware, ROLES_CAISSE, wrap(async (req, res) => {
+  const origine = ["tous", "en_ligne", "ajout", "guichet"].includes(req.query.origine)
+    ? req.query.origine
+    : "tous";
+  const statutFilter = ["en_attente", "confirmee", "convertie", "annulee", "expiree"].includes(req.query.statut)
+    ? req.query.statut
+    : "";
+  const caissierId = toInt(req.query.caissier);
+  const limit = Math.min(Math.max(toInt(req.query.limit) || 15, 1), 500);
+  const page = Math.max(toInt(req.query.page) || 1, 1);
+
+  const passFiltres = filtres({
+    from: req.query.from,
+    to: req.query.to,
+    nom: req.query.nom,
+  });
+
+  const resCond = [];
+  const resParams = [];
+  const addRes = (sql, v) => {
+    resParams.push(v);
+    resCond.push(sql.replace(/\?/g, "$" + resParams.length));
+  };
+  if (req.query.from) addRes("r.date_voyage >= ?", req.query.from);
+  if (req.query.to) addRes("r.date_voyage <= ?", req.query.to);
+  if (statutFilter) addRes("r.statut = ?", statutFilter);
+  if (texte(req.query.nom)) {
+    addRes(
+      "(r.nom_client ILIKE ? OR r.telephone ILIKE ? OR r.reference ILIKE ? OR r.reference_paiement ILIKE ?)",
+      "%" + texte(req.query.nom) + "%"
+    );
+  }
+  const resWhere = resCond.length ? " WHERE " + resCond.join(" AND ") : "";
+
+  const SELECT_RES = `SELECT r.id, r.reference, r.client_id, r.nom_client, r.telephone, r.numero_cin,
+    TO_CHAR(r.date_voyage,'YYYY-MM-DD') AS date_voyage, r.heure_depart, r.depart_id,
+    r.gare_depart_id, r.gare_arrivee_id, r.zone_id, r.tarif_id, r.billet,
+    r.nombre_places, r.prix_unitaire::float8 AS prix_unitaire, r.montant_total::float8 AS montant_total,
+    r.acompte::float8 AS acompte, r.mode_paiement, r.reference_paiement, r.paiement_verifie,
+    r.statut, r.source, r.date_expiration, r.passager_id, r.agent_id, r.notes, r.created_at,
+    gd.nom AS gare_depart_nom, gd.code AS gare_depart_code,
+    ga.nom AS gare_arrivee_nom, ga.code AS gare_arrivee_code,
+    z.numero AS zone_numero, t.categorie AS tarif_categorie,
+    COALESCE(u.nom, u.username) AS agent_nom
+    FROM reservations r
+    LEFT JOIN gares gd ON r.gare_depart_id=gd.id
+    LEFT JOIN gares ga ON r.gare_arrivee_id=ga.id
+    LEFT JOIN zones z ON r.zone_id=z.id
+    LEFT JOIN tarifs t ON r.tarif_id=t.id
+    LEFT JOIN users u ON r.agent_id=u.id`;
+
+  const [passRes, resRes, linkedRes] = await Promise.all([
+    pool.query(`${SELECT_LISTE}${passFiltres.where} ORDER BY p.date DESC, p.id DESC`, passFiltres.params),
+    pool.query(`${SELECT_RES}${resWhere} ORDER BY r.date_voyage DESC, r.id DESC`, resParams),
+    pool.query("SELECT passager_id FROM reservations WHERE passager_id IS NOT NULL"),
+  ]);
+
+  const linkedPassagerIds = new Set(linkedRes.rows.map((x) => Number(x.passager_id)));
+  const passagerById = new Map(passRes.rows.map((p) => [Number(p.id), p]));
+
+  let allItems = [];
+
+  if (!statutFilter) {
+    for (const p of passRes.rows) {
+      if (linkedPassagerIds.has(Number(p.id))) continue;
+      allItems.push({
+        uid: `ajout-${p.id}`,
+        id: p.id,
+        origine: "ajout",
+        reference: null,
+        date: p.date ? String(p.date).slice(0, 10) : "",
+        heure: p.heure ? String(p.heure).slice(0, 5) : "",
+        nom_client: p.nom_passager || "-",
+        telephone: p.telephone || "",
+        numero_cin: null,
+        gare_depart_nom: p.gare_depart_nom,
+        gare_arrivee_nom: p.gare_arrivee_nom,
+        zone_numero: p.zone_numero,
+        tarif_categorie: p.tarif_categorie,
+        billet: p.billet || "FIXE",
+        nombre: Number(p.nombre) || 1,
+        montant: Number(p.montant) || 0,
+        acompte: Number(p.montant) || 0,
+        prix_unitaire: (Number(p.montant) || 0) / Math.max(1, Number(p.nombre) || 1),
+        mode_paiement: "especes",
+        reference_paiement: null,
+        paiement_verifie: true,
+        statut: "billet_direct",
+        caissier_id: p.caissier_id,
+        caissier_nom: p.caissier_nom || null,
+        created_at: p.created_at,
+        raw_passager: p,
+      });
+    }
+  }
+
+  for (const r of resRes.rows) {
+    const linkedP = r.passager_id ? passagerById.get(Number(r.passager_id)) : null;
+    const effectiveCaissierId = r.agent_id || linkedP?.caissier_id || null;
+    const effectiveCaissierNom = r.agent_nom || linkedP?.caissier_nom || null;
+    allItems.push({
+      uid: `res-${r.id}`,
+      id: r.id,
+      passager_id: r.passager_id || null,
+      origine: r.source === "en_ligne" ? "en_ligne" : "guichet",
+      reference: r.reference,
+      date: r.date_voyage ? String(r.date_voyage).slice(0, 10) : "",
+      heure: r.heure_depart ? String(r.heure_depart).slice(0, 5) : "",
+      nom_client: r.nom_client || "-",
+      telephone: r.telephone || "",
+      numero_cin: r.numero_cin || null,
+      gare_depart_nom: r.gare_depart_nom,
+      gare_arrivee_nom: r.gare_arrivee_nom,
+      zone_numero: r.zone_numero,
+      tarif_categorie: r.tarif_categorie,
+      billet: r.billet || "FIXE",
+      nombre: Number(r.nombre_places) || 1,
+      montant: Number(r.montant_total) || 0,
+      acompte: Number(r.acompte) || 0,
+      prix_unitaire: Number(r.prix_unitaire) || 0,
+      mode_paiement: r.mode_paiement || "especes",
+      reference_paiement: r.reference_paiement || null,
+      paiement_verifie: Boolean(r.paiement_verifie),
+      statut: r.statut,
+      caissier_id: effectiveCaissierId,
+      caissier_nom: effectiveCaissierNom,
+      notes: r.notes || null,
+      created_at: r.created_at,
+      raw_reservation: r,
+    });
+  }
+
+  if (caissierId) {
+    allItems = allItems.filter((item) => Number(item.caissier_id) === caissierId);
+  }
+
+  const counts = {
+    tous: allItems.length,
+    en_ligne: allItems.filter((x) => x.origine === "en_ligne").length,
+    ajout: allItems.filter((x) => x.origine === "ajout").length,
+    guichet: allItems.filter((x) => x.origine === "guichet").length,
+  };
+
+  const filtered = origine === "tous" ? allItems : allItems.filter((x) => x.origine === origine);
+
+  filtered.sort((a, b) => {
+    const cmpDate = String(b.date || "").localeCompare(String(a.date || ""));
+    if (cmpDate !== 0) return cmpDate;
+    const cmpHeure = String(b.heure || "").localeCompare(String(a.heure || ""));
+    if (cmpHeure !== 0) return cmpHeure;
+    return (Number(b.id) || 0) - (Number(a.id) || 0);
+  });
+
+  const inclureAnnulees = statutFilter === "annulee" || statutFilter === "expiree";
+  let totalPassagers = 0;
+  let totalMontant = 0;
+  let totalEncaisse = 0;
+  for (const item of filtered) {
+    if (!inclureAnnulees && (item.statut === "annulee" || item.statut === "expiree")) continue;
+    totalPassagers += Number(item.nombre) || 0;
+    totalMontant += Number(item.montant) || 0;
+    totalEncaisse += Number(item.acompte) || 0;
+  }
+
+  const rows = filtered.slice((page - 1) * limit, page * limit);
+  res.json({
+    rows,
+    page,
+    limit,
+    total: filtered.length,
+    totalPassagers,
+    totalMontant,
+    totalEncaisse,
+    counts,
+  });
+}));
+
 // Dernier nom enregistré pour un numéro de téléphone (sert à pré-remplir le nom à la saisie).
 router.get("/telephone/:tel", authMiddleware, ROLES_CAISSE, wrap(async (req, res) => {
   const r = await pool.query(

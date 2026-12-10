@@ -4,7 +4,7 @@ if (!process.env.LC_ALL) process.env.LC_ALL = "fr_FR.UTF-8";
 const http = require("http");
 const express = require("express");
 const cors = require("cors");
-const { initSchema } = require("./db");
+const { pool, initSchema, getDbInfo } = require("./db");
 const { initRealtime } = require("./realtime");
 const authRoutes = require("./routes/auth");
 const garesRoutes = require("./routes/gares");
@@ -51,7 +51,32 @@ app.use("/api/types-marchandise", referentiels);
 app.use("/api/factures", facturesRoutes);
 app.use("/api/parametre-marchandise", parametreMarchandise);
 
-app.get("/api/health", (req, res) => res.json({ ok: true }));
+app.get("/api/health", async (req, res) => {
+  const dbInfo = getDbInfo();
+  if (!dbInfo.persistent) {
+    return res.json({
+      ok: true,
+      database: dbInfo.type,
+      persistent: false,
+    });
+  }
+  try {
+    const r = await pool.query("SELECT NOW() AS db_time");
+    return res.json({
+      ok: true,
+      database: "postgres",
+      persistent: true,
+      db_time: r.rows[0]?.db_time || null,
+    });
+  } catch (err) {
+    return res.status(503).json({
+      ok: false,
+      database: "postgres",
+      persistent: true,
+      error: "PostgreSQL inaccessible",
+    });
+  }
+});
 
 const path = require("path");
 const fs = require("fs");
