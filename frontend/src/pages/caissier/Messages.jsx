@@ -25,6 +25,9 @@ import {
   CheckCheckIcon,
   XIcon,
   ArrowLeftIcon,
+  TicketIcon,
+  PackageIcon,
+  ShieldIcon,
 } from "../../components/Icons";
 
 function formatDateHeure(iso) {
@@ -50,16 +53,22 @@ export default function Messages() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const isAdmin = user?.role === "admin";
-  const defaultTab = isAdmin ? "interne" : "clients";
-  const paramTab = searchParams.get("tab");
-  const initialTab = paramTab === "interne" || paramTab === "clients" ? paramTab : defaultTab;
+  const defaultTab = isAdmin ? "caissier" : "clients";
+  const rawParam = searchParams.get("tab");
+  const normalizedParam = rawParam === "interne" ? "caissier" : rawParam;
+  const isParamValid =
+    normalizedParam === "clients" ||
+    normalizedParam === "caissier" ||
+    normalizedParam === "groupe" ||
+    (isAdmin && normalizedParam === "marchandise");
+  const initialTab = isParamValid ? normalizedParam : defaultTab;
   const [mainTab, setMainTab] = useState(initialTab);
 
   useEffect(() => {
-    if (paramTab === "interne" || paramTab === "clients") {
-      setMainTab(paramTab);
+    if (isParamValid && normalizedParam) {
+      setMainTab(normalizedParam);
     }
-  }, [paramTab]);
+  }, [isParamValid, normalizedParam]);
 
   const handleMainTabChange = (val) => {
     setMainTab(val);
@@ -248,14 +257,29 @@ export default function Messages() {
   };
 
   const totalNonLus = conversations.reduce((s, c) => s + (Number(c.unread_caissier) || 0), 0);
-  const totalInternesNonLus = Number(badges?.internes_non_lus) || 0;
+  const unreadCaissier = Number(badges?.canaux?.caissier) || 0;
+  const unreadMarchandise = Number(badges?.canaux?.marchandise) || 0;
+  const unreadGroupe = Number(badges?.canaux?.groupe) || 0;
+
+  const tabsList = isAdmin
+    ? [
+        { id: "caissier", label: "Caissier", icon: TicketIcon, badge: unreadCaissier },
+        { id: "marchandise", label: "Marchandise", icon: PackageIcon, badge: unreadMarchandise },
+        { id: "groupe", label: "Groupe : Caissier & Marchandise", icon: UsersIcon, badge: unreadGroupe },
+        { id: "clients", label: "Clients externes", icon: PhoneIcon, badge: totalNonLus },
+      ]
+    : [
+        { id: "clients", label: "Clients externes", icon: PhoneIcon, badge: totalNonLus },
+        { id: "caissier", label: "Administration", icon: ShieldIcon, badge: unreadCaissier },
+        { id: "groupe", label: "Groupe : Caissier & Marchandise", icon: UsersIcon, badge: unreadGroupe },
+      ];
 
   return (
     <div className="space-y-3.5">
       <div className="topbar">
         <h1 className="flex items-center gap-2">
           <MessageCircleIcon size={19} className="text-primary" />
-          {isAdmin ? "Messagerie Administration & Équipe" : "Messagerie"}
+          {isAdmin ? "Messagerie Administration" : "Messagerie"}
         </h1>
         <div className="msg-cashier-profile">
           <UserIcon size={15} />
@@ -265,78 +289,40 @@ export default function Messages() {
 
       <Tabs value={mainTab} onValueChange={handleMainTabChange} className="w-full">
         <TabsList className="w-full sm:w-auto">
-          {isAdmin ? (
-            <>
-              <TabsTrigger value="interne" className="flex-1 sm:flex-initial">
-                <UsersIcon size={15} className="shrink-0" />
-                <span>Équipe (Caissier & Marchandise)</span>
-                {totalInternesNonLus > 0 && (
+          {tabsList.map((t) => {
+            const IconComp = t.icon;
+            const active = mainTab === t.id;
+            return (
+              <TabsTrigger key={t.id} value={t.id} className="flex-1 sm:flex-initial">
+                <IconComp size={15} className="shrink-0" />
+                <span>{t.label}</span>
+                {t.badge > 0 && (
                   <Badge
-                    variant={mainTab === "interne" ? "outline" : "default"}
+                    variant={active ? "outline" : "default"}
                     className={cn(
                       "tabular-nums text-[11px] px-1.5 py-0",
-                      mainTab === "interne" && "bg-white/20 text-white border-white/30"
+                      active && "bg-white/20 text-white border-white/30"
                     )}
                   >
-                    {totalInternesNonLus}
+                    {t.badge}
                   </Badge>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="clients" className="flex-1 sm:flex-initial">
-                <PhoneIcon size={15} className="shrink-0" />
-                <span>Clients externes</span>
-                {totalNonLus > 0 && (
-                  <Badge
-                    variant={mainTab === "clients" ? "outline" : "default"}
-                    className={cn(
-                      "tabular-nums text-[11px] px-1.5 py-0",
-                      mainTab === "clients" && "bg-white/20 text-white border-white/30"
-                    )}
-                  >
-                    {totalNonLus}
-                  </Badge>
-                )}
-              </TabsTrigger>
-            </>
-          ) : (
-            <>
-              <TabsTrigger value="clients" className="flex-1 sm:flex-initial">
-                <PhoneIcon size={15} className="shrink-0" />
-                <span>Clients externes</span>
-                {totalNonLus > 0 && (
-                  <Badge
-                    variant={mainTab === "clients" ? "outline" : "default"}
-                    className={cn(
-                      "tabular-nums text-[11px] px-1.5 py-0",
-                      mainTab === "clients" && "bg-white/20 text-white border-white/30"
-                    )}
-                  >
-                    {totalNonLus}
-                  </Badge>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="interne" className="flex-1 sm:flex-initial">
-                <UsersIcon size={15} className="shrink-0" />
-                <span>Admin & Équipe</span>
-                {totalInternesNonLus > 0 && (
-                  <Badge
-                    variant={mainTab === "interne" ? "outline" : "default"}
-                    className={cn(
-                      "tabular-nums text-[11px] px-1.5 py-0",
-                      mainTab === "interne" && "bg-white/20 text-white border-white/30"
-                    )}
-                  >
-                    {totalInternesNonLus}
-                  </Badge>
-                )}
-              </TabsTrigger>
-            </>
-          )}
+            );
+          })}
         </TabsList>
 
-        <TabsContent value="interne">
-          <InternalMessaging lastEvent={lastEvent} reloadBadges={reloadBadges} badges={badges} />
-        </TabsContent>
+        {mainTab !== "clients" && (
+          <TabsContent value={mainTab}>
+            <InternalMessaging
+              canal={mainTab}
+              hideTabs
+              lastEvent={lastEvent}
+              reloadBadges={reloadBadges}
+              badges={badges}
+            />
+          </TabsContent>
+        )}
 
         <TabsContent value="clients">
           <Card className="p-0 overflow-hidden">

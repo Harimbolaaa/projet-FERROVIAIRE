@@ -6,9 +6,9 @@ import { useToast } from "../ToastContext";
 import { connectWs } from "./realtime";
 
 const CANAL_LABELS = {
-  caissier: "Admin ↔ Caissier",
-  marchandise: "Admin ↔ Marchandise",
-  groupe: "Groupe (Caissier & Marchandise)",
+  caissier: "Caissier",
+  marchandise: "Marchandise",
+  groupe: "Groupe : Caissier & Marchandise",
 };
 
 export function useStaffRealtime() {

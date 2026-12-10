@@ -4,9 +4,7 @@ import { useAuth } from "../AuthContext";
 import { useToast } from "../ToastContext";
 import EmojiPicker from "./EmojiPicker";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
@@ -15,7 +13,6 @@ import {
   SmileIcon,
   TrashIcon,
   CheckCheckIcon,
-  UserIcon,
   UsersIcon,
   PackageIcon,
   ShieldIcon,
@@ -28,55 +25,21 @@ const ROLE_LABELS = {
   marchandise: "Marchandise",
 };
 
-const SUJETS_INTERNES = [
-  "Consigne",
-  "Urgent",
-  "Information",
-  "Demande",
-  "Billetterie",
-  "Suivi colis",
-];
+function getAvatarTone(role) {
+  if (role === "admin") return "bg-[#0084ff] text-white";
+  if (role === "marchandise") return "bg-amber-500 text-white";
+  return "bg-emerald-600 text-white";
+}
 
-const MODELES_ADMIN = [
-  {
-    label: "Consigne du jour",
-    sujet: "Consigne",
-    texte: "Bonjour à vous, consigne importante pour le service d'aujourd'hui : ",
-  },
-  {
-    label: "Point caisse / bilan",
-    sujet: "Information",
-    texte: "Merci de préparer le point récapitulatif et de vérifier les écritures avant clôture. ",
-  },
-  {
-    label: "Alerte urgente",
-    sujet: "Urgent",
-    texte: "⚠️ Attention urgente concernant le prochain départ : ",
-  },
-  {
-    label: "Coordination colis",
-    sujet: "Suivi colis",
-    texte: "Merci de vous coordonner entre guichet et service marchandises pour le chargement. ",
-  },
-];
-
-const MODELES_EQUIPE = [
-  {
-    label: "Bien reçu",
-    sujet: "Information",
-    texte: "Bien reçu, c'est noté et pris en charge. ✅",
-  },
-  {
-    label: "Besoin validation",
-    sujet: "Demande",
-    texte: "Bonjour Administration, nous avons besoin d'une validation concernant : ",
-  },
-  {
-    label: "Signalement urgent",
-    sujet: "Urgent",
-    texte: "⚠️ Signalement urgent à traiter : ",
-  },
-];
+function getInitials(name) {
+  const clean = String(name || "?").trim();
+  if (!clean) return "?";
+  const parts = clean.split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+  }
+  return clean.slice(0, 2).toUpperCase();
+}
 
 function formatDateHeure(iso) {
   if (!iso) return "";
@@ -98,30 +61,33 @@ function getChannelConfig(role) {
     return [
       {
         id: "caissier",
-        tabLabel: "Au Caissier",
-        titre: "Administration ↔ Caissier",
-        sousTitre: "Canal direct entre l'administration et l'équipe caissier",
-        destLabel: "Destinataire : Service Caissier",
+        tabLabel: "Caissier",
+        titre: "Caissier",
+        sousTitre: "En ligne · Service Caissier",
+        welcomeText: "Discutez en direct avec le service Caissier.",
         icon: TicketIcon,
-        placeholder: "Écrire un message direct au Caissier...",
+        avatarBg: "bg-emerald-600 text-white",
+        placeholder: "Écrire un message à Caissier...",
       },
       {
         id: "marchandise",
-        tabLabel: "À la Marchandise",
-        titre: "Administration ↔ Marchandise",
-        sousTitre: "Canal direct entre l'administration et l'équipe marchandises",
-        destLabel: "Destinataire : Service Marchandise",
+        tabLabel: "Marchandise",
+        titre: "Marchandise",
+        sousTitre: "En ligne · Service Marchandise",
+        welcomeText: "Discutez en direct avec le service Marchandise.",
         icon: PackageIcon,
-        placeholder: "Écrire un message direct à la Marchandise...",
+        avatarBg: "bg-amber-500 text-white",
+        placeholder: "Écrire un message à Marchandise...",
       },
       {
         id: "groupe",
         tabLabel: "Groupe : Caissier & Marchandise",
-        titre: "Groupe Admin · Caissier & Marchandise",
-        sousTitre: "Message groupé visible et partagé avec Caissier et Marchandise",
-        destLabel: "Destinataires : Caissier + Marchandise",
+        titre: "Groupe : Caissier & Marchandise",
+        sousTitre: "Admin · Caissier · Marchandise",
+        welcomeText: "Conversation groupée avec le Caissier et la Marchandise.",
         icon: UsersIcon,
-        placeholder: "Envoyer un message groupé au Caissier et à la Marchandise...",
+        avatarBg: "bg-[#0084ff] text-white",
+        placeholder: "Écrire un message dans Groupe : Caissier & Marchandise...",
       },
     ];
   }
@@ -129,59 +95,69 @@ function getChannelConfig(role) {
     return [
       {
         id: "caissier",
-        tabLabel: "Administration (Direct)",
-        titre: "Caissier ↔ Administration",
-        sousTitre: "Échange direct avec l'administration",
-        destLabel: "Canal direct : Caissier ↔ Admin",
+        tabLabel: "Administration",
+        titre: "Administration",
+        sousTitre: "En ligne · Discussion directe avec l'Admin",
+        welcomeText: "Discutez en direct avec l'Administration.",
         icon: ShieldIcon,
-        placeholder: "Écrire un message à l'administration...",
+        avatarBg: "bg-[#0084ff] text-white",
+        placeholder: "Écrire un message à l'Administration...",
       },
       {
         id: "groupe",
         tabLabel: "Groupe : Caissier & Marchandise",
-        titre: "Groupe Admin · Caissier & Marchandise",
-        sousTitre: "Messages groupés de l'administration avec le service marchandises",
-        destLabel: "Participants : Admin · Caissier · Marchandise",
+        titre: "Groupe : Caissier & Marchandise",
+        sousTitre: "Admin · Caissier · Marchandise",
+        welcomeText: "Conversation groupée avec l'Administration et la Marchandise.",
         icon: UsersIcon,
-        placeholder: "Répondre dans le groupe Admin / Caissier / Marchandise...",
+        avatarBg: "bg-indigo-600 text-white",
+        placeholder: "Répondre dans Groupe : Caissier & Marchandise...",
       },
     ];
   }
   return [
     {
       id: "marchandise",
-      tabLabel: "Administration (Direct)",
-      titre: "Marchandise ↔ Administration",
-      sousTitre: "Échange direct avec l'administration",
-      destLabel: "Canal direct : Marchandise ↔ Admin",
+      tabLabel: "Administration",
+      titre: "Administration",
+      sousTitre: "En ligne · Discussion directe avec l'Admin",
+      welcomeText: "Discutez en direct avec l'Administration.",
       icon: ShieldIcon,
-      placeholder: "Écrire un message à l'administration...",
+      avatarBg: "bg-[#0084ff] text-white",
+      placeholder: "Écrire un message à l'Administration...",
     },
     {
       id: "groupe",
       tabLabel: "Groupe : Caissier & Marchandise",
-      titre: "Groupe Admin · Caissier & Marchandise",
-      sousTitre: "Messages groupés de l'administration avec le service caissier",
-      destLabel: "Participants : Admin · Caissier · Marchandise",
+      titre: "Groupe : Caissier & Marchandise",
+      sousTitre: "Admin · Caissier · Marchandise",
+      welcomeText: "Conversation groupée avec l'Administration et le Caissier.",
       icon: UsersIcon,
-      placeholder: "Répondre dans le groupe Admin / Caissier / Marchandise...",
+      avatarBg: "bg-indigo-600 text-white",
+      placeholder: "Répondre dans Groupe : Caissier & Marchandise...",
     },
   ];
 }
 
-export default function InternalMessaging({ lastEvent, reloadBadges, badges }) {
+export default function InternalMessaging({
+  lastEvent,
+  reloadBadges,
+  badges,
+  canal: controlledCanal = null,
+  hideTabs = false,
+}) {
   const { user } = useAuth();
   const toast = useToast();
   const channels = useMemo(() => getChannelConfig(user?.role), [user?.role]);
 
-  const [activeCanal, setActiveCanal] = useState(() => channels[0]?.id || "groupe");
+  const [internalCanal, setInternalCanal] = useState(() => channels[0]?.id || "groupe");
+  const activeCanal = controlledCanal || internalCanal;
+
   const [summaries, setSummaries] = useState({});
-  const [effectifs, setEffectifs] = useState({});
   const [messages, setMessages] = useState([]);
   const [lectures, setLectures] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [sujet, setSujet] = useState("");
   const [texte, setTexte] = useState("");
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [sending, setSending] = useState(false);
@@ -191,10 +167,10 @@ export default function InternalMessaging({ lastEvent, reloadBadges, badges }) {
   const activeCanalRef = useRef(activeCanal);
 
   useEffect(() => {
-    if (!channels.some((c) => c.id === activeCanal)) {
-      setActiveCanal(channels[0]?.id || "groupe");
+    if (!controlledCanal && !channels.some((c) => c.id === internalCanal)) {
+      setInternalCanal(channels[0]?.id || "groupe");
     }
-  }, [channels, activeCanal]);
+  }, [channels, internalCanal, controlledCanal]);
 
   useEffect(() => {
     activeCanalRef.current = activeCanal;
@@ -216,7 +192,6 @@ export default function InternalMessaging({ lastEvent, reloadBadges, badges }) {
         map[item.canal] = item;
       });
       setSummaries(map);
-      setEffectifs(r.data?.effectifs || {});
     } catch {
       // Silencieux si non autorisé
     }
@@ -250,7 +225,7 @@ export default function InternalMessaging({ lastEvent, reloadBadges, badges }) {
         await marquerLu(canal);
         scrollBottom();
       } catch (err) {
-        toast?.erreur(messageErreur(err, "Impossible de charger les messages internes."));
+        toast?.erreur(messageErreur(err, "Impossible de charger la conversation."));
       } finally {
         setLoading(false);
       }
@@ -308,7 +283,6 @@ export default function InternalMessaging({ lastEvent, reloadBadges, badges }) {
     try {
       const r = await api.post(`/messages/internes/${activeCanal}/messages`, {
         contenu: clean,
-        sujet: sujet || null,
       });
       const msg = r.data?.message;
       if (msg) {
@@ -330,7 +304,7 @@ export default function InternalMessaging({ lastEvent, reloadBadges, badges }) {
   const supprimerMsg = async (m) => {
     const ok = await toast.confirmer({
       titre: "Supprimer le message",
-      message: "Supprimer définitivement ce message interne ?",
+      message: "Supprimer définitivement ce message ?",
       ouiLabel: "Oui, supprimer",
       nonLabel: "Non",
       type: "danger",
@@ -349,7 +323,6 @@ export default function InternalMessaging({ lastEvent, reloadBadges, badges }) {
 
   const activeInfo = channels.find((c) => c.id === activeCanal) || channels[0];
   const ActiveIcon = activeInfo.icon;
-  const modeles = user?.role === "admin" ? MODELES_ADMIN : MODELES_EQUIPE;
 
   const getUnreadCount = (canalId) => {
     const fromBadges = badges?.canaux?.[canalId];
@@ -376,9 +349,8 @@ export default function InternalMessaging({ lastEvent, reloadBadges, badges }) {
 
   return (
     <div className="space-y-3">
-      {/* Menu onglet de sélection des destinataires */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <Tabs value={activeCanal} onValueChange={setActiveCanal} className="w-full">
+      {!hideTabs && (
+        <Tabs value={activeCanal} onValueChange={setInternalCanal} className="w-full">
           <TabsList className="w-full sm:w-auto">
             {channels.map((ch) => {
               const IconComp = ch.icon;
@@ -403,207 +375,214 @@ export default function InternalMessaging({ lastEvent, reloadBadges, badges }) {
             })}
           </TabsList>
         </Tabs>
+      )}
 
-        {user?.role === "admin" && (
-          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground shrink-0">
-            <Badge variant="outline" className="gap-1">
-              <TicketIcon size={12} /> {effectifs.caissier || 0} caissier(s)
-            </Badge>
-            <Badge variant="outline" className="gap-1">
-              <PackageIcon size={12} /> {effectifs.marchandise || 0} marchandise(s)
-            </Badge>
-          </div>
-        )}
-      </div>
-
-      <Card className="p-0 overflow-hidden">
-        <div className="messenger-shell border-0 shadow-none bg-transparent">
-          {/* Barre latérale des canaux internes (visible sur écran moyen/grand) */}
-          <aside className="messenger-sidebar hidden md:flex">
-            <div className="messenger-side-head">
-              <strong>Canaux internes</strong>
-              <Badge variant="outline" className="text-[11px]">
-                Temps réel
-              </Badge>
-            </div>
-            <div className="messenger-conv-list">
-              {channels.map((ch) => {
-                const IconComp = ch.icon;
-                const actif = ch.id === activeCanal;
-                const unread = getUnreadCount(ch.id);
-                const sum = summaries[ch.id];
-                return (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    className={"messenger-conv-item" + (actif ? " active" : "") + (unread > 0 ? " unread" : "")}
-                    onClick={() => setActiveCanal(ch.id)}
-                  >
-                    <div className="messenger-conv-avatar">
-                      <IconComp size={16} />
-                    </div>
-                    <div className="messenger-conv-meta">
-                      <div className="messenger-conv-top">
-                        <span className="messenger-conv-phone">{ch.tabLabel}</span>
-                        {sum?.last_message_at && (
-                          <span className="messenger-conv-time">{formatDateHeure(sum.last_message_at)}</span>
-                        )}
-                      </div>
-                      <div className="messenger-conv-bottom">
-                        <span className="messenger-conv-preview">
-                          {sum?.last_message
-                            ? `${sum.last_sender_name}: ${sum.last_message}`
-                            : ch.sousTitre}
-                        </span>
-                        {unread > 0 && <Badge variant="default" className="tabular-nums">{unread}</Badge>}
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </aside>
-
-          {/* Fil de discussion interne */}
-          <section className="messenger-main flex">
-            <header className="messenger-thread-head">
-              <div className="messenger-thread-peer min-w-0">
-                <div className="messenger-conv-avatar">
-                  <ActiveIcon size={17} />
-                </div>
-                <div className="min-w-0">
-                  <div className="messenger-thread-phone truncate">{activeInfo.titre}</div>
-                  <div className="messenger-thread-sub truncate">
-                    {activeInfo.destLabel} · {messages.length} message(s)
-                  </div>
-                </div>
-              </div>
-              <div className="msg-cashier-chip">
-                <UserIcon size={13} />
-                <span>
-                  Connecté : <strong>{user?.nom || user?.username}</strong> ({ROLE_LABELS[user?.role] || user?.role})
-                </span>
-              </div>
-            </header>
-
-            <div className="messenger-feed" ref={feedRef}>
-              {loading ? (
-                <div className="messenger-empty-list">Chargement des messages...</div>
-              ) : messages.length === 0 ? (
-                <div className="messenger-empty-list">
-                  Aucun message dans ce canal ({activeInfo.tabLabel}). Rédigez le premier message ci-dessous.
-                </div>
-              ) : (
-                messages.map((m) => {
-                  const estMoi = Number(m.sender_id) === Number(user?.id);
-                  const peutSupprimer = user?.role === "admin" || estMoi;
-                  const roleTag = ROLE_LABELS[m.sender_role] || m.sender_role;
-                  const readBy = estMoi ? getReadLabelsForMessage(m) : [];
-
-                  return (
-                    <div key={m.id} className={"messenger-msg " + (estMoi ? "mine" : "theirs")}>
-                      <div className="messenger-msg-sender">
-                        {m.sender_name} · {roleTag}
-                      </div>
-                      <div className="messenger-msg-row">
-                        <div className={"messenger-bubble " + (estMoi ? "mine" : "theirs")}>
-                          {m.sujet && <div className="messenger-bubble-tag">{m.sujet}</div>}
-                          <div className="messenger-bubble-text">{m.contenu}</div>
-                          <div className="messenger-bubble-meta">
-                            <span>{formatDateHeure(m.created_at)}</span>
-                            {estMoi && (
-                              <span
-                                className="messenger-read-flag"
-                                title={readBy.length ? `Vu par : ${readBy.join(", ")}` : "Envoyé"}
-                              >
-                                <CheckCheckIcon size={12} />
-                                {readBy.length ? `Vu (${readBy.join(", ")})` : "Envoyé"}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        {peutSupprimer && (
-                          <button
-                            type="button"
-                            className="messenger-del-btn"
-                            title="Supprimer ce message"
-                            aria-label="Supprimer ce message"
-                            onClick={() => supprimerMsg(m)}
-                          >
-                            <TrashIcon size={14} />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            <div className="messenger-templates">
-              <span className="messenger-templates-label">Modèles rapides :</span>
-              {modeles.map((tpl) => (
-                <button
-                  key={tpl.label}
-                  type="button"
-                  className="cm-sujet-chip"
-                  onClick={() => {
-                    setSujet(tpl.sujet);
-                    setTexte(tpl.texte);
-                    inputRef.current?.focus();
-                  }}
+      {/* Fenêtre de conversation style Facebook Messenger (pleine largeur, sans barre latérale) */}
+      <Card className="p-0 overflow-hidden border border-slate-200/80 dark:border-white/10 shadow-lg">
+        <div
+          className="flex flex-col bg-white dark:bg-[#11131f]"
+          style={{ height: "calc(100vh - 210px)", minHeight: "430px", maxHeight: "720px" }}
+        >
+          {/* En-tête style Facebook Messenger */}
+          <header className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200/80 dark:border-white/10 bg-white/95 dark:bg-[#151828]/95">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="relative shrink-0">
+                <div
+                  className={cn(
+                    "w-10 h-10 rounded-full flex items-center justify-center shadow-sm",
+                    activeInfo.avatarBg
+                  )}
                 >
-                  {tpl.label}
-                </button>
-              ))}
-            </div>
-
-            <form className="messenger-composer" onSubmit={envoyer}>
-              <div className="cm-composer-emoji-wrap">
-                <button
-                  type="button"
-                  className="cm-tool-btn"
-                  title="Ajouter un emoji"
-                  aria-label="Ajouter un emoji"
-                  onClick={() => setEmojiOpen((o) => !o)}
-                >
-                  <SmileIcon size={19} />
-                </button>
-                <EmojiPicker
-                  open={emojiOpen}
-                  onSelect={(em) => {
-                    setTexte((t) => t + em);
-                    inputRef.current?.focus();
-                  }}
-                  onClose={() => setEmojiOpen(false)}
+                  <ActiveIcon size={19} />
+                </div>
+                <span
+                  className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-[#151828]"
+                  aria-hidden="true"
                 />
               </div>
+              <div className="min-w-0">
+                <div className="text-[15px] font-bold text-slate-900 dark:text-white truncate">
+                  {activeInfo.titre}
+                </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  {activeInfo.sousTitre}
+                </div>
+              </div>
+            </div>
+          </header>
 
-              <Select
-                className="h-9 w-full sm:w-auto sm:min-w-[140px] shrink-0"
-                value={sujet}
-                onChange={(e) => setSujet(e.target.value)}
-                aria-label="Sujet du message interne"
+          {/* Fil de messages style Facebook Messenger */}
+          <div
+            ref={feedRef}
+            className="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-3 bg-slate-50/70 dark:bg-[#0c0e18]"
+          >
+            {loading ? (
+              <div className="h-full flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+                Chargement de la conversation...
+              </div>
+            ) : messages.length === 0 ? (
+              <div className="h-full flex flex-col items-center justify-center text-center px-4">
+                <div
+                  className={cn(
+                    "w-16 h-16 rounded-full flex items-center justify-center mb-3 shadow-md",
+                    activeInfo.avatarBg
+                  )}
+                >
+                  <ActiveIcon size={30} />
+                </div>
+                <div className="text-base font-bold text-slate-900 dark:text-white">
+                  {activeInfo.titre}
+                </div>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
+                  {activeInfo.welcomeText}
+                </p>
+              </div>
+            ) : (
+              messages.map((m) => {
+                const estMoi = Number(m.sender_id) === Number(user?.id);
+                const peutSupprimer = user?.role === "admin" || estMoi;
+                const roleTag = ROLE_LABELS[m.sender_role] || m.sender_role;
+                const readBy = estMoi ? getReadLabelsForMessage(m) : [];
+
+                return (
+                  <div
+                    key={m.id}
+                    className={cn(
+                      "flex flex-col max-w-[85%] sm:max-w-[72%]",
+                      estMoi ? "ml-auto items-end" : "mr-auto items-start"
+                    )}
+                  >
+                    {!estMoi && (
+                      <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 ml-10 mb-1">
+                        {m.sender_name} · {roleTag}
+                      </div>
+                    )}
+
+                    <div
+                      className={cn(
+                        "flex items-end gap-2 group",
+                        estMoi ? "flex-row-reverse" : "flex-row"
+                      )}
+                    >
+                      {!estMoi && (
+                        <div
+                          className={cn(
+                            "w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 mb-0.5",
+                            getAvatarTone(m.sender_role)
+                          )}
+                          title={`${m.sender_name} (${roleTag})`}
+                        >
+                          {getInitials(m.sender_name)}
+                        </div>
+                      )}
+
+                      <div
+                        className={cn(
+                          "px-3.5 py-2.5 text-[14px] leading-snug break-words whitespace-pre-wrap shadow-xs",
+                          estMoi
+                            ? "bg-[#0084ff] text-white rounded-[20px] rounded-br-[6px]"
+                            : "bg-slate-200/85 dark:bg-[#23263a] text-slate-900 dark:text-slate-100 rounded-[20px] rounded-bl-[6px]"
+                        )}
+                      >
+                        {m.sujet && (
+                          <div
+                            className={cn(
+                              "inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mb-1",
+                              estMoi
+                                ? "bg-white/20 text-white"
+                                : "bg-blue-500/15 text-blue-700 dark:text-blue-300"
+                            )}
+                          >
+                            {m.sujet}
+                          </div>
+                        )}
+                        <div>{m.contenu}</div>
+                      </div>
+
+                      {peutSupprimer && (
+                        <button
+                          type="button"
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-opacity opacity-70 sm:opacity-0 sm:group-hover:opacity-100 shrink-0"
+                          title="Supprimer ce message"
+                          aria-label="Supprimer ce message"
+                          onClick={() => supprimerMsg(m)}
+                        >
+                          <TrashIcon size={14} />
+                        </button>
+                      )}
+                    </div>
+
+                    <div
+                      className={cn(
+                        "mt-1 flex items-center gap-2 text-[11px] text-slate-400 dark:text-slate-500",
+                        estMoi ? "mr-1" : "ml-10"
+                      )}
+                    >
+                      <span>{formatDateHeure(m.created_at)}</span>
+                      {estMoi && (
+                        <span
+                          className="inline-flex items-center gap-1"
+                          title={readBy.length ? `Vu par : ${readBy.join(", ")}` : "Envoyé"}
+                        >
+                          <CheckCheckIcon size={12} className={readBy.length ? "text-[#0084ff]" : ""} />
+                          {readBy.length ? `Vu (${readBy.join(", ")})` : "Envoyé"}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Barre de saisie style Facebook Messenger */}
+          <form
+            onSubmit={envoyer}
+            className="flex items-center gap-2 px-3 sm:px-4 py-2.5 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#151828]"
+          >
+            <div className="cm-composer-emoji-wrap shrink-0">
+              <button
+                type="button"
+                className="w-9 h-9 rounded-full flex items-center justify-center text-[#0084ff] hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                title="Ajouter un emoji"
+                aria-label="Ajouter un emoji"
+                onClick={() => setEmojiOpen((o) => !o)}
               >
-                <option value="">Sujet (optionnel)</option>
-                {SUJETS_INTERNES.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </Select>
-
-              <Input
-                ref={inputRef}
-                value={texte}
-                onChange={(e) => setTexte(e.target.value)}
-                placeholder={activeInfo.placeholder}
-                maxLength={2000}
-                className="h-9 flex-1"
+                <SmileIcon size={20} />
+              </button>
+              <EmojiPicker
+                open={emojiOpen}
+                onSelect={(em) => {
+                  setTexte((t) => t + em);
+                  inputRef.current?.focus();
+                }}
+                onClose={() => setEmojiOpen(false)}
               />
-              <Button size="sm" type="submit" disabled={sending || !texte.trim()}>
-                <SendIcon size={14} /> Envoyer
-              </Button>
-            </form>
-          </section>
+            </div>
+
+            <Input
+              ref={inputRef}
+              value={texte}
+              onChange={(e) => setTexte(e.target.value)}
+              placeholder={activeInfo.placeholder}
+              maxLength={2000}
+              className="h-10 flex-1 rounded-full bg-slate-100 dark:bg-[#23263a] border-transparent focus-visible:border-[#0084ff] px-4 text-sm"
+            />
+
+            <button
+              type="submit"
+              disabled={sending || !texte.trim()}
+              aria-label="Envoyer le message"
+              className={cn(
+                "w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer",
+                texte.trim() && !sending
+                  ? "bg-[#0084ff] text-white shadow-sm hover:bg-[#0073e6]"
+                  : "bg-slate-100 dark:bg-white/5 text-slate-400 cursor-not-allowed"
+              )}
+            >
+              <SendIcon size={17} />
+            </button>
+          </form>
         </div>
       </Card>
     </div>
