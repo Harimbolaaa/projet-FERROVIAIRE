@@ -23,6 +23,7 @@ import Departs from "./pages/admin/Departs";
 import MarchandiseSaisie from "./pages/marchandise/Saisie";
 import MarchandiseHistorique from "./pages/marchandise/Historique";
 import MarchandiseBilan from "./pages/marchandise/Bilan";
+import MarchandiseMessages from "./pages/marchandise/Messages";
 import ParametreMarchandise from "./pages/admin/ParametreMarchandise";
 import StatistiquesMarchandises from "./pages/admin/StatistiquesMarchandises";
 import "./index.css";
@@ -61,6 +62,7 @@ export default function App() {
                 <Route index element={<MarchandiseSaisie />} />
                 <Route path="historique" element={<MarchandiseHistorique />} />
                 <Route path="bilan" element={<MarchandiseBilan />} />
+                <Route path="messages" element={<MarchandiseMessages />} />
               </Route>
               <Route path="/admin" element={<Protected role="admin"><AdminLayout /></Protected>}>
                 <Route index element={<AdminDashboard />} />

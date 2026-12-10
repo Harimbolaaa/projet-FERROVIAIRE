@@ -1,13 +1,22 @@
 import { Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import { useToast } from "../ToastContext";
+import { useStaffRealtime } from "../utils/useStaffRealtime";
 import AppShell from "../components/AppShell";
-import { PackageIcon, HistoryIcon, BarChartIcon, UserIcon } from "../components/Icons";
+import {
+  PackageIcon,
+  HistoryIcon,
+  BarChartIcon,
+  MessageCircleIcon,
+  UserIcon,
+} from "../components/Icons";
 
 export default function MarchandiseLayout() {
   const { user, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const realtime = useStaffRealtime();
+  const { badges } = realtime;
 
   const doLogout = async () => {
     const ok = toast
@@ -38,6 +47,14 @@ export default function MarchandiseLayout() {
         { to: "/marchandise/bilan", label: "Bilan", icon: BarChartIcon },
       ],
     },
+    {
+      type: "item",
+      to: "/marchandise/messages",
+      label: "Messages",
+      icon: MessageCircleIcon,
+      badge: badges.internes_non_lus,
+      badgeTitle: `${badges.internes_non_lus} message(s) d'équipe non lu(s)`,
+    },
   ];
 
   return (
@@ -49,7 +66,7 @@ export default function MarchandiseLayout() {
       navLabel="Navigation marchandises"
       onLogout={doLogout}
     >
-      <Outlet />
+      <Outlet context={realtime} />
     </AppShell>
   );
 }

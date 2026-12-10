@@ -66,8 +66,8 @@ export default function AdminLayout() {
       to: "/admin/messages",
       label: "Messages",
       icon: MessageCircleIcon,
-      badge: badges.messages_non_lus,
-      badgeTitle: `${badges.messages_non_lus} message(s) non lu(s)`,
+      badge: (Number(badges.messages_non_lus) || 0) + (Number(badges.internes_non_lus) || 0),
+      badgeTitle: `${(Number(badges.messages_non_lus) || 0) + (Number(badges.internes_non_lus) || 0)} message(s) non lu(s)`,
     },
     {
       type: "item",

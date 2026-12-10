@@ -19,6 +19,7 @@ function createMockDb() {
     reservations: 1,
     conversations: 1,
     messages: 1,
+    messages_internes: 1,
   };
 
   const state = {
@@ -49,6 +50,8 @@ function createMockDb() {
     reservations: [],
     conversations: [],
     messages: [],
+    messages_internes: [],
+    messages_internes_lectures: [],
   };
 
   // Seed zones
@@ -1671,6 +1674,120 @@ function createMockDb() {
       const before = state.messages.length;
       state.messages = state.messages.filter((m) => m.id !== Number(params[0]));
       return { rows: [], rowCount: before - state.messages.length };
+    }
+
+    // --- MESSAGERIE INTERNE STAFF ---
+    if (/FROM messages_internes m LEFT JOIN messages_internes_lectures l/i.test(sql)) {
+      const uid = Number(params[0]);
+      const lectMap = {};
+      state.messages_internes_lectures.forEach((l) => {
+        if (l.user_id === uid) lectMap[l.canal] = Number(l.last_read_id) || 0;
+      });
+      const counts = {};
+      state.messages_internes.forEach((m) => {
+        const lastRead = lectMap[m.canal] || 0;
+        if (m.id > lastRead && Number(m.sender_id || 0) !== uid) {
+          counts[m.canal] = (counts[m.canal] || 0) + 1;
+        }
+      });
+      const rows = Object.entries(counts).map(([canal, n]) => ({ canal, n }));
+      return { rows, rowCount: rows.length };
+    }
+    if (/^SELECT canal, COUNT\(\*\)::int AS total_messages FROM messages_internes GROUP BY canal$/i.test(sql)) {
+      const counts = {};
+      state.messages_internes.forEach((m) => {
+        counts[m.canal] = (counts[m.canal] || 0) + 1;
+      });
+      const rows = Object.entries(counts).map(([canal, total_messages]) => ({ canal, total_messages }));
+      return { rows, rowCount: rows.length };
+    }
+    if (/^SELECT role, COUNT\(\*\)::int AS n FROM users WHERE actif=TRUE GROUP BY role$/i.test(sql)) {
+      const counts = {};
+      state.users.forEach((u) => {
+        if (u.actif) counts[u.role] = (counts[u.role] || 0) + 1;
+      });
+      const rows = Object.entries(counts).map(([role, n]) => ({ role, n }));
+      return { rows, rowCount: rows.length };
+    }
+    if (/FROM messages_internes WHERE canal=\$1 ORDER BY id DESC LIMIT 1$/i.test(sql)) {
+      const canal = params[0];
+      const list = state.messages_internes.filter((m) => m.canal === canal).sort((a, b) => b.id - a.id);
+      return { rows: list.length ? [{ ...list[0] }] : [], rowCount: list.length ? 1 : 0 };
+    }
+    if (/FROM messages_internes WHERE canal=\$1 ORDER BY created_at ASC/i.test(sql)) {
+      const canal = params[0];
+      const rows = state.messages_internes
+        .filter((m) => m.canal === canal)
+        .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || a.id - b.id)
+        .map((m) => ({ ...m }));
+      return { rows, rowCount: rows.length };
+    }
+    if (/FROM messages_internes_lectures l JOIN users u ON u\.id = l\.user_id WHERE l\.canal=\$1/i.test(sql)) {
+      const canal = params[0];
+      const rows = state.messages_internes_lectures
+        .filter((l) => l.canal === canal)
+        .map((l) => {
+          const u = byId(state.users, l.user_id);
+          if (!u || !u.actif) return null;
+          return {
+            user_id: l.user_id,
+            canal: l.canal,
+            last_read_id: l.last_read_id,
+            role: u.role,
+            nom: u.nom || u.username,
+          };
+        })
+        .filter(Boolean);
+      return { rows, rowCount: rows.length };
+    }
+    if (/^SELECT COALESCE\(MAX\(id\), 0\)::int AS max_id FROM messages_internes WHERE canal=\$1$/i.test(sql)) {
+      const canal = params[0];
+      const maxId = state.messages_internes
+        .filter((m) => m.canal === canal)
+        .reduce((acc, m) => Math.max(acc, m.id), 0);
+      return { rows: [{ max_id: maxId }], rowCount: 1 };
+    }
+    if (/^INSERT INTO messages_internes_lectures/i.test(sql)) {
+      const uid = Number(params[0]);
+      const canal = params[1];
+      const maxId = Number(params[2]) || 0;
+      const now = new Date().toISOString();
+      const existing = state.messages_internes_lectures.find((l) => l.user_id === uid && l.canal === canal);
+      if (existing) {
+        existing.last_read_id = Math.max(Number(existing.last_read_id) || 0, maxId);
+        existing.updated_at = now;
+      } else {
+        state.messages_internes_lectures.push({
+          user_id: uid,
+          canal,
+          last_read_id: maxId,
+          updated_at: now,
+        });
+      }
+      return { rows: [], rowCount: 1 };
+    }
+    if (/^INSERT INTO messages_internes \(canal, sender_id, sender_role, sender_name, sujet, contenu\)/i.test(sql)) {
+      const row = {
+        id: seq.messages_internes++,
+        canal: params[0],
+        sender_id: params[1] != null ? Number(params[1]) : null,
+        sender_role: params[2],
+        sender_name: params[3],
+        sujet: params[4] || null,
+        contenu: params[5],
+        created_at: new Date().toISOString(),
+      };
+      state.messages_internes.push(row);
+      return { rows: [{ ...row }], rowCount: 1 };
+    }
+    if (/^SELECT \* FROM messages_internes WHERE id=\$1$/i.test(sql)) {
+      const m = byId(state.messages_internes, params[0]);
+      return { rows: m ? [{ ...m }] : [], rowCount: m ? 1 : 0 };
+    }
+    if (/^DELETE FROM messages_internes WHERE id=\$1$/i.test(sql)) {
+      const before = state.messages_internes.length;
+      state.messages_internes = state.messages_internes.filter((m) => m.id !== Number(params[0]));
+      return { rows: [], rowCount: before - state.messages_internes.length };
     }
 
     // --- DESIGNATIONS MARCHANDISE ---

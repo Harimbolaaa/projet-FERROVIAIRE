@@ -421,6 +421,26 @@ async function initSchema() {
       CREATE INDEX IF NOT EXISTS messages_conv_idx ON messages (conversation_id, created_at ASC);
       CREATE INDEX IF NOT EXISTS messages_unread_caissier_idx ON messages (lu_par_caissier) WHERE sender_type = 'client';
 
+      CREATE TABLE IF NOT EXISTS messages_internes (
+        id SERIAL PRIMARY KEY,
+        canal TEXT NOT NULL CHECK (canal IN ('caissier','marchandise','groupe')),
+        sender_id INT REFERENCES users(id) ON DELETE SET NULL,
+        sender_role TEXT NOT NULL CHECK (sender_role IN ('caissier','marchandise','admin')),
+        sender_name TEXT NOT NULL,
+        sujet TEXT,
+        contenu TEXT NOT NULL,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS messages_internes_canal_idx ON messages_internes (canal, created_at ASC, id ASC);
+
+      CREATE TABLE IF NOT EXISTS messages_internes_lectures (
+        user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        canal TEXT NOT NULL CHECK (canal IN ('caissier','marchandise','groupe')),
+        last_read_id INT NOT NULL DEFAULT 0,
+        updated_at TIMESTAMPTZ DEFAULT NOW(),
+        PRIMARY KEY (user_id, canal)
+      );
+
       CREATE TABLE IF NOT EXISTS designations_marchandise (
         id SERIAL PRIMARY KEY,
         type TEXT NOT NULL,

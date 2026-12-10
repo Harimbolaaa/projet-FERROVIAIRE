@@ -2,7 +2,7 @@ const jwt = require("jsonwebtoken");
 const { WebSocketServer } = require("ws");
 const { pool } = require("./db");
 const { getJwtSecret } = require("./middleware/auth");
-const { getBadges } = require("./utils/messagingService");
+const { getStaffBadges } = require("./utils/internalMessagingService");
 
 let wss = null;
 const clients = new Set();
@@ -34,14 +34,14 @@ function initRealtime(server) {
         }
         const r = await pool.query("SELECT id, username, role, nom, actif FROM users WHERE id=$1", [decoded.id]);
         const user = r.rows[0];
-        if (!user || !user.actif || !["caissier", "admin"].includes(user.role)) {
+        if (!user || !user.actif || !["caissier", "marchandise", "admin"].includes(user.role)) {
           ws.close(1008, "Accès refusé");
           return;
         }
         ws.clientType = "staff";
         ws.staffUser = user;
         clients.add(ws);
-        const badges = await getBadges(pool);
+        const badges = await getStaffBadges(pool, user);
         sendJson(ws, "badges:update", badges);
       } else if (chatToken) {
         const decoded = jwt.verify(chatToken, getJwtSecret());
@@ -91,9 +91,20 @@ function initRealtime(server) {
   return wss;
 }
 
+// Événements billetterie / clients externes : uniquement caissier et admin
 function emitToStaff(event, payload) {
   for (const ws of clients) {
-    if (ws.clientType === "staff") {
+    if (ws.clientType === "staff" && ["caissier", "admin"].includes(ws.staffUser?.role)) {
+      sendJson(ws, event, payload);
+    }
+  }
+}
+
+// Événements ciblés par rôle (messagerie interne)
+function emitToRoles(roles, event, payload) {
+  const allowed = Array.isArray(roles) ? roles : [];
+  for (const ws of clients) {
+    if (ws.clientType === "staff" && allowed.includes(ws.staffUser?.role)) {
       sendJson(ws, event, payload);
     }
   }
@@ -102,7 +113,10 @@ function emitToStaff(event, payload) {
 function emitToConversation(conversationId, event, payload) {
   const cid = Number(conversationId);
   for (const ws of clients) {
-    if (ws.clientType === "staff" || (ws.clientType === "client" && Number(ws.conversationId) === cid)) {
+    if (
+      (ws.clientType === "staff" && ["caissier", "admin"].includes(ws.staffUser?.role)) ||
+      (ws.clientType === "client" && Number(ws.conversationId) === cid)
+    ) {
       sendJson(ws, event, payload);
     }
   }
@@ -110,11 +124,20 @@ function emitToConversation(conversationId, event, payload) {
 
 async function broadcastBadges(db = pool) {
   try {
-    const badges = await getBadges(db);
-    emitToStaff("badges:update", badges);
+    const cache = new Map();
+    for (const ws of clients) {
+      if (ws.clientType !== "staff" || !ws.staffUser) continue;
+      const key = `${ws.staffUser.id}:${ws.staffUser.role}`;
+      let badges = cache.get(key);
+      if (!badges) {
+        badges = await getStaffBadges(db, ws.staffUser);
+        cache.set(key, badges);
+      }
+      sendJson(ws, "badges:update", badges);
+    }
   } catch (err) {
     console.warn("[realtime] broadcastBadges failed:", err.message);
   }
 }
 
-module.exports = { initRealtime, emitToStaff, emitToConversation, broadcastBadges };
+module.exports = { initRealtime, emitToStaff, emitToRoles, emitToConversation, broadcastBadges };

@@ -1,20 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 import api, { messageErreur } from "../../api";
 import { useAuth } from "../../AuthContext";
 import { useToast } from "../../ToastContext";
 import EmojiPicker, { MODELES_CAISSIER, SUJETS_CLIENT } from "../../components/EmojiPicker";
+import InternalMessaging from "../../components/InternalMessaging";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import {
   MessageCircleIcon,
   SearchIcon,
   PhoneIcon,
   UserIcon,
+  UsersIcon,
   SendIcon,
   SmileIcon,
   TrashIcon,
@@ -43,7 +46,25 @@ export default function Messages() {
   const { user } = useAuth();
   const toast = useToast();
   const outlet = useOutletContext() || {};
-  const { lastEvent, reloadBadges } = outlet;
+  const { lastEvent, reloadBadges, badges } = outlet;
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const isAdmin = user?.role === "admin";
+  const defaultTab = isAdmin ? "interne" : "clients";
+  const paramTab = searchParams.get("tab");
+  const initialTab = paramTab === "interne" || paramTab === "clients" ? paramTab : defaultTab;
+  const [mainTab, setMainTab] = useState(initialTab);
+
+  useEffect(() => {
+    if (paramTab === "interne" || paramTab === "clients") {
+      setMainTab(paramTab);
+    }
+  }, [paramTab]);
+
+  const handleMainTabChange = (val) => {
+    setMainTab(val);
+    setSearchParams({ tab: val }, { replace: true });
+  };
 
   const [conversations, setConversations] = useState([]);
   const [search, setSearch] = useState("");
@@ -227,12 +248,14 @@ export default function Messages() {
   };
 
   const totalNonLus = conversations.reduce((s, c) => s + (Number(c.unread_caissier) || 0), 0);
+  const totalInternesNonLus = Number(badges?.internes_non_lus) || 0;
 
   return (
     <div className="space-y-3.5">
       <div className="topbar">
         <h1 className="flex items-center gap-2">
-          <MessageCircleIcon size={19} className="text-primary" /> Messagerie clients
+          <MessageCircleIcon size={19} className="text-primary" />
+          {isAdmin ? "Messagerie Administration & Équipe" : "Messagerie"}
         </h1>
         <div className="msg-cashier-profile">
           <UserIcon size={15} />
@@ -240,23 +263,99 @@ export default function Messages() {
         </div>
       </div>
 
-      <Card className="p-0 overflow-hidden">
-        <div className="messenger-shell border-0 shadow-none bg-transparent">
-          <aside className={cn("messenger-sidebar", activeConv && "hidden md:flex")}>
-            <div className="messenger-side-head">
-              <div className="flex items-center gap-2">
-                <strong>Discussions</strong>
-                {totalNonLus > 0 && <Badge variant="default" className="tabular-nums">{totalNonLus}</Badge>}
-              </div>
-              <Button
-                type="button"
-                size="xs"
-                onClick={() => setNewOpen((o) => !o)}
-                title="Contacter un client par son numéro"
-              >
-                {newOpen ? <XIcon size={13} /> : <PlusIcon size={13} />} Nouveau
-              </Button>
-            </div>
+      <Tabs value={mainTab} onValueChange={handleMainTabChange} className="w-full">
+        <TabsList className="w-full sm:w-auto">
+          {isAdmin ? (
+            <>
+              <TabsTrigger value="interne" className="flex-1 sm:flex-initial">
+                <UsersIcon size={15} className="shrink-0" />
+                <span>Équipe (Caissier & Marchandise)</span>
+                {totalInternesNonLus > 0 && (
+                  <Badge
+                    variant={mainTab === "interne" ? "outline" : "default"}
+                    className={cn(
+                      "tabular-nums text-[11px] px-1.5 py-0",
+                      mainTab === "interne" && "bg-white/20 text-white border-white/30"
+                    )}
+                  >
+                    {totalInternesNonLus}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="clients" className="flex-1 sm:flex-initial">
+                <PhoneIcon size={15} className="shrink-0" />
+                <span>Clients externes</span>
+                {totalNonLus > 0 && (
+                  <Badge
+                    variant={mainTab === "clients" ? "outline" : "default"}
+                    className={cn(
+                      "tabular-nums text-[11px] px-1.5 py-0",
+                      mainTab === "clients" && "bg-white/20 text-white border-white/30"
+                    )}
+                  >
+                    {totalNonLus}
+                  </Badge>
+                )}
+              </TabsTrigger>
+            </>
+          ) : (
+            <>
+              <TabsTrigger value="clients" className="flex-1 sm:flex-initial">
+                <PhoneIcon size={15} className="shrink-0" />
+                <span>Clients externes</span>
+                {totalNonLus > 0 && (
+                  <Badge
+                    variant={mainTab === "clients" ? "outline" : "default"}
+                    className={cn(
+                      "tabular-nums text-[11px] px-1.5 py-0",
+                      mainTab === "clients" && "bg-white/20 text-white border-white/30"
+                    )}
+                  >
+                    {totalNonLus}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="interne" className="flex-1 sm:flex-initial">
+                <UsersIcon size={15} className="shrink-0" />
+                <span>Admin & Équipe</span>
+                {totalInternesNonLus > 0 && (
+                  <Badge
+                    variant={mainTab === "interne" ? "outline" : "default"}
+                    className={cn(
+                      "tabular-nums text-[11px] px-1.5 py-0",
+                      mainTab === "interne" && "bg-white/20 text-white border-white/30"
+                    )}
+                  >
+                    {totalInternesNonLus}
+                  </Badge>
+                )}
+              </TabsTrigger>
+            </>
+          )}
+        </TabsList>
+
+        <TabsContent value="interne">
+          <InternalMessaging lastEvent={lastEvent} reloadBadges={reloadBadges} badges={badges} />
+        </TabsContent>
+
+        <TabsContent value="clients">
+          <Card className="p-0 overflow-hidden">
+            <div className="messenger-shell border-0 shadow-none bg-transparent">
+              <aside className={cn("messenger-sidebar", activeConv && "hidden md:flex")}>
+                <div className="messenger-side-head">
+                  <div className="flex items-center gap-2">
+                    <strong>Discussions</strong>
+                    {totalNonLus > 0 && <Badge variant="default" className="tabular-nums">{totalNonLus}</Badge>}
+                  </div>
+                  <Button
+                    type="button"
+                    size="xs"
+                    onClick={() => setNewOpen((o) => !o)}
+                    title="Contacter un client par son numéro"
+                  >
+                    {newOpen ? <XIcon size={13} /> : <PlusIcon size={13} />} Nouveau
+                  </Button>
+                </div>
 
             {newOpen && (
               <form className="messenger-new-form space-y-2" onSubmit={creerConversation}>
@@ -485,6 +584,8 @@ export default function Messages() {
           </section>
         </div>
       </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
