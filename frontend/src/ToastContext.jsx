@@ -113,6 +113,22 @@ function ToastItem({ toast, onDismiss, onResolve }) {
             </div>
           )}
 
+          {!isConfirm && toast.actionLabel && typeof toast.onAction === "function" && (
+            <div className="mt-2">
+              <Button
+                type="button"
+                size="xs"
+                variant="default"
+                onClick={() => {
+                  toast.onAction();
+                  onDismiss(toast.id);
+                }}
+              >
+                {toast.actionLabel}
+              </Button>
+            </div>
+          )}
+
           {isConfirm && (
             <div className="toast-confirm-actions">
               <Button
@@ -197,14 +213,14 @@ export function ToastProvider({ children }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [toasts, resolveConfirm]);
 
-  const notifier = useCallback(({ type = "info", titre, message, duration }) => {
+  const notifier = useCallback(({ type = "info", titre, message, duration, actionLabel, onAction }) => {
     if (!message) return null;
     const id = ++seqRef.current;
     const finalDuration =
       typeof duration === "number" ? duration : (DEFAULT_DURATIONS[type] ?? 4500);
     setToasts((prev) => [
       ...prev.slice(-4),
-      { id, kind: "toast", type, titre, message, duration: finalDuration },
+      { id, kind: "toast", type, titre, message, duration: finalDuration, actionLabel, onAction },
     ]);
     return id;
   }, []);

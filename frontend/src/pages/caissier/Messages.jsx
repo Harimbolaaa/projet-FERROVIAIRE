@@ -49,7 +49,7 @@ export default function Messages() {
   const { user } = useAuth();
   const toast = useToast();
   const outlet = useOutletContext() || {};
-  const { lastEvent, reloadBadges, badges } = outlet;
+  const { lastEvent, reloadBadges, badges, setActiveMessageCanal } = outlet;
   const [searchParams, setSearchParams] = useSearchParams();
 
   const isAdmin = user?.role === "admin";
@@ -65,10 +65,15 @@ export default function Messages() {
   const [mainTab, setMainTab] = useState(initialTab);
 
   useEffect(() => {
-    if (isParamValid && normalizedParam) {
-      setMainTab(normalizedParam);
-    }
-  }, [isParamValid, normalizedParam]);
+    setMainTab(isParamValid && normalizedParam ? normalizedParam : defaultTab);
+  }, [isParamValid, normalizedParam, defaultTab]);
+
+  useEffect(() => {
+    setActiveMessageCanal?.(mainTab);
+    return () => {
+      setActiveMessageCanal?.(null);
+    };
+  }, [mainTab, setActiveMessageCanal]);
 
   const handleMainTabChange = (val) => {
     setMainTab(val);
@@ -298,13 +303,14 @@ export default function Messages() {
                 <span>{t.label}</span>
                 {t.badge > 0 && (
                   <Badge
-                    variant={active ? "outline" : "default"}
+                    variant={active ? "secondary" : "destructive"}
+                    title={`${t.badge} message(s) non lu(s)`}
                     className={cn(
-                      "tabular-nums text-[11px] px-1.5 py-0",
-                      active && "bg-white/20 text-white border-white/30"
+                      "tabular-nums text-[11px] px-1.5 py-0 leading-tight font-bold",
+                      active && "bg-white text-violet-700 border-white shadow-xs"
                     )}
                   >
-                    {t.badge}
+                    {t.badge > 99 ? "99+" : t.badge}
                   </Badge>
                 )}
               </TabsTrigger>

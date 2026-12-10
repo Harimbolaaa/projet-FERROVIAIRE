@@ -9,6 +9,7 @@ import {
   BarChartIcon,
   MessageCircleIcon,
   UserIcon,
+  UsersIcon,
 } from "../components/Icons";
 
 export default function MarchandiseLayout() {
@@ -34,6 +35,9 @@ export default function MarchandiseLayout() {
     navigate("/");
   };
 
+  const adminDirectUnread = Number(badges.canaux?.marchandise) || 0;
+  const groupeUnread = Number(badges.canaux?.groupe) || 0;
+
   const navSections = [
     {
       type: "group",
@@ -48,12 +52,47 @@ export default function MarchandiseLayout() {
       ],
     },
     {
-      type: "item",
-      to: "/marchandise/messages",
-      label: "Messages",
+      type: "group",
+      id: "messagerie",
+      label: "Messagerie",
       icon: MessageCircleIcon,
-      badge: badges.internes_non_lus,
-      badgeTitle: `${badges.internes_non_lus} message(s) d'équipe non lu(s)`,
+      defaultOpen: true,
+      items: [
+        {
+          to: "/marchandise/messages",
+          excludeTab: "groupe",
+          label: "Administration",
+          icon: MessageCircleIcon,
+          badge: adminDirectUnread,
+          badgeTitle: `${adminDirectUnread} message(s) non lu(s) de l'Administration`,
+        },
+        {
+          to: "/marchandise/messages?tab=groupe",
+          label: "Groupe : Caissier & Marchandise",
+          icon: UsersIcon,
+          badge: groupeUnread,
+          badgeTitle: `${groupeUnread} message(s) non lu(s) dans le groupe`,
+        },
+      ],
+    },
+  ];
+
+  const notifications = [
+    {
+      id: "groupe",
+      label: "Groupe : Caissier & Marchandise",
+      description: badges.latest_groupe?.contenu
+        ? `${badges.latest_groupe.sender_name} : ${badges.latest_groupe.contenu}`
+        : "Messages d'équipe",
+      count: groupeUnread,
+      to: "/marchandise/messages?tab=groupe",
+    },
+    {
+      id: "admin",
+      label: "Administration",
+      description: "Discussion directe avec l'Admin",
+      count: adminDirectUnread,
+      to: "/marchandise/messages?tab=marchandise",
     },
   ];
 
@@ -64,6 +103,7 @@ export default function MarchandiseLayout() {
       userName={user?.nom}
       navSections={navSections}
       navLabel="Navigation marchandises"
+      notifications={notifications}
       onLogout={doLogout}
     >
       <Outlet context={realtime} />

@@ -56,11 +56,18 @@ async function getInternalUnreadByCanal(db, user) {
 }
 
 async function getStaffBadges(db, user) {
-  const [internal, caisseBadges] = await Promise.all([
+  const canGroup = canAccessCanal(user?.role, "groupe");
+  const [internal, caisseBadges, latestGroupeRes] = await Promise.all([
     getInternalUnreadByCanal(db, user),
     user && (user.role === "caissier" || user.role === "admin")
       ? getBadges(db)
       : Promise.resolve({ nouvelles_reservations: 0, messages_non_lus: 0 }),
+    canGroup
+      ? db.query(
+          "SELECT id, canal, sender_id, sender_role, sender_name, sujet, contenu, created_at FROM messages_internes WHERE canal=$1 ORDER BY id DESC LIMIT 1",
+          ["groupe"]
+        )
+      : Promise.resolve({ rows: [] }),
   ]);
 
   return {
@@ -68,6 +75,7 @@ async function getStaffBadges(db, user) {
     messages_non_lus: Number(caisseBadges.messages_non_lus) || 0,
     internes_non_lus: internal.total,
     canaux: internal.canaux,
+    latest_groupe: latestGroupeRes.rows?.[0] || null,
   };
 }
 

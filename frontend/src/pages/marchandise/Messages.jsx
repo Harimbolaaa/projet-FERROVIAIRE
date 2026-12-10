@@ -1,4 +1,4 @@
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../AuthContext";
 import InternalMessaging from "../../components/InternalMessaging";
 import { MessageCircleIcon, UserIcon } from "../../components/Icons";
@@ -6,7 +6,19 @@ import { MessageCircleIcon, UserIcon } from "../../components/Icons";
 export default function MarchandiseMessages() {
   const { user } = useAuth();
   const outlet = useOutletContext() || {};
-  const { lastEvent, reloadBadges, badges } = outlet;
+  const { lastEvent, reloadBadges, badges, setActiveMessageCanal } = outlet;
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const rawTab = searchParams.get("tab");
+  const activeCanal = rawTab === "groupe" ? "groupe" : "marchandise";
+
+  const handleCanalChange = (next) => {
+    if (next === "marchandise") {
+      setSearchParams({}, { replace: true });
+    } else {
+      setSearchParams({ tab: next }, { replace: true });
+    }
+  };
 
   return (
     <div className="space-y-3.5">
@@ -20,7 +32,14 @@ export default function MarchandiseMessages() {
         </div>
       </div>
 
-      <InternalMessaging lastEvent={lastEvent} reloadBadges={reloadBadges} badges={badges} />
+      <InternalMessaging
+        canal={activeCanal}
+        onCanalChange={handleCanalChange}
+        lastEvent={lastEvent}
+        reloadBadges={reloadBadges}
+        badges={badges}
+        setActiveMessageCanal={setActiveMessageCanal}
+      />
     </div>
   );
 }

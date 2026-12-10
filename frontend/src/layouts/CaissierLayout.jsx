@@ -37,6 +37,10 @@ export default function CaissierLayout() {
     navigate("/");
   };
 
+  const directMessagesUnread =
+    (Number(badges.messages_non_lus) || 0) + (Number(badges.canaux?.caissier) || 0);
+  const groupeUnread = Number(badges.canaux?.groupe) || 0;
+
   const navSections = [
     {
       type: "group",
@@ -67,10 +71,18 @@ export default function CaissierLayout() {
         { to: "/caissier/clients", label: "Clients", icon: UsersIcon },
         {
           to: "/caissier/messages",
+          excludeTab: "groupe",
           label: "Messages",
           icon: MessageCircleIcon,
-          badge: (Number(badges.messages_non_lus) || 0) + (Number(badges.internes_non_lus) || 0),
-          badgeTitle: `${(Number(badges.messages_non_lus) || 0) + (Number(badges.internes_non_lus) || 0)} message(s) non lu(s)`,
+          badge: directMessagesUnread,
+          badgeTitle: `${directMessagesUnread} message(s) non lu(s)`,
+        },
+        {
+          to: "/caissier/messages?tab=groupe",
+          label: "Groupe : Caissier & Marchandise",
+          icon: UsersIcon,
+          badge: groupeUnread,
+          badgeTitle: `${groupeUnread} message(s) non lu(s) dans le groupe`,
         },
       ],
     },
@@ -82,6 +94,39 @@ export default function CaissierLayout() {
     },
   ];
 
+  const notifications = [
+    {
+      id: "groupe",
+      label: "Groupe : Caissier & Marchandise",
+      description: badges.latest_groupe?.contenu
+        ? `${badges.latest_groupe.sender_name} : ${badges.latest_groupe.contenu}`
+        : "Messages d'équipe",
+      count: groupeUnread,
+      to: "/caissier/messages?tab=groupe",
+    },
+    {
+      id: "admin",
+      label: "Messages Administration",
+      description: "Discussion directe avec l'Admin",
+      count: Number(badges.canaux?.caissier) || 0,
+      to: "/caissier/messages?tab=caissier",
+    },
+    {
+      id: "clients",
+      label: "Messages clients externes",
+      description: "Discussions clients",
+      count: Number(badges.messages_non_lus) || 0,
+      to: "/caissier/messages?tab=clients",
+    },
+    {
+      id: "reservations",
+      label: "Nouvelles réservations",
+      description: "Réservations en attente",
+      count: Number(badges.nouvelles_reservations) || 0,
+      to: "/caissier/reservations",
+    },
+  ];
+
   return (
     <AppShell
       roleLabel="Caissier"
@@ -89,6 +134,7 @@ export default function CaissierLayout() {
       userName={user?.nom}
       navSections={navSections}
       navLabel="Navigation caissier"
+      notifications={notifications}
       onLogout={doLogout}
     >
       <Outlet context={realtime} />

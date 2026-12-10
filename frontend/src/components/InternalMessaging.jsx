@@ -144,6 +144,8 @@ export default function InternalMessaging({
   reloadBadges,
   badges,
   canal: controlledCanal = null,
+  onCanalChange = null,
+  setActiveMessageCanal = null,
   hideTabs = false,
 }) {
   const { user } = useAuth();
@@ -152,6 +154,17 @@ export default function InternalMessaging({
 
   const [internalCanal, setInternalCanal] = useState(() => channels[0]?.id || "groupe");
   const activeCanal = controlledCanal || internalCanal;
+
+  const handleCanalSelect = useCallback(
+    (nextCanal) => {
+      if (onCanalChange) {
+        onCanalChange(nextCanal);
+      } else {
+        setInternalCanal(nextCanal);
+      }
+    },
+    [onCanalChange]
+  );
 
   const [summaries, setSummaries] = useState({});
   const [messages, setMessages] = useState([]);
@@ -174,7 +187,11 @@ export default function InternalMessaging({
 
   useEffect(() => {
     activeCanalRef.current = activeCanal;
-  }, [activeCanal]);
+    setActiveMessageCanal?.(activeCanal);
+    return () => {
+      setActiveMessageCanal?.(null);
+    };
+  }, [activeCanal, setActiveMessageCanal]);
 
   const scrollBottom = useCallback(() => {
     setTimeout(() => {
@@ -350,24 +367,26 @@ export default function InternalMessaging({
   return (
     <div className="space-y-3">
       {!hideTabs && (
-        <Tabs value={activeCanal} onValueChange={setInternalCanal} className="w-full">
+        <Tabs value={activeCanal} onValueChange={handleCanalSelect} className="w-full">
           <TabsList className="w-full sm:w-auto">
             {channels.map((ch) => {
               const IconComp = ch.icon;
               const unread = getUnreadCount(ch.id);
+              const isActive = activeCanal === ch.id;
               return (
                 <TabsTrigger key={ch.id} value={ch.id} className="flex-1 sm:flex-initial">
                   <IconComp size={15} className="shrink-0" />
                   <span>{ch.tabLabel}</span>
                   {unread > 0 && (
                     <Badge
-                      variant={activeCanal === ch.id ? "outline" : "default"}
+                      variant={isActive ? "secondary" : "destructive"}
+                      title={`${unread} message(s) non lu(s)`}
                       className={cn(
-                        "tabular-nums text-[11px] px-1.5 py-0",
-                        activeCanal === ch.id && "bg-white/20 text-white border-white/30"
+                        "tabular-nums text-[11px] px-1.5 py-0 leading-tight font-bold",
+                        isActive && "bg-white text-violet-700 border-white shadow-xs"
                       )}
                     >
-                      {unread}
+                      {unread > 99 ? "99+" : unread}
                     </Badge>
                   )}
                 </TabsTrigger>
