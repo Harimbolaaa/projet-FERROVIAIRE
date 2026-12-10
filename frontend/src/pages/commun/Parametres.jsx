@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import api, { messageErreur } from "../../api";
 import { useApi, useStatus } from "../../hooks";
 import { formatNombre } from "../../utils/dates";
 import StatusMessage from "../../components/StatusMessage";
 import Pagination from "../../components/Pagination";
+import Departs from "../admin/Departs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +19,7 @@ import {
   LayersIcon,
   MapPinIcon,
   TagIcon,
+  ClockIcon,
   PlusIcon,
   SaveIcon,
   XIcon,
@@ -37,8 +40,16 @@ const MESSAGES = {
   "/tarifs": { nom: "ce tarif", ajout: "Tarif ajouté", modif: "Tarif modifié", suppr: "Tarif supprimé", off: "Tarif désactivé", on: "Tarif réactivé" },
 };
 
-// Paramètres (zones, gares, tarifs), communs au caissier et à l'admin.
+// Paramètres (zones, gares, tarifs, départs & capacité), communs au caissier et à l'admin.
+const TABS_VALIDES = ["zones", "gares", "tarifs", "departs"];
+
 export default function Parametres() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const activeTab = TABS_VALIDES.includes(tabParam) ? tabParam : "zones";
+  const changerOnglet = (val) => {
+    setSearchParams(val === "zones" ? {} : { tab: val }, { replace: true });
+  };
   const garesApi = useApi("/gares", TOUT);
   const zonesApi = useApi("/zones", TOUT);
   const tarifsApi = useApi("/tarifs", TOUT);
@@ -138,7 +149,7 @@ export default function Parametres() {
         </Card>
       )}
 
-      <Tabs defaultValue="zones">
+      <Tabs value={activeTab} onValueChange={changerOnglet}>
         <TabsList>
           <TabsTrigger value="zones">
             <LayersIcon size={14} /> Zones ({zones.length})
@@ -148,6 +159,9 @@ export default function Parametres() {
           </TabsTrigger>
           <TabsTrigger value="tarifs">
             <TagIcon size={14} /> Tarifs par catégorie ({tarifsTries.length})
+          </TabsTrigger>
+          <TabsTrigger value="departs">
+            <ClockIcon size={14} /> Départs &amp; Capacité
           </TabsTrigger>
         </TabsList>
 
@@ -407,6 +421,10 @@ export default function Parametres() {
           <Pagination page={safeTPage} limit={LIMIT} total={tarifsTries.length} onChange={setTPage} />
         </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="departs">
+          <Departs embedded />
         </TabsContent>
       </Tabs>
 

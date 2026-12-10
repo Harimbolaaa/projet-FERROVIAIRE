@@ -44,7 +44,7 @@ const STATUT_LABELS = {
   parti: "Parti",
 };
 
-export default function Departs() {
+export default function Departs({ embedded = false }) {
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
   const departsApi = useApi("/departs", {});
@@ -160,11 +160,13 @@ export default function Departs() {
 
   return (
     <div className="space-y-3.5">
-      <div className="topbar">
-        <h1 className="flex items-center gap-2">
-          <ClockIcon size={19} className="text-primary" /> Configuration Mobile Money, Places &amp; Départs
-        </h1>
-      </div>
+      {!embedded && (
+        <div className="topbar">
+          <h1 className="flex items-center gap-2">
+            <ClockIcon size={19} className="text-primary" /> Configuration Mobile Money, Places &amp; Départs
+          </h1>
+        </div>
+      )}
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>

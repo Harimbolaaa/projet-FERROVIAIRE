@@ -6,7 +6,6 @@ import AppShell from "../components/AppShell";
 import {
   BarChartIcon,
   FileTextIcon,
-  ClockIcon,
   PackageIcon,
   SettingsIcon,
   MessageCircleIcon,
@@ -47,7 +46,6 @@ export default function AdminLayout() {
       items: [
         { to: "/admin", end: true, label: "Statistiques Voyageurs", icon: FileTextIcon },
         { to: "/admin/bilan", label: "Bilan voyageurs", icon: BarChartIcon },
-        { to: "/admin/departs", label: "Départs & Capacité", icon: ClockIcon },
         { to: "/admin/parametres", label: "Param. Voyageurs", icon: SettingsIcon },
       ],
     },

@@ -66,7 +66,7 @@ export default function App() {
                 <Route index element={<AdminDashboard />} />
                 <Route path="bilan" element={<Bilan titre="Bilan voyageurs" admin />} />
                 <Route path="messages" element={<Messages />} />
-                <Route path="departs" element={<Departs />} />
+                <Route path="departs" element={<Navigate to="/admin/parametres?tab=departs" replace />} />
                 <Route path="statistiques-marchandises" element={<StatistiquesMarchandises />} />
                 <Route path="marchandises" element={<MarchandiseBilan titre="Bilan marchandises — Administration" parAgent complet />} />
                 <Route path="parametres" element={<Parametres />} />
