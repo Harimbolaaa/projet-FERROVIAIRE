@@ -94,39 +94,6 @@ export default function CaissierLayout() {
     },
   ];
 
-  const notifications = [
-    {
-      id: "groupe",
-      label: "Groupe : Caissier & Marchandise",
-      description: badges.latest_groupe?.contenu
-        ? `${badges.latest_groupe.sender_name} : ${badges.latest_groupe.contenu}`
-        : "Messages d'équipe",
-      count: groupeUnread,
-      to: "/caissier/messages?tab=groupe",
-    },
-    {
-      id: "admin",
-      label: "Messages Administration",
-      description: "Discussion directe avec l'Admin",
-      count: Number(badges.canaux?.caissier) || 0,
-      to: "/caissier/messages?tab=caissier",
-    },
-    {
-      id: "clients",
-      label: "Messages clients externes",
-      description: "Discussions clients",
-      count: Number(badges.messages_non_lus) || 0,
-      to: "/caissier/messages?tab=clients",
-    },
-    {
-      id: "reservations",
-      label: "Nouvelles réservations",
-      description: "Réservations en attente",
-      count: Number(badges.nouvelles_reservations) || 0,
-      to: "/caissier/reservations",
-    },
-  ];
-
   return (
     <AppShell
       roleLabel="Caissier"
@@ -134,7 +101,6 @@ export default function CaissierLayout() {
       userName={user?.nom}
       navSections={navSections}
       navLabel="Navigation caissier"
-      notifications={notifications}
       onLogout={doLogout}
     >
       <Outlet context={realtime} />

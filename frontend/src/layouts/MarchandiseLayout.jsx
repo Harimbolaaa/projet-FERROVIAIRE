@@ -77,25 +77,6 @@ export default function MarchandiseLayout() {
     },
   ];
 
-  const notifications = [
-    {
-      id: "groupe",
-      label: "Groupe : Caissier & Marchandise",
-      description: badges.latest_groupe?.contenu
-        ? `${badges.latest_groupe.sender_name} : ${badges.latest_groupe.contenu}`
-        : "Messages d'équipe",
-      count: groupeUnread,
-      to: "/marchandise/messages?tab=groupe",
-    },
-    {
-      id: "admin",
-      label: "Administration",
-      description: "Discussion directe avec l'Admin",
-      count: adminDirectUnread,
-      to: "/marchandise/messages?tab=marchandise",
-    },
-  ];
-
   return (
     <AppShell
       roleLabel="Marchandises"
@@ -103,7 +84,6 @@ export default function MarchandiseLayout() {
       userName={user?.nom}
       navSections={navSections}
       navLabel="Navigation marchandises"
-      notifications={notifications}
       onLogout={doLogout}
     >
       <Outlet context={realtime} />
