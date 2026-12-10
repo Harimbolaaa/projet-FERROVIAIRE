@@ -6,9 +6,7 @@ import AppShell from "../components/AppShell";
 import {
   BarChartIcon,
   FileTextIcon,
-  CalendarIcon,
   ClockIcon,
-  UsersIcon,
   PackageIcon,
   SettingsIcon,
   MessageCircleIcon,
@@ -49,13 +47,6 @@ export default function AdminLayout() {
       items: [
         { to: "/admin", end: true, label: "Statistiques Voyageurs", icon: FileTextIcon },
         { to: "/admin/bilan", label: "Bilan voyageurs", icon: BarChartIcon },
-        {
-          to: "/admin/reservations",
-          label: "Réservations",
-          icon: CalendarIcon,
-          badge: badges.nouvelles_reservations,
-          badgeTitle: `${badges.nouvelles_reservations} réservation(s) en attente à traiter`,
-        },
         { to: "/admin/departs", label: "Départs & Capacité", icon: ClockIcon },
         { to: "/admin/parametres", label: "Param. Voyageurs", icon: SettingsIcon },
       ],
@@ -73,21 +64,12 @@ export default function AdminLayout() {
       ],
     },
     {
-      type: "group",
-      id: "relation-client",
-      label: "Clients & Messages",
+      type: "item",
+      to: "/admin/messages",
+      label: "Messages",
       icon: MessageCircleIcon,
-      defaultOpen: true,
-      items: [
-        { to: "/admin/clients", label: "Clients", icon: UsersIcon },
-        {
-          to: "/admin/messages",
-          label: "Messages",
-          icon: MessageCircleIcon,
-          badge: badges.messages_non_lus,
-          badgeTitle: `${badges.messages_non_lus} message(s) non lu(s)`,
-        },
-      ],
+      badge: badges.messages_non_lus,
+      badgeTitle: `${badges.messages_non_lus} message(s) non lu(s)`,
     },
     {
       type: "item",

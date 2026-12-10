@@ -65,10 +65,8 @@ export default function App() {
               <Route path="/admin" element={<Protected role="admin"><AdminLayout /></Protected>}>
                 <Route index element={<AdminDashboard />} />
                 <Route path="bilan" element={<Bilan titre="Bilan voyageurs" admin />} />
-                <Route path="reservations" element={<Reservations />} />
                 <Route path="messages" element={<Messages />} />
                 <Route path="departs" element={<Departs />} />
-                <Route path="clients" element={<Clients />} />
                 <Route path="statistiques-marchandises" element={<StatistiquesMarchandises />} />
                 <Route path="marchandises" element={<MarchandiseBilan titre="Bilan marchandises — Administration" parAgent complet />} />
                 <Route path="parametres" element={<Parametres />} />
